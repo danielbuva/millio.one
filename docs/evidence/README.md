@@ -1,6 +1,6 @@
 # Verification evidence
 
-The screenshots show synthetic entries from the public sample journal. The mobile views use a 412 × 839 CSS-pixel viewport. The desktop views use 1440 × 1000. The screenshot clock is fixed to December 1, 2026 so the sample dates are repeatable.
+The screenshots use synthetic entries in a local production build. Its landing offers sign-in when an authentication backend is configured. The isolated public deployment links to the case study in that position. The mobile views use a 412 × 839 CSS-pixel viewport. The desktop views use 1440 × 1000. The screenshot clock is fixed to December 1, 2026 so the sample dates are repeatable.
 
 | Landing | Journal |
 | --- | --- |
