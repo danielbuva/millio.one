@@ -1,0 +1,108 @@
+import { ConvexError } from "convex/values";
+import type { PaginationOptions } from "convex/server";
+import type { Doc } from "./_generated/dataModel";
+import {
+  buildSearchText,
+  type EntryContent,
+  type JournalEntry,
+  type JournalWrite,
+} from "./model";
+
+function invalid(): never {
+  throw new ConvexError("INVALID_ENTRY");
+}
+
+export function checkId(id: string) {
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) invalid();
+}
+
+export function checkContent(entry: EntryContent) {
+  if (
+    !Number.isSafeInteger(entry.occurredAt) ||
+    Math.abs(entry.occurredAt) > 8_640_000_000_000_000 ||
+    entry.timeZone.length > 100 ||
+    !entry.timeZone ||
+    entry.title.length > 160 ||
+    entry.body.length > 20_000 ||
+    entry.answers.length > 20 ||
+    entry.answers.some(
+      (a) => a.prompt.length > 400 || a.response.length > 6_000,
+    ) ||
+    buildSearchText(entry).length > 64_000
+  )
+    invalid();
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: entry.timeZone });
+  } catch {
+    invalid();
+  }
+  if (
+    (entry.kind === "mood") !== (entry.mood !== undefined) ||
+    (entry.mood !== undefined &&
+      (!Number.isInteger(entry.mood) || entry.mood < 1 || entry.mood > 5))
+  )
+    invalid();
+  if (entry.kind === "breathing") {
+    if (
+      !Number.isSafeInteger(entry.durationSeconds) ||
+      !entry.durationSeconds ||
+      entry.durationSeconds < 1 ||
+      entry.durationSeconds > 86400 ||
+      !entry.paceSeconds ||
+      !Number.isFinite(entry.paceSeconds) ||
+      entry.paceSeconds <= 0 ||
+      entry.paceSeconds > 1800
+    )
+      invalid();
+  } else if (
+    entry.durationSeconds !== undefined ||
+    entry.paceSeconds !== undefined
+  )
+    invalid();
+}
+
+// Paginated subscriptions can request larger pages through client-managed endCursor. Apply
+// read budgets as well as a nominal size limit. A short page can have a continuation cursor.
+export function boundedPage(options: PaginationOptions): PaginationOptions {
+  if (!Number.isInteger(options.numItems) || options.numItems < 1) invalid();
+  return {
+    ...options,
+    numItems: Math.min(options.numItems, 50),
+    maximumRowsRead: Math.min(options.maximumRowsRead ?? 50, 50),
+    maximumBytesRead: Math.min(
+      options.maximumBytesRead ?? 1_000_000,
+      1_000_000,
+    ),
+  };
+}
+
+export function publicEntry(doc: Doc<"entries">): JournalEntry {
+  const { _id, _creationTime, ownerId, searchText, ...entry } = doc;
+  return entry;
+}
+
+// Hash the normalized values in a deterministic order, independent of the caller’s key order.
+// Receipts contain no prose and remain valid after an entry is revised or deleted.
+export async function fingerprint(write: JournalWrite) {
+  const value = write.change.type === "put" ? write.change.entry : null;
+  const fields = value
+    ? [
+        value.kind,
+        value.occurredAt,
+        value.timeZone,
+        value.title,
+        value.body,
+        value.answers.map((a) => [a.prompt, a.response]),
+        value.mood,
+        value.durationSeconds,
+        value.paceSeconds,
+      ]
+    : null;
+  const bytes = new TextEncoder().encode(
+    JSON.stringify([write.entryId, write.baseVersion, fields]),
+  );
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+}
