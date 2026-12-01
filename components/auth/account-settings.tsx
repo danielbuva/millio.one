@@ -90,7 +90,7 @@ export function AccountSettings() {
         <label className="settings-check">
           <input
             type="checkbox"
-            checked={storageChoice ?? journal.durable}
+            checked={journal.durable}
             disabled={busy || journal.loading}
             onChange={(event) => {
               const enabled = event.currentTarget.checked;
@@ -106,6 +106,9 @@ export function AccountSettings() {
           />
           Keep an offline copy
         </label>
+        {storageChoice !== null && (
+          <p role="status">Updating device storage…</p>
+        )}
       </section>
       <section>
         <h2>Take your journal with you</h2>
