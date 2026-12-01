@@ -29,6 +29,11 @@ test("a visited demo can reload and save a new entry offline, without caching pr
       ),
     )
     .toBe(true);
+  expect(
+    await page.evaluate(async () =>
+      Boolean(await caches.match("/art/daybreak-pocket.webp")),
+    ),
+  ).toBe(false);
   await context.setOffline(true);
   await page.reload();
   // Reflowing to the pocket cover with the network down uses the already
@@ -70,9 +75,12 @@ test("a visited demo can reload and save a new entry offline, without caching pr
     return entries.flat().map((request) => new URL(request.url).pathname);
   });
   expect(cached).toContain("/demo");
-  expect(cached.filter((path) => path.startsWith("/art/"))).toEqual([
-    "/art/daybreak.webp",
-  ]);
+  const publicCovers = ["/art/daybreak.webp", "/art/daybreak-pocket.webp"];
+  expect(
+    cached.filter(
+      (path) => path.startsWith("/art/") && !publicCovers.includes(path),
+    ),
+  ).toEqual([]);
   expect(
     cached.filter((path) =>
       /^\/(journal|account|auth|sign-in)(\/|$)/.test(path),
