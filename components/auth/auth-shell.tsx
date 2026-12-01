@@ -15,9 +15,9 @@ export function AccountShell({
   return (
     <div className="account-shell">
       <header className="account-top">
-        <Link href="/" aria-label="Millio One home">
+        <a href="/" aria-label="Millio One home">
           <Wordmark />
-        </Link>
+        </a>
         <Link href={account ? "/journal" : "/demo"}>
           {account ? "Back to journal" : "Explore the demo"}{" "}
           <span aria-hidden="true">↗</span>
