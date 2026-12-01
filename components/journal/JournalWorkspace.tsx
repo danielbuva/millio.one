@@ -142,7 +142,9 @@ export function JournalWorkspace() {
     if (prev.current === route) return;
     prev.current = route;
     window.scrollTo(0, 0);
-    main.current?.focus({ preventScroll: true });
+    const target =
+      main.current?.querySelector<HTMLElement>("h1") ?? main.current;
+    target?.focus({ preventScroll: true });
   }, [route]);
 
   function start(kind: EntryKind) {

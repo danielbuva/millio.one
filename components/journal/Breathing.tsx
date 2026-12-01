@@ -174,6 +174,9 @@ export function Breathing({ journal }: { journal: Journal }) {
                 Breathe in, hold, breathe out, and rest. Follow a pace that
                 feels comfortable.
               </p>
+              <button type="button" className="j-primary" onClick={begin}>
+                Start breathing <Glyph name="arrow" size={16} />
+              </button>
               <label className="j-field">
                 <span>Session length</span>
                 <select
@@ -208,9 +211,6 @@ export function Breathing({ journal }: { journal: Journal }) {
                 />
                 Play a soft chime at each phase
               </label>
-              <button type="button" className="j-primary" onClick={begin}>
-                Start breathing <Glyph name="arrow" size={16} />
-              </button>
             </>
           ) : stage === "finished" ? (
             <>

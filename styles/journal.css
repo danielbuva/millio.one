@@ -129,7 +129,7 @@
   padding: 54px 0 0;
   outline-offset: 8px;
 }
-.j-main:focus:not(:focus-visible) {
+.j-main:focus {
   outline: 0;
 }
 .j-heading {
@@ -865,4 +865,14 @@
   .j-mood-picker label {
     font-size: 0.72rem;
   }
+}
+
+.j-mood-notes {
+  border-block: 1px solid var(--line);
+  margin: 8px 0 20px;
+}
+.j-mood-notes summary {
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

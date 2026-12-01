@@ -1,27 +1,10 @@
 import { useRef, useState } from "react";
 import type { JournalEntry } from "@/convex/model";
 import type { Journal } from "@/hooks/journal/provider";
+import { WritingFields } from "./WritingFields";
 import { useDraft } from "./use-draft";
 import { Glyph, MoodFace } from "./Illustration";
 import { goTo, hasContent, kindNames, moodNames } from "./presentation";
-
-const optionalFields = {
-  daily: [
-    "How was your sleep?",
-    "How motivated do you feel?",
-    "What will you focus on?",
-    "Do you feel prepared for the day?",
-  ],
-  nightly: [
-    "How rested did you feel today?",
-    "How stressful was your day?",
-    "How productive did you feel?",
-    "Which feelings showed up?",
-    "Do you feel ready for tomorrow?",
-  ],
-  mood: ["Which words describe this feeling?", "Where did it come from?"],
-  breathing: [],
-};
 
 export function Editor({
   initial,
@@ -45,14 +28,6 @@ export function Editor({
     setError("");
     writer.change(next);
   }
-  function answer(index: number, response: string) {
-    change({
-      ...entry,
-      answers: entry.answers.map((item, i) =>
-        i === index ? { ...item, response } : item,
-      ),
-    });
-  }
   async function finish() {
     if (submitting.current) return;
     submitting.current = true;
@@ -65,7 +40,9 @@ export function Editor({
           entry.title,
           entry.body,
           ...entry.answers.flatMap((a) => [a.prompt, a.response]),
-        ].join("").length > 64000
+        ]
+          .filter(Boolean)
+          .join("\n").length > 64000
       ) {
         setError(
           "This entry is over the 64,000-character limit. Keep part of it in a separate entry, then try again.",
@@ -99,9 +76,6 @@ export function Editor({
       setSaving(false);
     }
   }
-  const additions = optionalFields[entry.kind].filter(
-    (prompt) => !entry.answers.some((a) => a.prompt === prompt),
-  );
   const statusText =
     status === "error"
       ? "Draft storage failed. Keep this page open."
@@ -174,50 +148,20 @@ export function Editor({
               onChange={(e) => change({ ...entry, title: e.target.value })}
             />
           </label>
-          {entry.answers.map((item, index) => (
-            <label key={item.prompt} className="j-field">
-              <span>{item.prompt}</span>
-              <textarea
-                rows={3}
-                maxLength={6000}
-                value={item.response}
-                placeholder="Start writing…"
-                onChange={(e) => answer(index, e.target.value)}
-              />
-            </label>
-          ))}
-          <label className="j-field">
-            <span>
-              What’s on your mind? <small>Free writing</small>
-            </span>
-            <textarea
-              rows={4}
-              maxLength={20000}
-              value={entry.body}
-              placeholder="A thought, a detail, a few words…"
-              onChange={(e) => change({ ...entry, body: e.target.value })}
-            />
-          </label>
-          {additions.length > 0 && (
-            <label className="j-field j-add-prompt">
-              <span>Add a prompt</span>
-              <select
-                value=""
-                onChange={(event) => {
-                  const prompt = event.target.value;
-                  if (additions.includes(prompt))
-                    change({
-                      ...entry,
-                      answers: [...entry.answers, { prompt, response: "" }],
-                    });
-                }}
-              >
-                <option value="">Choose an optional prompt</option>
-                {additions.map((prompt) => (
-                  <option key={prompt}>{prompt}</option>
-                ))}
-              </select>
-            </label>
+          {entry.kind === "mood" ? (
+            <details
+              className="j-mood-notes"
+              open={
+                original.current.version > 0 ||
+                Boolean(original.current.body) ||
+                original.current.answers.some((a) => a.response.trim())
+              }
+            >
+              <summary>Add a reflection</summary>
+              <WritingFields entry={entry} change={change} />
+            </details>
+          ) : (
+            <WritingFields entry={entry} change={change} />
           )}
         </fieldset>
         {!durable && (
