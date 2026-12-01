@@ -112,6 +112,7 @@
     margin: 12px 0 18px;
   }
   .j-plate {
+    background-image: url("/art/daybreak-pocket.webp");
     background-position: 63% center;
   }
   .j-quick-actions button {
