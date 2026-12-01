@@ -23,7 +23,7 @@ export default function Landing() {
             <h1 id="welcome-title">A little room<br />for <em>reflection.</em></h1>
             <p className="introduction">Notice your mood, write a few lines, or pause for a breath. A quiet place to return to, morning and night.</p>
             <div className="opening-actions">
-              <Link className="filled-link" href="/demo">Explore the demo</Link>
+              <Link className="filled-link" prefetch={false} href="/demo">Explore the demo</Link>
               <Link className="text-link" href="/journal" prefetch={false}>Open my journal</Link>
             </div>
             <p className="demo-qualifier">Try a sample journal. No account needed.</p>
@@ -47,7 +47,7 @@ export default function Landing() {
           <ul className="practice-list">
             {practices.map(({ kind, title, text }) => (
               <li key={kind}>
-                <Link href={`/demo#${kind}`}>
+                <Link prefetch={false} href={`/demo#${kind}`}>
                   <PracticeMark kind={kind} />
                   <span><strong>{title}</strong><small>{text}</small></span>
                   <span className="practice-open" aria-hidden="true">+</span>
@@ -57,7 +57,7 @@ export default function Landing() {
           </ul>
         </section>
       </main>
-      <footer className="public-footer"><span>millio one.</span><Link href="/privacy">Privacy &amp; your data</Link></footer>
+      <footer className="public-footer"><span>millio one.</span><Link prefetch={false} href="/privacy">Privacy &amp; your data</Link></footer>
     </div>
   );
 }

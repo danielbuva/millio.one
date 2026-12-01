@@ -1,16 +1,7 @@
-@import "@fontsource/instrument-serif/latin-400.css";
-@import "@fontsource/instrument-serif/latin-400-italic.css";
-@font-face {
-  font-family: "DM Sans";
-  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 :root {
   color-scheme: light dark;
-  --serif: "Instrument Serif", Georgia, serif;
-  --sans: "DM Sans", system-ui, sans-serif;
+  --serif: var(--millio-serif), Georgia, serif;
+  --sans: var(--millio-sans), system-ui, sans-serif;
   --paper: #f7f5ed;
   --ink: #243d32;
   --muted: #58665d;
