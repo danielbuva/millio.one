@@ -15,6 +15,20 @@ Use a private development machine and firewall. The native Convex executable can
 
 The first local start downloads a platform-specific Convex backend. The checkout's `.convex/` contains a database and local administrator credentials. Keep it off shared volumes and out of source control. Use a different checkout for cloud work.
 
+## Update the public demo
+
+The live sample is [millio-one-demo.vercel.app/demo](https://millio-one-demo.vercel.app/demo). The Vercel project is `millio-one-demo` on the owner's Hobby team. To update it, publish the verified Git revision from a clean source directory. Set `DEMO_TEAM` to the owning Hobby team slug. Keep this project's Convex and email environment variable lists empty. Access to the original service is unnecessary.
+
+```sh
+release_dir=$(mktemp -d)
+git archive HEAD | tar -x -C "$release_dir"
+cd "$release_dir"
+vercel link --project millio-one-demo --scope "$DEMO_TEAM" --yes
+vercel deploy --prod --scope "$DEMO_TEAM" --yes
+```
+
+Here `--prod` promotes only the dedicated demo project's alias. Verify the alias with a signed-out browser, create a synthetic reflection and reload offline after the demo warms its cache. The manifest's start URL must be `/demo`, and `/journal` must redirect to the installation's sign-in availability page. Remove the temporary source directory and Vercel's generated local credentials after verification.
+
 ## Deploy a private environment
 
 1. Establish the owner of the domain, available quota on the intended Convex Free team, Vercel Hobby eligibility, and the sender domain. Verify DNS control before changing records. On Vercel, keep preview and production environment variable scopes separate.
