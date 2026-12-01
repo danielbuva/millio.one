@@ -1,14 +1,16 @@
 import type { MetadataRoute } from "next";
 
+import { hasPrivateAccounts } from "@/lib/release";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Millio One — Personal Journal",
+    name: hasPrivateAccounts ? "Millio One — Personal Journal" : "Millio One — Demo Journal",
     short_name: "Millio One",
     description:
       "A quiet place for moods, reflections, and a moment to breathe.",
     lang: "en",
-    start_url: "/journal",
+    start_url: hasPrivateAccounts ? "/journal" : "/demo",
     scope: "/",
     display: "standalone",
     background_color: "#f7f5eb",

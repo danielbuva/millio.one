@@ -5,13 +5,13 @@
 | Environment | Frontend | Data and authentication |
 | --- | --- | --- |
 | Public demonstration | A dedicated Vercel Hobby project, with no Convex variables | Synthetic journal in the current browser tab. The sign-in screen explains availability. |
-| Local rehearsal | Next on `http://127.0.0.1:4317` | Anonymous loopback Convex, persistent local database, internal test mailbox restricted to `@example.invalid` |
+| Local rehearsal | Next on `http://127.0.0.1:4317` | Anonymous local Convex accessed over loopback, persistent local database, internal test mailbox restricted to `@example.invalid` |
 | Private development | Separate development project or personal Convex deployment | Development email sender and test identities |
 | Private production | Dedicated Vercel project and verified domain | Production Convex deployment, restricted production deploy key and verified email sender |
 
 The local demo runs on Node 24 with `pnpm install --frozen-lockfile` and `pnpm dev`. For authenticated development, start `pnpm backend:local` in a clean checkout. It initializes a local deployment, writes the CLI's ignored `.env.local`, and applies the synthetic mail settings. In a second terminal run `pnpm dev --hostname 127.0.0.1 --port 4317`. Leave the backend process running. The private browser rehearsal obtains its synthetic link from the internal loopback mailbox. Real email delivery is disabled in this configuration.
 
-The first local start downloads a platform-specific Convex backend. The checkout's `.convex/` contains a database and local administrator credentials. Keep it off shared volumes and out of source control. Use a different checkout for cloud work.
+Use a private development machine and firewall. The native Convex executable can listen on all network interfaces even when the client uses loopback. The first local start downloads a platform-specific Convex backend. The checkout's `.convex/` contains a database and local administrator credentials. Keep it off shared volumes and out of source control. Use a different checkout for cloud work.
 
 ## Deploy a private environment
 
