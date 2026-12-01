@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { MoodPoint } from "@/lib/journal/moods";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 
 export type JournalStatus =
@@ -16,12 +17,7 @@ export interface Journal {
   mode: "private" | "demo";
   entries: JournalEntry[];
   drafts: JournalEntry[];
-  moods: {
-    entryId: string;
-    timeZone: string;
-    occurredAt: number;
-    mood: number;
-  }[];
+  moods: MoodPoint[];
   moodsTruncated: boolean;
   moodsLoading: boolean;
   setMoodsVisible(visible: boolean): void;

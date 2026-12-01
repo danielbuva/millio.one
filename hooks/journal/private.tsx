@@ -1,5 +1,6 @@
 "use client";
 
+import { moodHistory } from "@/lib/journal/moods";
 import { readExport } from "@/lib/journal/export";
 import { checkContent } from "@/convex/journalRules";
 import { useConvex, usePaginatedQuery, useQuery } from "convex/react";
@@ -104,12 +105,9 @@ function PrivateSession({
     : history.results;
   // Convex full-text search may stem words, so only apply the local text filter
   // to optimistic writes. The server's matching rows stay authoritative.
-  const pending = state.queue.filter(
-    (op) =>
-      op.request.change.type === "delete" ||
-      matches(op.mine, filter.text, filter.kind),
+  const entries = overlay(rows, state.queue, (entry) =>
+    matches(entry, filter.text, filter.kind),
   );
-  const entries = overlay(rows, pending);
   const drafts = visibleDrafts(state, device.writer);
   const conflicts = state.queue.flatMap((op) =>
     op.conflict === undefined
@@ -165,20 +163,7 @@ function PrivateSession({
     loading:
       !snapshot.ready || (online && history.status === "LoadingFirstPage"),
     more: online && history.status === "CanLoadMore",
-    moods:
-      series?.points ??
-      recent.flatMap((e) =>
-        e.mood === undefined || e.occurredAt < range.from
-          ? []
-          : [
-              {
-                entryId: e.entryId,
-                timeZone: e.timeZone,
-                occurredAt: e.occurredAt,
-                mood: e.mood,
-              },
-            ],
-      ),
+    moods: moodHistory(series?.points, recent, state.queue, range),
     moodsTruncated: series?.truncated ?? !online,
     moodsLoading: online && series === undefined,
     setMoodsVisible,

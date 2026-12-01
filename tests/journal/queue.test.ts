@@ -119,3 +119,12 @@ describe("versioned local journal", () => {
     expect(removed).toEqual([]);
   });
 });
+
+it("removes a renamed item that no longer matches the active search", () => {
+  const changed = { ...entry, title: "A new page", body: "", answers: [] };
+  expect(
+    overlay([entry], [pendingWrite(changed, "put")], (e) =>
+      matches(e, "inbox"),
+    ),
+  ).toEqual([]);
+});

@@ -189,11 +189,13 @@ export function resolveConflict(
 export function overlay(
   entries: JournalEntry[],
   queue: PendingWrite[],
+  keep: (entry: JournalEntry) => boolean = () => true,
 ): JournalEntry[] {
   const result = new Map(entries.map((entry) => [entry.entryId, entry]));
   for (const { request, mine, conflict } of queue) {
     if (conflict !== undefined) continue;
-    if (request.change.type === "delete") result.delete(request.entryId);
+    if (request.change.type === "delete" || !keep(mine))
+      result.delete(request.entryId);
     else
       result.set(request.entryId, {
         ...mine,

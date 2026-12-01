@@ -71,6 +71,7 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
       )
         throw new Error();
       current.current = { entries: data.entries, drafts: data.drafts };
+      if (!saved) sessionStorage.setItem(key, JSON.stringify(current.current));
     } catch {
       current.current = { entries: demoEntries(new Date()), drafts: [] };
       setFailed(true);
