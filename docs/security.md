@@ -23,7 +23,7 @@ Hosted Convex describes 256-bit AES encryption at rest, including search indexes
 
 End-to-end encryption would require client-held keys, multi-device recovery and a different search architecture. A mailbox reset alone could no longer recover a lost content key. No end-to-end encryption guarantee applies to this release.
 
-Permanent account deletion requires explicit confirmation. The backend closes access first, revokes sessions and detaches the verified email, then deletes entries and receipts in bounded batches. User downloads and device copies on disconnected devices fall outside remote erasure. Backups can retain old data until expiration. Quarantine restores and replay deletion decisions before exposing a restored deployment. [Operations and recovery](operations.md)
+Permanent account deletion requires explicit confirmation. The backend closes access first, revokes sessions and detaches the verified email, then deletes entries and receipts in bounded batches. The erasure ledger retains opaque record identifiers and timestamps so an older backup can honor subsequent deletions. Convex Auth can retain an opaque created-user identifier. The application sweeps old queued authentication emails daily, with a 24-hour age threshold. External email-provider retention is separate. User downloads and device copies on disconnected devices fall outside remote erasure. Backups can retain old data until expiration. Quarantine restores and replay deletion decisions before exposing a restored deployment. [Operations and recovery](operations.md)
 
 ## Verification
 

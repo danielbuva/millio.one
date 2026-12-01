@@ -1,0 +1,15 @@
+# Release backlog
+
+## Released in the isolated demo
+
+Four journal practices, editable history and search, a 30-day mood view, light and dark appearances, synthetic tab-local journal data and a warm offline demo shell. Authenticated synchronization, storage recovery, cross-device conflict handling, export, deletion and restore have separate synthetic verification on a real local Convex backend.
+
+## Before onboarding real accounts
+
+1. Confirm access to the owner's existing production resources, source schema, historical time conventions, identity mapping and preferred domain. The owner requested an isolated public demo for this release.
+2. Confirm available shared Vercel, Convex and email quotas. Configure an isolated private staging environment and a verified sender, then exercise real mail delivery and recovery. Verify the hosted callback and privacy headers.
+3. Set an approved backup retention period, independently store the erasure ledger, and complete a restore rehearsal in the intended hosting environment. Validate access for operators.
+4. Obtain owner approval for a read-only production export and reconcile per-owner entry counts and content in staging. Review held users and shared accounts explicitly. Schedule a write boundary and rollback decision before switching DNS or enabling destination writes.
+5. Repeat the acceptance and accessibility checks on physical iOS and Android devices and collect throttled-network measurements. Current timing data is local, and mobile acceptance uses browser emulation.
+
+Reminders, AI analysis, public sharing and streaks do not form part of the release. Usage of production accounts and real-user performance remain unmeasured.

@@ -40,6 +40,8 @@ A user's JSON download is portable journal content. Operator recovery also requi
 
 Convex snapshots omit pending scheduled functions, application code, and environment variables. Free deployments have limited stored backups. An untested snapshot is insufficient evidence of recoverability. [Convex backup and restore](https://docs.convex.dev/database/backup-restore)
 
+The two-deployment synthetic [restore drill](restore-drill.md) includes verified owner recovery and replay of entry and account erasures.
+
 ## Rollback
 
 Reassign the frontend to its previous verified Vercel deployment when the backend schema remains compatible. For a backend regression, redeploy the last compatible Git revision and keep new data in place. For incompatible schema or data changes, pause writes, export the affected target, restore into a new deployment and reconcile post-cutover changes there before switching traffic. A simple DNS reversal after new writes would strand those entries. Keep the original PostgreSQL source untouched.
