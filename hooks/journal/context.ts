@@ -42,7 +42,10 @@ export interface Journal {
   discardDraft(entryId: string, restored?: JournalEntry): Promise<void>;
   resolve(operationId: string, choice: "copy" | "remote"): Promise<void>;
   setDurable(enabled: boolean): Promise<void>;
-  prepareLogout(discardPending?: boolean): Promise<void>;
+  prepareLogout(
+    discardPending?: boolean,
+    allowUnclearedStorage?: boolean,
+  ): Promise<void>;
   exportEntries(): Promise<JournalEntry[]>;
 }
 

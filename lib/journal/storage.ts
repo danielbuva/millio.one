@@ -6,6 +6,13 @@ const STATES = "journal";
 const CACHE = "recent";
 export const changeChannel = "millio-device-events";
 
+export class DeviceCleanupUnavailable extends Error {
+  constructor() {
+    super("This browser could not clear the journal stored on this device.");
+    this.name = "DeviceCleanupUnavailable";
+  }
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(NAME, 1);
@@ -99,24 +106,36 @@ export async function clearOwnerJournal(
   discardPending = false,
   event: "clear" | "logout" = "logout",
 ) {
-  await transaction<undefined>([STATES, CACHE], "readwrite", (tx, done) => {
-    const store = tx.objectStore(STATES);
-    const read = store.get(ownerId);
-    read.onsuccess = () => {
-      const state: LocalState | undefined = read.result;
-      if (
-        !discardPending &&
-        state &&
-        (state.drafts.length || state.queue.length)
-      ) {
-        tx.abort();
-        return;
-      }
-      store.delete(ownerId);
-      tx.objectStore(CACHE).delete(ownerId);
-      done(undefined);
-    };
-  });
+  let pending: boolean;
+  try {
+    pending = await transaction<boolean>(
+      [STATES, CACHE],
+      "readwrite",
+      (tx, done) => {
+        const store = tx.objectStore(STATES);
+        const read = store.get(ownerId);
+        read.onsuccess = () => {
+          const state: LocalState | undefined = read.result;
+          if (
+            !discardPending &&
+            state &&
+            (state.drafts.length || state.queue.length)
+          ) {
+            // Finish a read-only decision in this transaction. An actual abort
+            // signals a storage failure, distinct from finding unfinished work.
+            done(true);
+            return;
+          }
+          store.delete(ownerId);
+          tx.objectStore(CACHE).delete(ownerId);
+          done(false);
+        };
+      },
+    );
+  } catch {
+    throw new DeviceCleanupUnavailable();
+  }
+  if (pending) throw new Error("Your device has unfinished journal changes.");
   broadcastOwner(ownerId, event);
 }
 
@@ -125,9 +144,17 @@ export function broadcastOwner(
   kind: "change" | "clear" | "logout",
 ) {
   if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(changeChannel);
-  channel.postMessage({ ownerId, kind });
-  channel.close();
+  try {
+    const channel = new BroadcastChannel(changeChannel);
+    try {
+      channel.postMessage({ ownerId, kind });
+    } finally {
+      channel.close();
+    }
+  } catch {
+    // Storage-restricted profiles may also disable cross-tab notifications.
+    // The authenticated session still ends through the auth provider.
+  }
 }
 
 export async function localPendingCount(owner: string) {
