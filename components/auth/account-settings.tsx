@@ -1,23 +1,15 @@
 "use client";
 
-import { useAuthActions } from "@convex-dev/auth/react";
-import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
-import { api } from "@/convex/_generated/api";
 import { useJournal } from "@/hooks/journal/context";
+import { AccountExitControls } from "./account-exit-controls";
 
 export function AccountSettings() {
   const journal = useJournal();
-  const { signOut } = useAuthActions();
-  const remove = useMutation(api.account.remove);
-  const owner = useQuery(api.users.me);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [storageChoice, setStorageChoice] = useState<boolean | null>(null);
-  const [discard, setDiscard] = useState(false);
-  const [confirmation, setConfirmation] = useState("");
   const unfinished = journal.drafts.length > 0 || journal.pendingCount > 0;
 
   async function run(work: () => Promise<void>, failure: string) {
@@ -55,27 +47,6 @@ export function AccountSettings() {
     setMessage(
       `Downloaded ${entries.length === 1 ? "1 journal entry" : `${entries.length} journal entries`}.`,
     );
-  }
-
-  async function endSession() {
-    if (!navigator.onLine) throw new Error("Reconnect to sign out.");
-    await journal.prepareLogout(discard);
-    await signOut();
-    window.location.replace("/");
-  }
-
-  async function deleteAccount() {
-    if (!owner || confirmation !== "DELETE" || !navigator.onLine)
-      throw new Error("Confirm deletion when online.");
-    // A confirmed deletion also covers local drafts. Clean this browser before
-    // the server invalidates the session, which unmounts this private provider.
-    await journal.prepareLogout(true);
-    await remove({ confirmation: "DELETE", expectedOwnerId: owner.id });
-    try {
-      await signOut();
-    } finally {
-      window.location.replace("/");
-    }
   }
 
   return (
@@ -134,94 +105,7 @@ export function AccountSettings() {
           <p>Finish your drafts and sync changes before exporting.</p>
         )}
       </section>
-      <section>
-        <h2>Sign out</h2>
-        <p>
-          Signing out clears this account’s offline journal from this browser.
-        </p>
-        {unfinished && (
-          <label className="settings-check">
-            <input
-              type="checkbox"
-              checked={discard}
-              onChange={(e) => setDiscard(e.currentTarget.checked)}
-            />
-            Discard unfinished drafts and pending changes on this device
-          </label>
-        )}
-        <button
-          type="button"
-          className="account-secondary"
-          disabled={busy || journal.loading || (unfinished && !discard)}
-          onClick={() =>
-            run(
-              endSession,
-              "Sign-out couldn’t finish. Reconnect and save drafts in every open Millio tab. If browser storage is unavailable, clear Millio’s site data in browser settings to remove this session and its local drafts.",
-            )
-          }
-        >
-          Sign out
-        </button>
-      </section>
-      <section>
-        <h2>Delete account</h2>
-        <p>
-          Delete your journal entries and account. Download a copy first if you
-          want to keep them.
-        </p>
-        {confirmDelete ? (
-          <form
-            className="account-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              run(
-                deleteAccount,
-                "Deletion couldn’t be confirmed. Reconnect and check your account before trying again.",
-              );
-            }}
-          >
-            <label>
-              Type DELETE to permanently delete this account and its unsent
-              drafts
-              <input
-                value={confirmation}
-                onChange={(event) => setConfirmation(event.currentTarget.value)}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </label>
-            <div className="settings-actions">
-              <button
-                type="submit"
-                className="account-danger"
-                disabled={busy || confirmation !== "DELETE"}
-              >
-                Permanently delete account
-              </button>
-              <button
-                type="button"
-                className="account-text-button"
-                disabled={busy}
-                onClick={() => {
-                  setConfirmDelete(false);
-                  setConfirmation("");
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="account-text-button"
-            disabled={busy || journal.loading}
-            onClick={() => setConfirmDelete(true)}
-          >
-            Delete my account…
-          </button>
-        )}
-      </section>
+      <AccountExitControls busy={busy} run={run} />
       {error && (
         <p role="alert" className="settings-notice account-error">
           {error}

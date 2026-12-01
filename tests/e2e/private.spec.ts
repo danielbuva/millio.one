@@ -157,3 +157,93 @@ test("verified email, offline sync, concurrent edits, export, logout, recovery a
     await other.close();
   }
 });
+
+test("a verified owner can end a session and erase the online account when device cleanup is denied", async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Uses the local synthetic email sink.");
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("Local test app required.");
+  const address = `storage-test-${randomUUID()}@example.invalid`;
+  await signIn(page, baseURL, address);
+  await page.getByRole("button", { name: "Begin daily reflection" }).click();
+  await page
+    .getByRole("textbox", { name: /Title/ })
+    .fill("Synthetic cleanup check");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(
+    page.getByRole("link", { name: /Synthetic cleanup check/ }),
+  ).toBeVisible();
+
+  async function denyCleanup() {
+    await page.evaluate(() => {
+      const original = indexedDB.open.bind(indexedDB);
+      Object.defineProperty(indexedDB, "open", {
+        configurable: true,
+        value(name: string, version?: number) {
+          if (name === "millio-private-journal-v1")
+            throw new DOMException("Storage access denied", "SecurityError");
+          return original(name, version);
+        },
+      });
+    });
+  }
+
+  await page.goto("/account");
+  const offline = page.getByLabel("Keep an offline copy");
+  await offline.click();
+  await expect(offline).toBeChecked();
+  await expect(offline).toBeEnabled();
+  await denyCleanup();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  const notice = page.getByRole("heading", {
+    name: "This browser couldn’t clear its copy.",
+  });
+  await expect(notice).toBeFocused();
+  await page.getByRole("button", { name: "Keep my session" }).click();
+  await expect(notice).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out anyway" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Finish clearing this device." }),
+  ).toBeVisible();
+  await page.goto("/journal");
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await signIn(page, baseURL, address);
+  await expect(
+    page.getByRole("link", { name: /Synthetic cleanup check/ }),
+  ).toBeVisible();
+  await page.goto("/account");
+  await expect(offline).toBeChecked();
+  await denyCleanup();
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(notice).toBeFocused();
+  await page
+    .getByRole("button", { name: "Delete online account anyway" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Finish clearing this device." }),
+  ).toBeVisible();
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await signIn(page, baseURL, address);
+  await expect(
+    page.getByText("Your first entry will appear here."),
+  ).toBeVisible();
+  await page.goto("/account");
+  await expect(offline).not.toBeChecked();
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(page).toHaveURL(new URL("/", baseURL).href);
+});
