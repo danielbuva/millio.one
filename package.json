@@ -4,7 +4,9 @@
   "private": true,
   "description": "A quiet journal for moods, reflections, and breathing.",
   "packageManager": "pnpm@10.34.5",
-  "engines": { "node": ">=24 <27" },
+  "engines": {
+    "node": ">=24 <27"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,7 +16,8 @@
     "lint": "biome lint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "evidence": "MILLIO_CAPTURE=1 playwright test tests/e2e/evidence.spec.ts --project=desktop"
+    "evidence": "MILLIO_CAPTURE=1 playwright test tests/e2e/evidence.spec.ts --project=desktop",
+    "backend:local": "node scripts/local-backend.mjs"
   },
   "dependencies": {
     "@convex-dev/auth": "2.1.0",
@@ -37,6 +40,7 @@
     "convex-test": "0.0.75",
     "fake-indexeddb": "6.2.8",
     "typescript": "7.0.2",
+    "vite": "8.4.0",
     "vitest": "5.1.2"
   }
 }
