@@ -3,16 +3,15 @@
 import { useConvexConnectionState } from "convex/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { moodWindow } from "@/lib/journal/calendar";
-import { JournalDevice, writerId } from "@/lib/journal/device";
+import { deviceForTab } from "@/lib/journal/tab";
 
 export function useDeviceSession(ownerId: string) {
-  const [device] = useState(() => new JournalDevice(ownerId, writerId()));
+  const [device] = useState(() => deviceForTab(ownerId));
   const snapshot = useSyncExternalStore(
     device.subscribe,
     device.getSnapshot,
     device.getSnapshot,
   );
-  const { state, durable } = snapshot;
   const { isWebSocketConnected } = useConvexConnectionState();
   const [browserOnline, setBrowserOnline] = useState(true);
   const online = browserOnline && isWebSocketConnected;
@@ -48,16 +47,6 @@ export function useDeviceSession(ownerId: string) {
       unlisten();
     };
   }, [device]);
-
-  useEffect(() => {
-    if (durable || (!state.drafts.length && !state.queue.length)) return;
-    function warn(event: BeforeUnloadEvent) {
-      event.preventDefault();
-      event.returnValue = true;
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [durable, state.drafts.length, state.queue.length]);
 
   return { device, snapshot, range, online, live };
 }

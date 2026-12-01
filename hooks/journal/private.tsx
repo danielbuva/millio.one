@@ -108,6 +108,31 @@ function PrivateSession({
   const entries = overlay(rows, state.queue, (entry) =>
     matches(entry, filter.text, filter.kind),
   );
+  const [focusedId, focusEntry] = useState<string | null>(null);
+  const visible = entries.find((entry) => entry.entryId === focusedId);
+  const pendingDelete = state.queue.some(
+    (op) =>
+      op.conflict === undefined &&
+      op.request.entryId === focusedId &&
+      op.request.change.type === "delete",
+  );
+  const validId = focusedId && /^[a-zA-Z0-9_-]{1,128}$/.test(focusedId);
+  const detail = useQuery(
+    api.journal.get,
+    validId && online && !visible && !pendingDelete
+      ? { entryId: focusedId, expectedOwnerId: ownerId }
+      : "skip",
+  );
+  const focused = {
+    id: focusedId,
+    entry:
+      !validId || pendingDelete
+        ? null
+        : (visible ??
+          (online
+            ? detail
+            : (recent.find((entry) => entry.entryId === focusedId) ?? null))),
+  };
   const drafts = visibleDrafts(state, device.writer);
   const conflicts = state.queue.flatMap((op) =>
     op.conflict === undefined
@@ -226,23 +251,8 @@ function PrivateSession({
       const copyId = choice === "copy" ? crypto.randomUUID() : undefined;
       await device.update((current) => resolveConflict(current, id, copyId));
     },
-    async getEntry(entryId) {
-      const active = device.getSnapshot();
-      const pendingForId = active.state.queue.filter(
-        (op) => op.request.entryId === entryId && op.conflict === undefined,
-      );
-      if (pendingForId.length) return overlay([], pendingForId)[0] ?? null;
-      if (!online)
-        return (
-          [...rows, ...active.recent].find((e) => e.entryId === entryId) ?? null
-        );
-      const entry = await client.query(api.journal.get, {
-        entryId,
-        expectedOwnerId: ownerId,
-      });
-      if (!live.current) throw new Error("Reopen this entry in your journal.");
-      return entry;
-    },
+    focusEntry,
+    focused,
     async exportEntries() {
       const local = device.getSnapshot().state;
       if (!online) throw new Error("Reconnect to export the complete journal.");

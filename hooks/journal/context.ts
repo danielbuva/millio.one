@@ -34,7 +34,8 @@ export interface Journal {
   setFilter(text: string, kind?: EntryKind): void;
   loadMore(): void;
   retry(): void;
-  getEntry(id: string): Promise<JournalEntry | null>;
+  focusEntry(id: string | null): void;
+  focused: { id: string | null; entry: JournalEntry | null | undefined };
   save(entry: JournalEntry, restored?: JournalEntry): Promise<void>;
   remove(entry: JournalEntry): Promise<void>;
   saveDraft(entry: JournalEntry, restored?: JournalEntry): Promise<void>;

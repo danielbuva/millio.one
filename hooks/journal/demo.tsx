@@ -4,51 +4,21 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 import { moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
+import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
 import { matches } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
 
-type DemoState = { entries: JournalEntry[]; drafts: JournalEntry[] };
 const key = "millio.demo.tab.v1";
 const blank: DemoState = { entries: [], drafts: [] };
-
-function validList(value: unknown): value is JournalEntry[] {
-  return (
-    Array.isArray(value) &&
-    value.every((item: unknown) => {
-      if (typeof item !== "object" || item === null) return false;
-      return (
-        "entryId" in item &&
-        typeof item.entryId === "string" &&
-        "title" in item &&
-        typeof item.title === "string" &&
-        "body" in item &&
-        typeof item.body === "string" &&
-        "occurredAt" in item &&
-        typeof item.occurredAt === "number" &&
-        "kind" in item &&
-        ["mood", "daily", "nightly", "breathing"].includes(String(item.kind)) &&
-        "answers" in item &&
-        Array.isArray(item.answers) &&
-        item.answers.every(
-          (a: unknown) =>
-            typeof a === "object" &&
-            a !== null &&
-            "prompt" in a &&
-            typeof a.prompt === "string" &&
-            "response" in a &&
-            typeof a.response === "string",
-        )
-      );
-    })
-  );
-}
 
 const showDemoMoods = () => {};
 
 export function DemoJournalProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(blank);
   const current = useRef(blank);
+  const [focusedId, focusEntry] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [unreadable, setUnreadable] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<{ text: string; kind?: EntryKind }>({
     text: "",
@@ -56,24 +26,18 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
   const [limit, setLimit] = useState(24);
 
   useEffect(() => {
+    let saved: string | null = null;
     try {
-      const saved = sessionStorage.getItem(key);
-      const data: unknown = saved
-        ? JSON.parse(saved)
-        : { entries: demoEntries(new Date()), drafts: [] };
-      if (
-        typeof data !== "object" ||
-        data === null ||
-        !("entries" in data) ||
-        !("drafts" in data) ||
-        !validList(data.entries) ||
-        !validList(data.drafts)
-      )
-        throw new Error();
-      current.current = { entries: data.entries, drafts: data.drafts };
-      if (!saved) sessionStorage.setItem(key, JSON.stringify(current.current));
+      saved = sessionStorage.getItem(key);
+      current.current =
+        saved === null
+          ? { entries: demoEntries(new Date()), drafts: [] }
+          : readDemoSession(saved);
+      if (saved === null)
+        sessionStorage.setItem(key, JSON.stringify(current.current));
     } catch {
-      current.current = { entries: demoEntries(new Date()), drafts: [] };
+      if (saved !== null) setUnreadable(saved);
+      else current.current = { entries: demoEntries(new Date()), drafts: [] };
       setFailed(true);
     }
     setState(current.current);
@@ -173,8 +137,12 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     async discardDraft(id) {
       change({ ...current.current, drafts: withoutDraft(id) });
     },
-    async getEntry(id) {
-      return current.current.entries.find((e) => e.entryId === id) ?? null;
+    focusEntry,
+    focused: {
+      id: focusedId,
+      entry: ready
+        ? (state.entries.find((e) => e.entryId === focusedId) ?? null)
+        : undefined,
     },
     async exportEntries() {
       return [...current.current.entries];
@@ -190,6 +158,35 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     async setDurable() {},
     async prepareLogout() {},
   };
+  if (unreadable !== null)
+    return (
+      <main className="account-main">
+        <h1>This demo session could not be opened.</h1>
+        <p>
+          You can download the saved session text and open a fresh sample
+          journal in a new tab.
+        </p>
+        <button
+          type="button"
+          className="account-secondary"
+          onClick={() => {
+            const url = URL.createObjectURL(
+              new Blob([unreadable], { type: "text/plain" }),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "millio-demo-session.txt";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        >
+          Download session text
+        </button>
+        <a href="/demo" target="_blank" rel="noopener noreferrer">
+          Open a fresh demo
+        </a>
+      </main>
+    );
   return (
     <JournalContext.Provider value={journal}>
       {children}

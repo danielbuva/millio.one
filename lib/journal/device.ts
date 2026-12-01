@@ -1,3 +1,4 @@
+import { withClosedEditors } from "./editor-lock";
 import type { JournalEntry } from "@/convex/model";
 import { emptyState, type LocalState } from "./queue";
 import {
@@ -148,7 +149,7 @@ export class JournalDevice {
         this.set({ durable: true, failed: false, state: merged });
         broadcastOwner(this.owner, "change");
       } else {
-        await clearOwnerJournal(this.owner, false);
+        await clearOwnerJournal(this.owner, false, "clear");
         this.set({ durable: false, recent: [], failed: false });
       }
     });
@@ -161,13 +162,21 @@ export class JournalDevice {
       this.set({ recent });
     });
 
+  clearMemory() {
+    this.set({ ...fresh(), ready: true });
+  }
+
   prepareLogout = (discardPending = false) =>
     this.serial(async () => {
-      const { state, durable } = this.snapshot;
+      const { state } = this.snapshot;
       if (!discardPending && (state.drafts.length || state.queue.length)) {
         throw new Error("Your device has unfinished journal changes.");
       }
-      if (durable) await clearOwnerJournal(this.owner, discardPending);
+      // Recheck disk even in memory mode: a sibling tab might have enabled
+      // persistence before this tab received the preference change.
+      await withClosedEditors(this.owner, discardPending, () =>
+        clearOwnerJournal(this.owner, discardPending),
+      );
       this.set({ ...fresh(), ready: true });
     });
 }

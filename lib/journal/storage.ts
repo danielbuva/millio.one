@@ -97,6 +97,7 @@ export function cacheRecent(owner: string, recent: JournalEntry[]) {
 export async function clearOwnerJournal(
   ownerId: string,
   discardPending = false,
+  event: "clear" | "logout" = "logout",
 ) {
   await transaction<undefined>([STATES, CACHE], "readwrite", (tx, done) => {
     const store = tx.objectStore(STATES);
@@ -116,10 +117,13 @@ export async function clearOwnerJournal(
       done(undefined);
     };
   });
-  broadcastOwner(ownerId, "clear");
+  broadcastOwner(ownerId, event);
 }
 
-export function broadcastOwner(ownerId: string, kind: "change" | "clear") {
+export function broadcastOwner(
+  ownerId: string,
+  kind: "change" | "clear" | "logout",
+) {
   if (typeof BroadcastChannel === "undefined") return;
   const channel = new BroadcastChannel(changeChannel);
   channel.postMessage({ ownerId, kind });

@@ -115,6 +115,22 @@ describe("private device storage", () => {
     expect(device.getSnapshot().state.drafts[0].entry).toEqual(entry);
   });
 
+  it("checks disk at logout even when this tab still believes persistence is off", async () => {
+    const id = newOwner();
+    const older = new JournalDevice(id, "older");
+    const trusted = new JournalDevice(id, "new");
+    await older.refresh();
+    await trusted.refresh();
+    await trusted.setDurable(true);
+    await trusted.update((s) => updateDraft(s, trusted.writer, other));
+    await trusted.cache([entry]);
+    expect(older.getSnapshot().durable).toBe(false);
+    await expect(older.prepareLogout()).rejects.toThrow();
+    expect((await readOwner(id)).state?.drafts).toHaveLength(1);
+    await older.prepareLogout(true);
+    expect(await readOwner(id)).toEqual({ state: undefined, recent: [] });
+  });
+
   it("rejects a stale tab write after another tab clears this owner", async () => {
     const id = newOwner();
     const device = new JournalDevice(id, "a");
