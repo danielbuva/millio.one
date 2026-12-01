@@ -42,6 +42,17 @@ In five cold desktop browser contexts on the same machine, median first and larg
 
 On the 412-pixel mobile test viewport, the initial demo downloaded a 475,598-byte copy of the landscape to fill a small illustration panel. A 65,880-byte crop preserved the composition. With the same 1.6 Mbps download cap and 150 ms minimum latency, median demo largest contentful paint fell from 4,204 ms to 2,144 ms across three runs per version. These localhost experiments use emulated devices and network conditions. Field performance and user adoption remain unmeasured. [Measurement method and final samples](evidence/README.md) · [Before the mobile image change](https://github.com/danielbuva/millio.one/blob/b32809e/docs/evidence/throttled-mobile.json)
 
+<details>
+<summary>Artwork provenance</summary>
+
+The built-in image generation tool produced the [desktop landscape](../public/art/daybreak.webp). The [pocket version](../public/art/daybreak-pocket.webp) is a smaller crop of the same image. Both are bundled with the application. They were created without using any journal entries or user photographs.
+
+Generation prompt:
+
+> Illustration-story. Create one exceptional wide landscape print for the inside of a contemporary personal field journal. Wide horizontal 3:2 frame. Hand-pulled woodcut / antique Japanese landscape print on uncoated cream book paper. A still serpentine river curls through layers of densely hatched pine-forest hills in muted deep pine ink and dusty sage. In mid distance a small burned vermilion sun hangs above pale mist. Asymmetrical composition, a clearly discernible gnarly pine tree with carved individual branch marks and reed grasses in foreground at right, an open pale river on the left and center. Extraordinary fine engraved cut lines, irregular ink, soft paper fibers, tactile and contemplative, a limited four-ink palette. Rich and detailed, with strong foreground/background separation. Edge to edge illustration, no mat, no border, no book mockup, no captions, absolutely no text or lettering.
+
+</details>
+
 ## What the rehearsals changed
 
 - Testing two browsers led to a revision check on paginated export so an edit during download cannot quietly produce a mixed snapshot.
