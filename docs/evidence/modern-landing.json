@@ -1,43 +1,43 @@
 {
-  "date": "2026-12-01T11:22:54.747Z",
+  "date": "2026-12-01T11:32:46.186Z",
   "browser": "159.0.8154.6",
   "viewport": "1440x1000",
   "route": "/",
   "samples": [
     {
-      "fcp": 28,
-      "lcp": 28,
-      "cls": 0,
-      "load": 45,
-      "jsBytes": 480277
-    },
-    {
       "fcp": 32,
       "lcp": 32,
       "cls": 0,
-      "load": 60,
-      "jsBytes": 480277
+      "load": 50,
+      "jsBytes": 481774
     },
     {
       "fcp": 60,
       "lcp": 60,
       "cls": 0,
-      "load": 67,
-      "jsBytes": 480277
+      "load": 87,
+      "jsBytes": 481774
     },
     {
-      "fcp": 28,
-      "lcp": 28,
+      "fcp": 40,
+      "lcp": 40,
       "cls": 0,
-      "load": 42,
-      "jsBytes": 480277
+      "load": 65,
+      "jsBytes": 481774
     },
     {
-      "fcp": 28,
-      "lcp": 28,
+      "fcp": 40,
+      "lcp": 40,
       "cls": 0,
-      "load": 44,
-      "jsBytes": 480277
+      "load": 58,
+      "jsBytes": 481774
+    },
+    {
+      "fcp": 40,
+      "lcp": 40,
+      "cls": 0,
+      "load": 56,
+      "jsBytes": 481774
     }
   ]
 }

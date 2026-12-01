@@ -14,14 +14,16 @@ Measurements were taken on December 1, 2026, on Apple Silicon running macOS 26.6
 | Median of five cold browser contexts | First contentful paint | Largest contentful paint | Layout shift score | Load event | First-party JS, decoded |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2023 landing | 148 ms | 148 ms | 0 | 138 ms | 347,047 bytes |
-| Modern landing | 28 ms | 28 ms | 0 | 45 ms | 480,277 bytes |
-| Modern sample journal | 36 ms | 80 ms | 0 | 58 ms | 622,911 bytes |
+| Modern landing | 40 ms | 40 ms | 0 | 58 ms | 481,774 bytes |
+| Modern sample journal | 36 ms | 80 ms | 0 | 56 ms | 626,249 bytes |
 
 The sampling window ends two seconds after the load event. JavaScript sizes come from same-origin Resource Timing entries and include prefetches completed during that window. The original landing delivered less JavaScript. Cold browser contexts share the same local server and filesystem caches. These observations do not estimate a remote user's network or device performance. Raw samples are available for the [2023 landing](./legacy-landing.json), [modern landing](./modern-landing.json) and [sample journal](./modern-demo.json).
 
 Opening the daily editor took a median of 48 ms over five runs on the warm sample journal. The probe starts in the click handler and ends on the second animation frame after the first textarea appears. Field INP would require real-user measurements. [Interaction samples](./demo-interaction.json)
 
-A second lab profile used fresh 412 × 839 Chromium mobile contexts, a 150 ms minimum response latency, a 1.6 Mbps download cap and a 0.75 Mbps upload cap. Service workers were blocked for these cold visits and CPU speed was unchanged. Across three runs, the landing's median largest contentful paint was 2,600 ms and the demo's was 4,204 ms. Median layout shift scores were 0.0001 and 0. [Throttled mobile samples](./throttled-mobile.json)
+A second lab profile used fresh 412 × 839 Chromium mobile contexts, a 150 ms minimum response latency, a 1.6 Mbps download cap and a 0.75 Mbps upload cap. Service workers were blocked for these cold visits and CPU speed was unchanged. Across three runs, the landing's median largest contentful paint was 2,600 ms and the demo's was 2,144 ms. Median layout shift scores were 0.0001 and 0. [Throttled mobile samples](./throttled-mobile.json)
+
+An earlier run of this same network profile measured 4,204 ms for the demo’s median largest contentful paint. Serving a 65,880-byte cover at narrow widths replaced the 475,598-byte desktop file. The final demo median was 2,144 ms. [Earlier measurements](https://github.com/danielbuva/millio.one/blob/b32809ed8db0a7168138cc7947b8fa5c5bb1b219/docs/evidence/throttled-mobile.json) · [Responsive artwork change](https://github.com/danielbuva/millio.one/commit/f1b249cb7a84c6230cb6938b16ac59217349fa23)
 
 ## Reproduce
 
