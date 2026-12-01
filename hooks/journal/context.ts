@@ -1,0 +1,57 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import type { EntryKind, JournalEntry } from "@/convex/model";
+
+export type JournalStatus =
+  | "loading"
+  | "local"
+  | "synced"
+  | "pending"
+  | "offline"
+  | "syncing"
+  | "error";
+
+export interface Journal {
+  mode: "private" | "demo";
+  entries: JournalEntry[];
+  drafts: JournalEntry[];
+  moods: {
+    entryId: string;
+    timeZone: string;
+    occurredAt: number;
+    mood: number;
+  }[];
+  moodsTruncated: boolean;
+  moodsLoading: boolean;
+  setMoodsVisible(visible: boolean): void;
+  conflicts: {
+    operationId: string;
+    mine: JournalEntry;
+    current: JournalEntry | null;
+  }[];
+  loading: boolean;
+  more: boolean;
+  durable: boolean;
+  pendingCount: number;
+  status: JournalStatus;
+  setFilter(text: string, kind?: EntryKind): void;
+  loadMore(): void;
+  retry(): void;
+  getEntry(id: string): Promise<JournalEntry | null>;
+  save(entry: JournalEntry, restored?: JournalEntry): Promise<void>;
+  remove(entry: JournalEntry): Promise<void>;
+  saveDraft(entry: JournalEntry, restored?: JournalEntry): Promise<void>;
+  discardDraft(entryId: string, restored?: JournalEntry): Promise<void>;
+  resolve(operationId: string, choice: "copy" | "remote"): Promise<void>;
+  setDurable(enabled: boolean): Promise<void>;
+  prepareLogout(discardPending?: boolean): Promise<void>;
+  exportEntries(): Promise<JournalEntry[]>;
+}
+
+export const JournalContext = createContext<Journal | null>(null);
+export function useJournal(): Journal {
+  const journal = useContext(JournalContext);
+  if (!journal) throw new Error("Open the journal to continue.");
+  return journal;
+}
