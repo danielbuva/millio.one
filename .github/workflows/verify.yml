@@ -24,15 +24,36 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+        env:
+          TZ: America/Los_Angeles
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --output=test-results/demo
+      - name: Verify signed-in journals on an isolated local backend
+        shell: bash
+        run: |
+          pnpm backend:local > "$RUNNER_TEMP/millio-local.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              echo "The local Convex backend stopped before it was ready."
+              exit 1
+            fi
+            if [[ -f .convex/local/default/config.json && -f .env.local ]] && pnpm exec convex run users:me '{}' > /dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          pnpm exec convex run users:me '{}' > /dev/null
+          pnpm build
+          MILLIO_PRIVATE_E2E=1 pnpm exec playwright test tests/e2e/private.spec.ts --project=desktop --output="$RUNNER_TEMP/millio-private-results"
       - name: Upload failing synthetic browser checks
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: browser-results
-          path: test-results/
+          path: test-results/demo/
           if-no-files-found: ignore
           retention-days: 3

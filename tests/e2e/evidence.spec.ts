@@ -54,6 +54,18 @@ test("capture synthetic screens and repeatable local production measurements", a
           path: resolve(output, "reflection-mobile.jpg"),
           quality: 90,
         });
+        await page.emulateMedia({
+          colorScheme: "dark",
+          reducedMotion: "reduce",
+        });
+        await page.goto("/demo#breathing");
+        await expect(
+          page.getByRole("button", { name: "Start breathing" }),
+        ).toBeVisible();
+        await page.screenshot({
+          path: resolve(output, "breathing-mobile-dark.jpg"),
+          quality: 90,
+        });
       }
     } finally {
       await context.close();

@@ -66,7 +66,7 @@ test("a recovered draft keeps the prompt and text, with no transmission of demo 
   await page
     .getByLabel("What stayed with you today?")
     .fill("The first star above the trees.");
-  await expect(page.getByText("Draft saved on this device")).toBeVisible();
+  await expect(page.getByText("Draft saved in this tab")).toBeVisible();
   await page.goto("/demo");
   await page.getByRole("link", { name: new RegExp(marker) }).click();
   await expect(page.getByLabel("What stayed with you today?")).toHaveValue(
