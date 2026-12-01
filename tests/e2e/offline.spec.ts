@@ -20,8 +20,27 @@ test("a visited demo can reload and save a new entry offline, without caching pr
   await expect(
     page.getByRole("button", { name: "Begin daily reflection" }),
   ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () =>
+          Boolean(await caches.match("/demo")) &&
+          Boolean(await caches.match("/art/daybreak.webp")),
+      ),
+    )
+    .toBe(true);
   await context.setOffline(true);
   await page.reload();
+  // Reflowing to the pocket cover with the network down uses the already
+  // warmed public illustration, including after a full document reload.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const decoded = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = "/art/daybreak-pocket.webp";
+    await image.decode();
+    return image.naturalWidth > 0;
+  });
+  expect(decoded).toBe(true);
   await page.getByRole("button", { name: "Begin daily reflection" }).click();
   await page
     .getByRole("textbox", { name: /Title/ })
@@ -51,9 +70,37 @@ test("a visited demo can reload and save a new entry offline, without caching pr
     return entries.flat().map((request) => new URL(request.url).pathname);
   });
   expect(cached).toContain("/demo");
+  expect(cached.filter((path) => path.startsWith("/art/"))).toEqual([
+    "/art/daybreak.webp",
+  ]);
   expect(
     cached.filter((path) =>
       /^\/(journal|account|auth|sign-in)(\/|$)/.test(path),
     ),
   ).toEqual([]);
+});
+
+test("a pocket-sized demo visit warms only its smaller cover", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Checks the production service worker on Chromium.",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore the demo" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        Boolean(await caches.match("/art/daybreak-pocket.webp")),
+      ),
+    )
+    .toBe(true);
+  expect(
+    await page.evaluate(async () =>
+      Boolean(await caches.match("/art/daybreak.webp")),
+    ),
+  ).toBe(false);
 });

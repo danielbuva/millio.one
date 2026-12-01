@@ -1,7 +1,32 @@
-/* Only public shell HTML and immutable build files may enter this cache.
+/* Cache only the public demo shell, its build files, and its two cover illustrations.
    The private journal persists in owner-scoped IndexedDB after opt-in. */
 const CACHE = "millio-public-shell-v1";
 const FALLBACK = "/pwa/offline.html";
+const WIDE_COVER = "/art/daybreak.webp";
+const POCKET_COVER = "/art/daybreak-pocket.webp";
+
+function isCover(url) {
+  return (
+    !url.search &&
+    (url.pathname === WIDE_COVER || url.pathname === POCKET_COVER)
+  );
+}
+
+async function warmCover(cache, path) {
+  if (await cache.match(path)) return;
+  const response = await fetch(path, {
+    credentials: "omit",
+    redirect: "error",
+    cache: "force-cache",
+  });
+  if (
+    response.ok &&
+    response.headers.get("content-type")?.startsWith("image/webp") &&
+    !/private|no-store/i.test(response.headers.get("cache-control") ?? "")
+  ) {
+    await cache.put(path, response);
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,7 +61,7 @@ function isBuildAsset(url) {
   );
 }
 
-async function storeDemo() {
+async function storeDemo(cover) {
   const cache = await caches.open(CACHE);
   const shell = await fetch("/demo", {
     credentials: "omit",
@@ -65,6 +90,7 @@ async function storeDemo() {
         await cache.add(new Request(path, { credentials: "omit" }));
     }),
   );
+  await warmCover(cache, cover);
   await cache.put("/demo", shell);
   const previousAssets = (await cache.keys()).filter((request) =>
     isBuildAsset(new URL(request.url)),
@@ -78,11 +104,12 @@ async function storeDemo() {
 
 self.addEventListener("message", (event) => {
   if (
-    event.data === "prepare-demo" &&
+    (event.data === "prepare-demo" || event.data?.type === "prepare-demo") &&
     event.source &&
     new URL(event.source.url).origin === self.location.origin
   ) {
-    event.waitUntil(storeDemo().catch(() => undefined));
+    const cover = event.data?.cover === "pocket" ? POCKET_COVER : WIDE_COVER;
+    event.waitUntil(storeDemo(cover).catch(() => undefined));
   }
 });
 
@@ -98,6 +125,22 @@ self.addEventListener("fetch", (event) => {
           url.pathname === "/demo" ? await cache.match("/demo") : undefined;
         return demo ?? (await cache.match(FALLBACK)) ?? Response.error();
       }),
+    );
+    return;
+  }
+  if (request.destination === "image" && isCover(url)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE);
+        const warmed = await cache.match(url.pathname);
+        if (warmed) return warmed;
+        // A device can change orientation after losing its connection.
+        return fetch(request).catch(async () => {
+          const alternate =
+            url.pathname === WIDE_COVER ? POCKET_COVER : WIDE_COVER;
+          return (await cache.match(alternate)) ?? Response.error();
+        });
+      })(),
     );
     return;
   }
