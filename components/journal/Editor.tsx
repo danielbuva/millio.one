@@ -82,7 +82,7 @@ export function Editor({
       : status === "writing"
         ? "Saving draft…"
         : !durable
-          ? "Draft stays in this tab"
+          ? "Draft stays in this signed-in tab"
           : status === "draft" ||
               journal.drafts.some((d) => d.entryId === entry.entryId)
             ? journal.mode === "demo"
@@ -106,8 +106,8 @@ export function Editor({
       </header>
       {!durable && (
         <p className="j-help">
-          For draft recovery after closing this tab, enable offline storage in{" "}
-          <a href="#settings">Preferences</a>.
+          To recover drafts after closing this tab or signing in again, enable
+          offline storage in <a href="#settings">Preferences</a>.
         </p>
       )}
       <form

@@ -64,6 +64,9 @@
     font-size: 0.66rem;
     white-space: nowrap;
   }
+  .j-list a {
+    gap: 11px;
+  }
   .j-nav a:last-child {
     margin-top: 0;
   }
@@ -92,9 +95,7 @@
     gap: 6px;
     padding: 8px 10px;
   }
-  .j-list a {
-    gap: 11px;
-  }
+
   .j-breathe-spread {
     grid-template-columns: 1fr 1fr;
   }

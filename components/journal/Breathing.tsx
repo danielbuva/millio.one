@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Journal } from "@/hooks/journal/provider";
 import { Glyph } from "./Illustration";
 import { breathAt } from "./breath-clock";
@@ -37,6 +37,10 @@ export function Breathing({ journal }: { journal: Journal }) {
   const currentPhase = useRef(-1);
   const duration = minutes * 60000;
   const frame = breathAt(elapsed, phaseSeconds);
+  const ringStyle: CSSProperties & { "--breath-scale": number } = {
+    "--breath-scale":
+      stage === "ready" || stage === "finished" ? 0.94 : frame.scale,
+  };
 
   function begin() {
     if (stage === "ready") {
@@ -134,13 +138,7 @@ export function Breathing({ journal }: { journal: Journal }) {
       </header>
       <div className="j-breathe-spread">
         <div className="j-breathe-visual">
-          <div
-            className="j-breath-rings"
-            style={{
-              transform: `scale(${stage === "ready" || stage === "finished" ? 0.94 : frame.scale})`,
-            }}
-            aria-hidden="true"
-          >
+          <div className="j-breath-rings" style={ringStyle} aria-hidden="true">
             <i />
             <i />
             <i />

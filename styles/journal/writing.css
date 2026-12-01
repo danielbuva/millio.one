@@ -104,11 +104,7 @@
   border-color: var(--accent);
   background: var(--wash);
 }
-.j-mood-picker label:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  z-index: 2;
-}
+
 .j-heading .j-date {
   margin-top: 15px;
 }
@@ -207,4 +203,9 @@
   padding: 12px 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+.j-mood-picker label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  z-index: 2;
 }

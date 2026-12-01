@@ -46,7 +46,7 @@
 .j-mood-history a:hover time {
   text-decoration: underline;
 }
-.j-mood-history a span {
+.j-mood-history span {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -73,6 +73,7 @@
   inset: 8%;
   border: 1px solid var(--muted);
   border-radius: 50%;
+  transform: scale(var(--breath-scale));
   transition: transform 0.11s linear;
 }
 .j-breath-rings i {
@@ -122,6 +123,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .j-breath-rings {
-    transform: none !important;
+    transform: none;
   }
 }
