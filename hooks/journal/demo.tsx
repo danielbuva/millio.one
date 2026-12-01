@@ -156,7 +156,9 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     },
     async resolve() {},
     async setDurable() {},
-    async prepareLogout() {},
+    async prepareLogout() {
+      return "cleared";
+    },
   };
   if (unreadable !== null)
     return (

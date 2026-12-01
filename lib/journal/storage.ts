@@ -6,6 +6,8 @@ const STATES = "journal";
 const CACHE = "recent";
 export const changeChannel = "millio-device-events";
 
+export type DeviceCleanupResult = "cleared" | "uncleared";
+
 export class DeviceCleanupUnavailable extends Error {
   constructor() {
     super("This browser could not clear the journal stored on this device.");

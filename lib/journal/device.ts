@@ -7,6 +7,7 @@ import {
   changeChannel,
   clearOwnerJournal,
   DeviceCleanupUnavailable,
+  type DeviceCleanupResult,
   readOwner,
   storeOwner,
 } from "./storage";
@@ -179,21 +180,28 @@ export class JournalDevice {
       }
       // Recheck disk even in memory mode: a sibling tab might have enabled
       // persistence before this tab received the preference change.
-      await withClosedEditors(this.owner, discardPending, async () => {
-        try {
-          await clearOwnerJournal(this.owner, discardPending);
-        } catch (error) {
-          if (
-            !(error instanceof DeviceCleanupUnavailable) ||
-            !allowUnclearedStorage
-          )
-            throw error;
-          // Explicitly confirmed logout can release this account's in-memory
-          // buffers while the browser's inaccessible disk copy remains.
-          broadcastOwner(this.owner, "logout");
-        }
-      });
+      const result = await withClosedEditors<DeviceCleanupResult>(
+        this.owner,
+        discardPending,
+        async () => {
+          try {
+            await clearOwnerJournal(this.owner, discardPending);
+            return "cleared";
+          } catch (error) {
+            if (
+              !(error instanceof DeviceCleanupUnavailable) ||
+              !allowUnclearedStorage
+            )
+              throw error;
+            // Explicitly confirmed logout can release this account's in-memory
+            // buffers while the browser's inaccessible disk copy remains.
+            broadcastOwner(this.owner, "logout");
+            return "uncleared";
+          }
+        },
+      );
       this.set({ ...fresh(), ready: true });
+      return result;
     });
 }
 

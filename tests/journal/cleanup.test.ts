@@ -32,7 +32,7 @@ it("ends the memory session only after explicit confirmation if disk cleanup rem
     DeviceCleanupUnavailable,
   );
   expect(device.getSnapshot().recent).toEqual([entry]);
-  await expect(device.prepareLogout(false, true)).resolves.toBeUndefined();
+  await expect(device.prepareLogout(false, true)).resolves.toBe("uncleared");
   expect(device.getSnapshot()).toMatchObject({
     durable: false,
     state: { drafts: [], queue: [] },
@@ -51,7 +51,7 @@ it("tries physical cleanup again even when fallback was approved", async () => {
     DeviceCleanupUnavailable,
   );
   vi.unstubAllGlobals();
-  await device.prepareLogout(false, true);
+  await expect(device.prepareLogout(false, true)).resolves.toBe("cleared");
   expect(await readOwner(owner)).toEqual({ state: undefined, recent: [] });
 });
 

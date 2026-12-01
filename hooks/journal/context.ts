@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { DeviceCleanupResult } from "@/lib/journal/storage";
 import type { MoodPoint } from "@/lib/journal/moods";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 
@@ -45,7 +46,7 @@ export interface Journal {
   prepareLogout(
     discardPending?: boolean,
     allowUnclearedStorage?: boolean,
-  ): Promise<void>;
+  ): Promise<DeviceCleanupResult>;
   exportEntries(): Promise<JournalEntry[]>;
 }
 
