@@ -6,6 +6,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "allowJs": false,
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -18,5 +19,5 @@
     "types": ["node", "vite/client"]
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "frontend", "backend", ".convex"]
+  "exclude": ["node_modules", ".agents", ".convex"]
 }
