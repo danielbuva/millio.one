@@ -9,9 +9,11 @@ function loopback(url: string) {
 }
 
 export function localTestMailboxEnabled() {
-  return (
-    env.MILLIO_TEST_MAILBOX === "yes" &&
-    loopback(env.CONVEX_CLOUD_URL) &&
-    loopback(env.SITE_URL)
-  );
+  if (env.MILLIO_TEST_MAILBOX !== "yes") return false;
+  if (!loopback(env.CONVEX_CLOUD_URL) || !loopback(env.SITE_URL)) {
+    throw new Error(
+      "Synthetic email capture requires a loopback backend and frontend",
+    );
+  }
+  return true;
 }

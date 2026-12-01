@@ -63,16 +63,18 @@ export function checkContent(entry: EntryContent) {
 
 // Paginated subscriptions can request larger pages through client-managed endCursor. Apply
 // read budgets as well as a nominal size limit. A short page can have a continuation cursor.
+function boundedLimit(value: number | undefined, ceiling: number): number {
+  if (value === undefined) return ceiling;
+  if (!Number.isSafeInteger(value) || value < 1) invalid();
+  return Math.min(value, ceiling);
+}
+
 export function boundedPage(options: PaginationOptions): PaginationOptions {
-  if (!Number.isInteger(options.numItems) || options.numItems < 1) invalid();
   return {
     ...options,
-    numItems: Math.min(options.numItems, 50),
-    maximumRowsRead: Math.min(options.maximumRowsRead ?? 50, 50),
-    maximumBytesRead: Math.min(
-      options.maximumBytesRead ?? 1_000_000,
-      1_000_000,
-    ),
+    numItems: boundedLimit(options.numItems, 50),
+    maximumRowsRead: boundedLimit(options.maximumRowsRead, 50),
+    maximumBytesRead: boundedLimit(options.maximumBytesRead, 1_000_000),
   };
 }
 
