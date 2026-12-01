@@ -1,9 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { devices, expect, test } from "@playwright/test";
-import { measureVisit } from "./measure";
+import { measureVisit, mobileNetwork } from "./measure";
 
 const output = resolve("docs/evidence");
+
+// Keep the two measurement profiles from competing for the same machine.
+test.describe.configure({ mode: "serial" });
 
 test("capture synthetic screens and repeatable local production measurements", async ({
   browser,
@@ -153,4 +156,37 @@ test("capture synthetic screens and repeatable local production measurements", a
       `${JSON.stringify(result, null, 2)}\n`,
     );
   }
+});
+
+test("sample cold mobile visits on a restricted connection", async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  if (!baseURL) throw new Error("A local browser server is required.");
+  await mkdir(output, { recursive: true });
+  const routes = [];
+  for (const path of ["/", "/demo"]) {
+    const samples = [];
+    for (let i = 0; i < 3; i++) {
+      samples.push(
+        await measureVisit(browser, new URL(path, baseURL).href, true),
+      );
+    }
+    routes.push({ path, samples });
+  }
+  await writeFile(
+    resolve(output, "throttled-mobile.json"),
+    `${JSON.stringify(
+      {
+        date: new Date().toISOString(),
+        browser: browser.version(),
+        viewport: devices["Pixel 7"].viewport,
+        network: mobileNetwork,
+        routes,
+      },
+      null,
+      2,
+    )}\n`,
+  );
 });

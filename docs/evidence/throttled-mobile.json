@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-01T11:26:38.227Z",
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "network": {
+    "latency": 150,
+    "downloadThroughput": 200000,
+    "uploadThroughput": 93750
+  },
+  "routes": [
+    {
+      "path": "/",
+      "samples": [
+        {
+          "fcp": 588,
+          "lcp": 2620,
+          "cls": 0.0001,
+          "load": 2611,
+          "jsBytes": 480277
+        },
+        {
+          "fcp": 548,
+          "lcp": 2600,
+          "cls": 0.0001,
+          "load": 2594,
+          "jsBytes": 480277
+        },
+        {
+          "fcp": 528,
+          "lcp": 2600,
+          "cls": 0.0001,
+          "load": 2593,
+          "jsBytes": 480277
+        }
+      ]
+    },
+    {
+      "path": "/demo",
+      "samples": [
+        {
+          "fcp": 564,
+          "lcp": 4204,
+          "cls": 0,
+          "load": 4192,
+          "jsBytes": 622911
+        },
+        {
+          "fcp": 572,
+          "lcp": 4204,
+          "cls": 0,
+          "load": 4193,
+          "jsBytes": 622911
+        },
+        {
+          "fcp": 556,
+          "lcp": 4204,
+          "cls": 0,
+          "load": 4191,
+          "jsBytes": 622911
+        }
+      ]
+    }
+  ]
+}

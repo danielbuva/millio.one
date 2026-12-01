@@ -1,4 +1,4 @@
-import type { Browser } from "@playwright/test";
+import { type Browser, devices } from "@playwright/test";
 
 type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean };
 
@@ -9,15 +9,34 @@ declare global {
 }
 
 // The browser exposes these timing entries without collecting page text or user identifiers.
-export async function measureVisit(browser: Browser, url: string) {
+export const mobileNetwork = {
+  latency: 150,
+  downloadThroughput: 200_000,
+  uploadThroughput: 93_750,
+};
+
+export async function measureVisit(
+  browser: Browser,
+  url: string,
+  mobileThrottle = false,
+) {
   const context = await browser.newContext({
-    viewport: { width: 1440, height: 1000 },
+    ...(mobileThrottle
+      ? { ...devices["Pixel 7"], serviceWorkers: "block" as const }
+      : { viewport: { width: 1440, height: 1000 } }),
     locale: "en-US",
     timezoneId: "America/Los_Angeles",
     colorScheme: "light",
   });
   try {
     const page = await context.newPage();
+    if (mobileThrottle) {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditionsByRule", {
+        matchedNetworkConditions: [{ urlPattern: "", ...mobileNetwork }],
+      });
+    }
     await page.addInitScript(() => {
       let lcp: number | null = null;
       let cls = 0;

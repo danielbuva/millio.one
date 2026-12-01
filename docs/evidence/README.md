@@ -21,6 +21,8 @@ The sampling window ends two seconds after the load event. JavaScript sizes come
 
 Opening the daily editor took a median of 48 ms over five runs on the warm sample journal. The probe starts in the click handler and ends on the second animation frame after the first textarea appears. Field INP would require real-user measurements. [Interaction samples](./demo-interaction.json)
 
+A second lab profile used fresh 412 × 839 Chromium mobile contexts, a 150 ms minimum response latency, a 1.6 Mbps download cap and a 0.75 Mbps upload cap. Service workers were blocked for these cold visits and CPU speed was unchanged. Across three runs, the landing's median largest contentful paint was 2,600 ms and the demo's was 4,204 ms. Median layout shift scores were 0.0001 and 0. [Throttled mobile samples](./throttled-mobile.json)
+
 ## Reproduce
 
 Run from the repository root after installing dependencies.
