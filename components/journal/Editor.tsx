@@ -104,6 +104,12 @@ export function Editor({
         </p>
         <h1 tabIndex={-1}>{kindNames[entry.kind]}.</h1>
       </header>
+      {!durable && (
+        <p className="j-help">
+          For draft recovery after closing this tab, enable offline storage in{" "}
+          <a href="#settings">Preferences</a>.
+        </p>
+      )}
       <form
         onBlur={() => writer.flush()}
         onSubmit={(event) => {
@@ -164,12 +170,6 @@ export function Editor({
             <WritingFields entry={entry} change={change} />
           )}
         </fieldset>
-        {!durable && (
-          <p className="j-help">
-            For draft recovery after closing this tab, enable offline storage in{" "}
-            <a href="#settings">Preferences</a>.
-          </p>
-        )}
         {status === "error" && (
           <div className="j-notice">
             <p>

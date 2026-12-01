@@ -50,62 +50,35 @@ function EntrySurface({
   kind?: EntryKind;
   journal: Journal;
 }) {
-  const [fetched, setFetched] = useState<JournalEntry | null>();
-  const [failed, setFailed] = useState(false);
-
   const [blank] = useState(() =>
     kind ? { ...newEntry(kind), entryId: id } : null,
   );
-  const get = useRef(journal.getEntry);
+  const [editingSource, setEditingSource] = useState<JournalEntry | null>(null);
+  const focus = journal.focusEntry;
+  useEffect(() => {
+    if (mode === "compose") return;
+    focus(id);
+    return () => focus(null);
+  }, [focus, id, mode]);
   const draft =
     mode === "entry" ? null : journal.drafts.find((e) => e.entryId === id);
-  const visible = journal.entries.find((e) => e.entryId === id);
+  const fromList = journal.entries.find((e) => e.entryId === id);
+  const focused = journal.focused.id === id ? journal.focused.entry : undefined;
+  const stored = focused === undefined ? fromList : focused;
+  const source = draft || stored || (!journal.loading && blank);
   useEffect(() => {
-    get.current = journal.getEntry;
-  }, [journal.getEntry]);
-  useEffect(() => {
-    if (journal.loading || failed || draft || visible || blank) return;
-    let active = true;
-    get
-      .current(id)
-      .then((entry) => {
-        if (active) {
-          setFetched(entry);
-          setFailed(false);
-        }
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [journal.loading, id, draft, visible, blank, failed]);
-  if (journal.loading && !draft && !visible)
+    if (mode !== "entry" && !editingSource && source) setEditingSource(source);
+  }, [mode, source, editingSource]);
+  if (mode !== "entry" && editingSource)
+    return <Editor journal={journal} initial={editingSource} />;
+  if (mode === "entry" && stored)
+    return <EntryReader journal={journal} entry={stored} />;
+  if (
+    source ||
+    journal.loading ||
+    (mode !== "compose" && focused === undefined)
+  )
     return <p role="status">Opening your page…</p>;
-  const entry = draft || visible || fetched || blank;
-  if (entry)
-    return mode === "entry" ? (
-      <EntryReader journal={journal} entry={entry} />
-    ) : (
-      <Editor journal={journal} initial={entry} />
-    );
-  if (failed)
-    return (
-      <div className="j-empty" role="alert">
-        <p>This page could not be opened.</p>
-        <button
-          className="j-secondary"
-          type="button"
-          onClick={() => {
-            setFailed(false);
-          }}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  if (fetched === undefined) return <p role="status">Opening your page…</p>;
   return (
     <div className="j-empty">
       <h1 tabIndex={-1}>Page unavailable.</h1>

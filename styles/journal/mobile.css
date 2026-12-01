@@ -1,0 +1,153 @@
+@media (max-width: 900px) {
+  .j-shell {
+    grid-template-columns: 143px minmax(0, 1fr);
+    gap: 25px;
+  }
+  .j-nav a {
+    gap: 9px;
+    padding-inline: 10px;
+  }
+  .j-cover-copy {
+    padding: 23px;
+  }
+  .j-quick-actions button {
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 720px) {
+  .journal-app {
+    padding: 0 19px 95px;
+  }
+  .j-mast {
+    min-height: 65px;
+  }
+  .j-mast .wordmark > span {
+    font-size: 1.95rem;
+  }
+  .j-mast .wordmark svg {
+    width: 30px;
+  }
+  .j-mast-meta {
+    gap: 12px;
+    font-size: 0.76rem;
+  }
+  .j-demo-label {
+    padding-right: 12px;
+  }
+  .j-shell {
+    display: block;
+  }
+  .j-main {
+    padding-top: 30px;
+  }
+  .j-heading {
+    margin-bottom: 23px;
+  }
+  .j-nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0;
+    padding: 4px 5px max(5px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .j-nav a {
+    flex: 1;
+    max-width: 115px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 1px;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+  .j-nav a:last-child {
+    margin-top: 0;
+  }
+  .j-nav a[aria-current] {
+    background: transparent;
+    color: var(--accent);
+  }
+  .j-section {
+    margin: 25px 0;
+  }
+  .j-quick-actions button {
+    font-size: 0.8rem;
+  }
+  .j-daily-feature {
+    min-height: 215px;
+    grid-template-columns: 1.05fr 0.85fr;
+  }
+  .j-cover-copy {
+    padding: 20px;
+  }
+  .j-cover-copy h2 {
+    font-size: 2.3rem;
+  }
+  .j-cover-copy .j-primary {
+    font-size: 0.78rem;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .j-list a {
+    gap: 11px;
+  }
+  .j-breathe-spread {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 490px) {
+  .j-daily-feature {
+    grid-template-columns: 1.3fr 0.8fr;
+  }
+  .j-cover-copy {
+    padding: 20px 12px 20px 15px;
+  }
+  .j-cover-copy h2 {
+    font-size: 2.15rem;
+    margin: 12px 0 18px;
+  }
+  .j-plate {
+    background-position: 63% center;
+  }
+  .j-quick-actions button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+  .j-quick-actions button span:last-child {
+    display: none;
+  }
+  .j-breathe-spread {
+    grid-template-columns: 1fr;
+  }
+  .j-breathe-visual {
+    width: min(220px, 73vw);
+    margin: auto;
+  }
+  .j-filters {
+    flex-wrap: wrap;
+  }
+  .j-search {
+    flex-basis: 100%;
+  }
+  .j-filters select {
+    min-height: 39px;
+  }
+  .j-section-title h2 {
+    font-size: 1.82rem;
+  }
+  .j-row-copy strong {
+    font-size: 1.4rem;
+  }
+  .j-versions {
+    grid-template-columns: 1fr;
+  }
+  .j-mood-picker label {
+    font-size: 0.72rem;
+  }
+}

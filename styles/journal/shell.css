@@ -1,0 +1,161 @@
+.journal-app {
+  min-height: 100svh;
+  padding: 0 max(4vw, 20px) 72px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.journal-app h1,
+.journal-app h2,
+.journal-app h3,
+.journal-app p {
+  margin: 0;
+}
+.journal-app h1,
+.journal-app h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.journal-app button,
+.journal-app a,
+.journal-app input,
+.journal-app select,
+.journal-app textarea {
+  touch-action: manipulation;
+}
+.journal-app button {
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.journal-app button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.journal-app a {
+  text-underline-offset: 3px;
+}
+.j-sr,
+.j-skip:not(:focus) {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.j-skip:focus {
+  position: fixed;
+  z-index: 5;
+  top: 8px;
+  left: 8px;
+  background: var(--paper);
+  padding: 0.5rem;
+}
+.j-mast {
+  max-width: 1170px;
+  margin: auto;
+  min-height: 83px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+}
+.j-mast a {
+  text-decoration: none;
+}
+.j-mast > a {
+  display: inline-flex;
+}
+.j-mast-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+.j-mast-meta a {
+  padding: 10px 0;
+}
+.j-demo-label {
+  color: var(--accent);
+  padding-right: 20px;
+  border-right: 1px solid var(--line);
+}
+.j-shell {
+  max-width: 1170px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: clamp(40px, 6.3vw, 92px);
+  align-items: start;
+}
+.j-nav {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 20px;
+  padding-top: 55px;
+  gap: 5px;
+}
+.j-nav a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 14px;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+}
+.j-nav a:hover,
+.j-nav a[aria-current] {
+  background: var(--wash);
+  color: var(--ink);
+}
+.j-nav a[aria-current] {
+  font-weight: 650;
+}
+.j-nav a[aria-current] svg {
+  color: var(--accent);
+}
+.j-nav a:last-child {
+  margin-top: 22px;
+}
+.j-main {
+  width: 100%;
+  min-width: 0;
+  padding: 54px 0 0;
+  outline-offset: 8px;
+}
+.j-main:focus {
+  outline: 0;
+}
+.j-heading {
+  margin-bottom: 30px;
+}
+.j-heading h1,
+.j-empty h1 {
+  font-size: clamp(3.4rem, 6.1vw, 5.65rem);
+  line-height: 0.98;
+  letter-spacing: -0.043em;
+  overflow-wrap: anywhere;
+}
+.j-heading h1:focus {
+  outline: 0;
+}
+.j-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 660;
+  color: var(--accent);
+  line-height: 1.65;
+}
+.j-heading > .j-kicker {
+  margin-bottom: 10px;
+}

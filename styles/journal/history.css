@@ -1,0 +1,227 @@
+.j-daily-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.97fr) minmax(0, 1fr);
+  min-height: 259px;
+  border: 1px solid var(--line);
+  background: var(--wash);
+}
+.j-cover-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 30px clamp(23px, 2.5vw, 40px);
+}
+.j-cover-copy h2 {
+  max-width: 12ch;
+  margin: 13px 0 22px;
+  font-size: clamp(2.35rem, 3.15vw, 3.4rem);
+  letter-spacing: -0.035em;
+  line-height: 0.99;
+}
+.j-plate {
+  min-height: 100%;
+  background: #d6d4b7 url("/art/daybreak.webp") center center / cover no-repeat;
+  border-left: 1px solid var(--line);
+}
+.journal-app .j-primary,
+.journal-app .j-secondary {
+  width: fit-content;
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 19px;
+  border-radius: 3px;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 580;
+}
+.journal-app .j-primary {
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+.journal-app .j-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 87%, var(--paper));
+}
+.journal-app .j-secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.journal-app .j-secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.j-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.j-quick-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 65px;
+  padding: 12px 10px;
+  font-weight: 525;
+  font-size: 0.9rem;
+}
+.j-quick-actions button:not(:first-child) {
+  border-left: 1px solid var(--line);
+}
+.j-quick-actions button svg {
+  color: var(--accent);
+}
+.j-quick-actions button span:last-child {
+  font-size: 0.9rem;
+  margin-left: auto;
+  color: var(--muted);
+}
+.j-quick-actions button:hover {
+  background: var(--wash);
+}
+.j-section {
+  margin: 35px 0 27px;
+}
+.j-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.j-section-title h2,
+.j-pref h2,
+.j-notice h2 {
+  font-size: 2.05rem;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+}
+.j-section-title a,
+.j-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.j-section-title a:hover,
+.j-back:hover {
+  text-decoration: underline;
+}
+.j-list,
+.j-mood-history,
+.j-distribution {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.j-list li {
+  border-bottom: 1px solid var(--line);
+}
+.j-list a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 16px;
+  padding: 15px 3px;
+}
+.j-list a:hover .j-row-copy strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.j-entry-mark {
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.j-row-copy {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.j-row-copy strong {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.014em;
+}
+.j-entry-meta {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.048em;
+}
+.j-excerpt {
+  color: var(--muted);
+  font-size: 0.84rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.j-list a > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.j-skeleton > div {
+  height: 85px;
+  border-bottom: 1px solid var(--line);
+}
+.j-empty,
+.j-pref {
+  padding: 26px 0;
+  color: var(--muted);
+}
+.j-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.j-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+}
+.journal-app select,
+.j-field input,
+.j-field textarea,
+.j-search input {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+}
+.j-search input {
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  border: 0;
+}
+.journal-app select {
+  min-height: 43px;
+  padding: 9px 31px 9px 11px;
+  appearance: auto;
+}
+.journal-app ::placeholder {
+  color: var(--muted);
+  opacity: 0.82;
+}
+.j-back {
+  min-height: 34px;
+  margin-bottom: 17px;
+  color: var(--muted);
+}
