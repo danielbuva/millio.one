@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { hasPrivateAccounts } from "@/lib/release";
 import { PracticeMark } from "@/components/practice-mark";
 import { PublicHeader } from "@/components/public-header";
 import "@/styles/landing.css";
@@ -24,7 +25,9 @@ export default function Landing() {
             <p className="introduction">Notice your mood, write a few lines, or pause for a breath. A quiet place to return to, morning and night.</p>
             <div className="opening-actions">
               <Link className="filled-link" prefetch={false} href="/demo">Explore the demo</Link>
-              <Link className="text-link" href="/journal" prefetch={false}>Open my journal</Link>
+              {hasPrivateAccounts
+                ? <Link className="text-link" href="/journal" prefetch={false}>Open my journal</Link>
+                : <a className="text-link" href="#practices">Browse practices</a>}
             </div>
             <p className="demo-qualifier">Try a sample journal. No account needed.</p>
           </div>

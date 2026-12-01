@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { caseStudyUrl, hasPrivateAccounts } from "@/lib/release";
 import { Wordmark } from "./brand";
 
 export function PublicHeader() {
@@ -9,7 +10,9 @@ export function PublicHeader() {
       <nav aria-label="Main navigation">
         <Link className="practice-nav" href="/#practices">Practices</Link>
         <Link prefetch={false} href="/privacy">Privacy</Link>
-        <Link href="/sign-in" prefetch={false} className="sign-in-link">Sign in</Link>
+        {hasPrivateAccounts
+          ? <Link href="/sign-in" prefetch={false} className="sign-in-link">Sign in</Link>
+          : <a href={caseStudyUrl} className="sign-in-link">Case study</a>}
       </nav>
     </header>
   );
