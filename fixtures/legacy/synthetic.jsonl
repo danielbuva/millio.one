@@ -1,0 +1,19 @@
+{"counts" : {"Users" : 3, "Breathes" : 2, "DayCheckIns" : 1, "NightCheckIns" : 1, "Moods" : 1, "Origins" : 4, "Descriptions" : 2, "OriginPrompts" : 2, "TyPrompts" : 1}}
+{"table" : "Users", "row" : {"id":1,"name":"Reader One","email":"first@example.invalid","mute":false,"createdAt":"2023-07-01T15:40:00+00:00","updatedAt":"2023-07-04T18:00:00+00:00"}}
+{"table" : "Users", "row" : {"id":2,"name":"Reader Two","email":"second@example.invalid","mute":true,"createdAt":"2023-07-02T15:40:00+00:00","updatedAt":"2023-07-03T18:00:00+00:00"}}
+{"table" : "Users", "row" : {"id":3,"name":"Shared legacy demo","email":"demo@user.io","mute":true,"createdAt":"2023-07-02T16:40:00+00:00","updatedAt":"2023-07-03T19:00:00+00:00"}}
+{"table" : "Breathes", "row" : {"id":1,"userId":1,"duration":125,"pace":3,"entryType":3,"createdAt":"2023-08-21T06:50:00+00:00","updatedAt":"2023-08-21T06:53:00+00:00"}}
+{"table" : "Breathes", "row" : {"id":2,"userId":3,"duration":65,"pace":5,"entryType":3,"createdAt":"2023-08-21T06:55:00+00:00","updatedAt":"2023-08-21T06:57:00+00:00"}}
+{"table" : "DayCheckIns", "row" : {"id":1,"userId":1,"entryType":0,"sleep":4,"motivation":0,"tyPrompt":0,"prompt1":"Listen for birds.\nNotice the shadows.","prompt2":"Someone held the gate.","prepared":false,"createdAt":"2023-11-05T08:32:00.123456+00:00","updatedAt":"2023-11-05T09:31:00+00:00"}}
+{"table" : "NightCheckIns", "row" : {"id":1,"userId":2,"entryType":1,"rest":0,"stress":4,"productive":2,"prompt1":"A quiet afternoon at the print studio.","prompt2":"I tried a different ink.","prepared":null,"createdAt":"2023-11-05T09:32:00.123456+00:00","updatedAt":"2023-11-05T09:35:00+00:00"}}
+{"table" : "Moods", "row" : {"id":1,"userId":2,"entryType":2,"feeling":4,"tyPrompt":0,"prompt1":"Walking home felt peaceful.","prompt2":"A note on the kitchen table.","createdAt":"2023-08-20T18:35:00+00:00","updatedAt":"2023-08-20T18:36:00+00:00"}}
+{"table" : "Origins", "row" : {"id":1,"dayId":1,"nightId":null,"moodId":null,"value":"work","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "Origins", "row" : {"id":2,"dayId":1,"nightId":null,"moodId":null,"value":"nature","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "Origins", "row" : {"id":3,"dayId":null,"nightId":1,"moodId":null,"value":"creativity","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "Origins", "row" : {"id":4,"dayId":null,"nightId":null,"moodId":1,"value":"nature","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "Descriptions", "row" : {"id":1,"nightId":null,"moodId":1,"value":"calm","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "Descriptions", "row" : {"id":2,"nightId":1,"moodId":null,"value":"inspired","createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "OriginPrompts", "row" : {"id":1,"prompt":"What would you like to notice on your next walk?","type":"nature","version":0,"createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "OriginPrompts", "row" : {"id":2,"prompt":"Where did you find room to experiment?","type":"creativity","version":1,"createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"table" : "TyPrompts", "row" : {"id":1,"prompt":"Which little kindness stayed with you?","version":0,"createdAt":"2026-12-01T11:09:57.254218+00:00","updatedAt":"2026-12-01T11:09:57.254218+00:00"}}
+{"complete":true}
