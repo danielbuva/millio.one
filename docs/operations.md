@@ -11,7 +11,9 @@
 
 The local demo runs on Node 24 with `pnpm install --frozen-lockfile` and `pnpm dev`. For authenticated development, start `pnpm backend:local` in a clean checkout. It initializes a local deployment, writes the CLI's ignored `.env.local`, and applies the synthetic mail settings. In a second terminal run `pnpm dev --hostname 127.0.0.1 --port 4317`. Leave the backend process running. The private browser rehearsal obtains its synthetic link from the internal loopback mailbox. Real email delivery is disabled in this configuration.
 
-Use a private development machine and firewall. The native Convex executable can listen on all network interfaces even when the client uses loopback. The first local start downloads a platform-specific Convex backend. The checkout's `.convex/` contains a database and local administrator credentials. Keep it off shared volumes and out of source control. Use a different checkout for cloud work.
+Use a private development machine and firewall. The native Convex executable can listen on all network interfaces even when the client uses loopback. For a manual check, enter `reader@example.invalid` in the local sign-in form. In the same checkout, run `pnpm exec convex run localMail:latest '{"recipient":"reader@example.invalid"}'` and open the returned link in the browser that requested it. The helper requires the local operator credentials. Keep the temporary sign-in link out of screenshots and issue reports.
+
+The first local start downloads a platform-specific Convex backend. The checkout's `.convex/` contains a database and local administrator credentials. Keep it off shared volumes and out of source control. Use a different checkout for cloud work.
 
 ## Deploy a private environment
 
