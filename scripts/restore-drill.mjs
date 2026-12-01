@@ -20,6 +20,35 @@ const env = {
 };
 const cli = join(root, "node_modules/.bin/convex");
 const workers = [];
+let cleanup;
+function stop() {
+  cleanup ??= (async () => {
+    for (const { worker } of workers) {
+      if (
+        worker.pid &&
+        worker.exitCode === null &&
+        worker.signalCode === null
+      ) {
+        try {
+          process.kill(-worker.pid, "SIGTERM");
+        } catch {
+          /* Already stopped. */
+        }
+      }
+    }
+    await Promise.all(workers.map(({ stopped }) => stopped));
+    await rm(temp, { recursive: true, force: true });
+  })();
+  return cleanup;
+}
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+]) {
+  process.once(signal, () => {
+    stop().finally(() => process.exit(code));
+  });
+}
 
 function run(cwd, ...args) {
   const result = spawnSync(cli, args, {
@@ -268,15 +297,5 @@ try {
     "Restore drill passed: two isolated backends, two owners, four source entries, two surviving entries, preserved owner IDs and write receipt, fresh verified sign-in, one account and one entry erasure each replayed twice.\n",
   );
 } finally {
-  for (const { worker } of workers) {
-    if (worker.pid && worker.exitCode === null && worker.signalCode === null) {
-      try {
-        process.kill(-worker.pid, "SIGTERM");
-      } catch {
-        /* Already stopped. */
-      }
-    }
-  }
-  await Promise.all(workers.map(({ stopped }) => stopped));
-  await rm(temp, { recursive: true, force: true });
+  await stop();
 }

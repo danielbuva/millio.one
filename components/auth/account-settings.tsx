@@ -156,7 +156,7 @@ export function AccountSettings() {
           onClick={() =>
             run(
               endSession,
-              "Sign-out couldn’t finish. Reconnect and save any drafts. If browser storage is unavailable, clear Millio’s site data in browser settings to remove this session and its local drafts.",
+              "Sign-out couldn’t finish. Reconnect and save drafts in every open Millio tab. If browser storage is unavailable, clear Millio’s site data in browser settings to remove this session and its local drafts.",
             )
           }
         >

@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 node scripts/restore-drill.mjs
 ```
 
-The script creates temporary private directories, copies the backend application, starts anonymous Convex instances on separate loopback ports, and removes its databases, snapshots and processes when it finishes. The first run may download the local Convex binary. Existing deployment settings and account credentials are excluded from the subprocess environment. The two test addresses use `example.invalid`.
+The script creates temporary private directories, copies the backend application, accesses two anonymous Convex instances on separate loopback URLs, and removes its databases, snapshots and processes when it finishes. The first run may download the local Convex binary. Existing deployment settings and account credentials are excluded from the subprocess environment. The two test addresses use `example.invalid`. Run the drill on a trusted host. The Convex local binary listens on all interfaces by default, even though the drill only connects to 127.0.0.1.
 
 | Check | Observed result |
 | --- | --- |
