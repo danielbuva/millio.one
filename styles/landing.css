@@ -2,8 +2,6 @@
 .public-header { display: flex; align-items: center; justify-content: space-between; min-height: 6rem; border-bottom: 1px solid var(--line); gap: 1rem; }
 .public-header .home-mark { display: inline-flex; text-decoration: none; }
 .public-header nav { display: flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.8rem); }
-.public-header nav a { font-size: .94rem; text-decoration: none; font-weight: 540; }
-.public-header nav a:hover, .public-footer a:hover { text-decoration: underline; text-underline-offset: .25rem; }
 .public-header .sign-in-link { padding: .55rem 1.3rem; border: 1px solid var(--ink); border-radius: .25rem; }
 .opening { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.13fr); gap: clamp(1.8rem, 4vw, 5.7rem); align-items: center; padding: clamp(3.4rem, 5.5vw, 6.2rem) 0 clamp(3.2rem, 5.1vw, 5rem); }
 .print-label { display: flex; gap: .7rem; align-items: center; margin: 0; color: var(--accent); text-transform: uppercase; font-weight: 650; font-size: .77rem; letter-spacing: .16em; line-height: 1.5; }
@@ -29,14 +27,17 @@
 .practice-list { list-style: none; margin: -.7rem 0 0; padding: 0; }
 .practice-list li { border-bottom: 1px solid var(--line); }
 .practice-list a { display: flex; align-items: center; gap: 1.1rem; text-decoration: none; padding: 1.05rem .15rem; }
-.practice-list a:hover strong { color: var(--accent); }
 .practice-list svg { color: var(--accent); flex: 0 0 2rem; }
 .practice-list strong { display: block; font: 400 1.8rem/1.1 var(--serif); }
 .practice-list small { display: block; margin-top: .25rem; color: var(--muted); font-size: .89rem; }
+.practice-list a:hover strong { color: var(--accent); }
 .practice-open { margin-left: auto; color: var(--muted); font-size: 1.35rem; font-weight: 350; }
 .public-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 1.4rem 0 2rem; color: var(--muted); }
 .public-footer > span { font: 1.6rem var(--serif); }
 .public-footer a { text-decoration: none; font-size: .9rem; }
+.public-header nav a { font-size: .94rem; text-decoration: none; font-weight: 540; }
+.public-footer a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.public-header nav a:hover { text-decoration: underline; text-underline-offset: .25rem; }
 .info-page { max-width: 43rem; margin: 4rem auto 5rem; }
 .info-page h1 { font-size: clamp(3.7rem, 8vw, 6rem); line-height: 1; margin: 1rem 0 2rem; }
 .info-page h2 { font-size: 2.35rem; line-height: 1.12; margin: 2rem 0 .6rem; }

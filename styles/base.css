@@ -24,12 +24,11 @@
 * { box-sizing: border-box; }
 html { min-width: 300px; }
 body { margin: 0; font-family: var(--sans); font-size: 1rem; line-height: 1.5; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; accent-color: var(--accent); }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button, summary { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: inherit; }
-button, input, textarea, select { accent-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 ::selection { background: #d3ab79; color: #19251f; }
 .wordmark { display: inline-flex; align-items: center; gap: .55rem; color: var(--ink); white-space: nowrap; line-height: 1; }
@@ -37,6 +36,3 @@ button, input, textarea, select { accent-color: var(--accent); }
 .wordmark svg { flex-shrink: 0; }
 .skip-to { position: absolute; left: 12px; top: -100px; z-index: 90; padding: .6rem 1rem; background: var(--paper); }
 .skip-to:focus { top: 10px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
-}
