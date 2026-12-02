@@ -1,6 +1,6 @@
 function UserMenu({ href }: { href: string }) {
   return (
-    <a href={href} aria-label="you">
+    <a href={href} className="user-menu">
       <svg
         aria-hidden="true"
         focusable="false"
@@ -9,7 +9,6 @@ function UserMenu({ href }: { href: string }) {
         viewBox="0 0 52 52"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="user-menu"
       >
         <circle cx="26" cy="26" r="26" fill="#ffffff" />
         <path

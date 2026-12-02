@@ -141,7 +141,7 @@ button.page-arrow[hidden] {
   }
   .millio-theme .user-menu {
     right: max(8px, env(safe-area-inset-right));
-    width: 34px;
+    --user-icon-width: 34px;
   }
   .selection {
     gap: 6px;

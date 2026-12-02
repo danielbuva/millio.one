@@ -95,9 +95,16 @@
 }
 
 .user-menu {
+  --user-icon-width: 40px;
   position: absolute;
   top: 5px;
   right: 0;
-  width: 40px;
+  display: grid;
+  justify-items: end;
+  width: 44px;
+  height: 52px;
   cursor: pointer;
+}
+.user-menu > svg {
+  width: var(--user-icon-width);
 }
