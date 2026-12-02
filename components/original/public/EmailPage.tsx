@@ -46,7 +46,7 @@ export function EmailPage({ signup, send, pending = false }: Props) {
     <PageWrapper
       onPageLeft={() => {
         if (sent) setSent(false);
-        else router.push(signup ? "/#intro" : "/");
+        else router.push("/");
       }}
       hideRight={sent || !send}
       disabledRight={!email.trim() || pending}

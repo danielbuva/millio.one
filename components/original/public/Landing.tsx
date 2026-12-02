@@ -67,51 +67,24 @@ function LandingEye() {
 
 export function Landing() {
   const router = useRouter();
-  const [intro, setIntro] = useState(false);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
-    function readPage() {
-      setIntro(location.hash === "#intro");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setRevealed(true);
+      return;
     }
-    readPage();
-    window.addEventListener("hashchange", readPage);
     const timeout = window.setTimeout(() => setRevealed(true), 3000);
-    return () => {
-      clearTimeout(timeout);
-      window.removeEventListener("hashchange", readPage);
-    };
+    return () => clearTimeout(timeout);
   }, []);
   return (
     <PageWrapper
-      onPageLeft={() => {
-        location.hash = "";
-      }}
-      onPageRight={() => {
-        if (intro) router.push("/sign-up");
-        else {
-          setRevealed(true);
-          location.hash = "intro";
-        }
-      }}
-      hideLeft={!intro}
-      hideRight={!intro && !revealed}
-      leftLabel="Back"
-      rightLabel="Next page"
+      onPageRight={() => router.push("/sign-in")}
+      hideLeft
+      hideRight={!revealed}
+      rightLabel="Continue to sign in"
     >
-      <div className="opening-pages" onPointerDown={() => setRevealed(true)}>
-        {intro ? (
-          <div className="opening-page">
-            <h1 id="land-text-1">
-              millio one.
-              <br />
-              <span>
-                Build better habits and take care of your mental well-being
-              </span>
-            </h1>
-          </div>
-        ) : (
-          <LandingEye />
-        )}
+      <div className="opening-pages">
+        <LandingEye />
       </div>
     </PageWrapper>
   );

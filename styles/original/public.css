@@ -15,9 +15,6 @@
   padding: 0 min(12.5%, 75px);
   overflow-wrap: anywhere;
 }
-#land-text-1 {
-  font-size: 32px;
-}
 .auth-hint,
 .auth-recovery,
 .plain-link {
@@ -79,6 +76,19 @@
   left: 41.3233%;
   top: 38.5714%;
   transform: translate(var(--iris-x, 0px), var(--iris-y, 0px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book-page:has(.original-eye) > .right-arrow:not([hidden]) {
+    animation: opening-arrow-in 1s ease both;
+  }
+}
+@keyframes opening-arrow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 #base .plain-link {
   border: 0;
@@ -145,9 +155,6 @@
 .about-enjoy span {
   font-size: 25px;
 }
-#land-text-1 > span {
-  color: var(--muted, #707070);
-}
 .preference-choices fieldset {
   border: 0;
   margin: 1.4rem auto;
@@ -166,10 +173,4 @@
 }
 .base-content:has(> .opening-pages) {
   padding-bottom: 0;
-}
-#land-text-1 > span {
-  color: #707070;
-}
-#light #land-text-1 > span {
-  color: #626262;
 }

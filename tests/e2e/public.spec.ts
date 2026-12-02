@@ -1,14 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { checkAccessibility, checkWidth } from "./accessibility";
 
-test("the landing page offers a keyboard-operable sample journal", async ({
+test("the eye opens alone and the revealed arrow goes directly to login", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.locator("button[data-page-turn=right]")).toBeEnabled();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const eye = page.getByRole("img", { name: "Millio’s eye" });
+  const arrow = page.getByRole("button", { name: "Continue to sign in" });
+  await expect(eye).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("link")).toHaveCount(0);
+  await expect(arrow).toHaveCSS("animation-name", "opening-arrow-in");
+  await expect(arrow).toHaveCSS("opacity", "1");
+  await expect(eye).toBeVisible();
+  await arrow.click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("heading", { name: "login" })).toBeVisible();
+});
+
+test("with reduced motion, the keyboard opens login and the sample journal", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const arrow = page.getByRole("button", { name: "Continue to sign in" });
+  await expect(arrow).toHaveCSS("animation-name", "none");
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#land-text-1")).toBeVisible();
-  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "login" })).toBeVisible();
   const demo = page.getByRole("link", { name: "demo user" });
   await demo.focus();
   await page.keyboard.press("Enter");
