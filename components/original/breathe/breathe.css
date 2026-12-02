@@ -44,6 +44,7 @@
   gap: 5px;
   padding: 75px;
   width: min(100%, 550px);
+  container-type: inline-size;
   box-sizing: border-box;
 }
 .original-breath-setup .breathe-form-group {
@@ -108,13 +109,14 @@
   transition: grid-template-columns 220ms ease-out;
 }
 .original-breath-setup .chime-choices[data-expanded="true"] {
-  grid-template-columns: minmax(0, 1fr) 38% minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 34% minmax(0, 1fr);
 }
 .original-breath-setup .chime-side {
   display: flex;
   justify-content: space-evenly;
   align-items: center;
-  font-size: clamp(0.75rem, 3.6vw, 1rem);
+  gap: 4px;
+  font-size: clamp(0.75rem, 3.65cqw, 1rem);
 }
 #base .original-breath-setup .gong-option {
   min-width: 0;
@@ -138,6 +140,19 @@
 .original-breath-setup .chime-timing .space-around {
   gap: 6px;
   flex-wrap: wrap;
+}
+@container (max-width: 290px) {
+  .original-breath-setup .chime-side {
+    flex-direction: column;
+    gap: 0;
+  }
+  #base .original-breath-setup .chime-side button {
+    min-height: 32px;
+    margin: 0;
+  }
+  #base .original-breath-setup .chime-timing button {
+    font-size: 0.8rem;
+  }
 }
 .volume-meter {
   position: relative;
