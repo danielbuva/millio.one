@@ -90,8 +90,6 @@ export function You({
         >
           about
         </Link>
-      </div>
-      <div className="profile-secondary">
         <a className="auth-link" href={`${base}#preferences`}>
           preferences
         </a>

@@ -52,6 +52,15 @@ test("each physical page arrow retains its sound, direction and circular destina
   await expect(page).toHaveURL(/#journey$/);
   await page.getByRole("link", { name: "you", exact: true }).click();
   await expect(page.getByRole("heading", { name: "you." })).toBeVisible();
+  await page
+    .locator(".profile-links")
+    .getByRole("link", { name: "preferences" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "preferences." }),
+  ).toBeVisible();
+  await turn(page, "left").click();
+  await expect(page.getByRole("heading", { name: "you." })).toBeVisible();
   await turn(page, "left").click();
   await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
   await page.getByRole("link", { name: "you", exact: true }).click();

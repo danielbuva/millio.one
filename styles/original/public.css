@@ -124,15 +124,6 @@
   align-items: center;
   gap: 1rem;
 }
-.profile-secondary {
-  position: absolute;
-  inset-inline: 0;
-  bottom: min(9vh, 75px);
-  text-align: center;
-}
-.profile-secondary a {
-  font-size: 0.9rem;
-}
 .confirm-logout-title {
   margin-bottom: min(33.4vh, 300px);
 }
