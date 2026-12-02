@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { measureVisit, mobileNetwork } from "./measure";
 import { choice, choose, forward, rate, writeAnswer } from "./ritual";
 
-const output = resolve("docs/evidence");
+const output = resolve(process.env.MILLIO_EVIDENCE_DIR ?? "docs/evidence");
 const screens = resolve(output, "restored");
 test.describe.configure({ mode: "serial" });
 
@@ -56,6 +56,8 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
             ".book-page",
             ".base-content",
             "h1",
+            ".page-indicator-container",
+            ".selection",
             ".nav-bar",
             ".right-arrow",
             ".left-arrow",
@@ -85,18 +87,22 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
         });
         geometry.push({ size, scene: name, parts });
       };
-      await page.goto("/");
-      await page.waitForTimeout(3100);
-      await capture("landing-eye");
-      await forward(page);
-      await capture("landing-title");
-      await forward(page);
-      await capture("signup");
-      await page.goto("/sign-in");
+      await page.goto("/", { waitUntil: "domcontentloaded" });
       await expect(
-        page.getByRole("heading", { name: /login|log in|sign in/i }),
+        page.getByRole("img", { name: "Millio’s eye" }),
       ).toBeVisible();
+      await capture("landing-eye-only");
+      const continueToLogin = page.getByRole("button", {
+        name: "Continue to sign in",
+      });
+      await expect(continueToLogin).toHaveCSS("opacity", "1");
+      await capture("landing-eye");
+      await continueToLogin.click();
+      await expect(page.getByRole("heading", { name: "login" })).toBeVisible();
       await capture("login");
+      await page.getByRole("link", { name: "sign up" }).click();
+      await expect(page.getByRole("heading", { name: "signup" })).toBeVisible();
+      await capture("signup");
       await page.goto("/demo");
       await expect(
         page.getByRole("link", { name: /morning preparation/ }),

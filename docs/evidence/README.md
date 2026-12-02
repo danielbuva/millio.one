@@ -4,19 +4,21 @@ The reference is commit `1233a84` running its original React client and Express 
 
 | Scene | Desktop | Phone |
 | --- | --- | --- |
-| Landing eye | [2023](reference/desktop-landing-eye.png) · [Restored](restored/desktop-landing-eye.png) | [2023](reference/mobile-landing-eye.png) · [Restored](restored/mobile-landing-eye.png) |
+| Eye-only opening | [2023](reference/desktop-landing-eye-only.png) · [Restored](restored/desktop-landing-eye-only.png) | [2023](reference/mobile-landing-eye-only.png) · [Restored](restored/mobile-landing-eye-only.png) |
+| Arrow reveal | [2023](reference/desktop-landing-eye.png) · [Restored](restored/desktop-landing-eye.png) | [2023](reference/mobile-landing-eye.png) · [Restored](restored/mobile-landing-eye.png) |
 | Home | [2023](reference/desktop-home.png) · [Restored](restored/desktop-home.png) | [2023](reference/mobile-home.png) · [Restored](restored/mobile-home.png) |
 | Mood overview | [2023](reference/desktop-mood.png) · [Restored](restored/desktop-mood.png) | [2023](reference/mobile-mood.png) · [Restored](restored/mobile-mood.png) |
 | Journey | [2023](reference/desktop-journey.png) · [Restored](restored/desktop-journey.png) | [2023](reference/mobile-journey.png) · [Restored](restored/mobile-journey.png) |
 | Morning writing | [2023](reference/desktop-morning-04-writing.png) · [Restored](restored/desktop-morning-04-writing.png) | [2023](reference/mobile-morning-04-writing.png) · [Restored](restored/mobile-morning-04-writing.png) |
+| Evening rating | [2023](reference/desktop-evening-01-rest.png) · [Restored](restored/desktop-evening-01-rest.png) | [2023](reference/mobile-evening-01-rest.png) · [Restored](restored/mobile-evening-01-rest.png) |
 | Evening feelings | [2023](reference/desktop-evening-04-feelings.png) · [Restored](restored/desktop-evening-04-feelings.png) | [2023](reference/mobile-evening-04-feelings.png) · [Restored](restored/mobile-evening-04-feelings.png) |
 | Mood rating | [2023](reference/desktop-mood-01-rating.png) · [Restored](restored/desktop-mood-01-rating.png) | [2023](reference/mobile-mood-01-rating.png) · [Restored](restored/mobile-mood-01-rating.png) |
 | Breathing setup | [2023](reference/desktop-breathing-settings.png) · [Restored](restored/desktop-breathing-settings.png) | [2023](reference/mobile-breathing-settings.png) · [Restored](restored/mobile-breathing-settings.png) |
 | Breathing inhale | [2023](reference/desktop-breathing-inhale.png) · [Restored](restored/desktop-breathing-inhale.png) | [2023](reference/mobile-breathing-inhale.png) · [Restored](restored/mobile-breathing-inhale.png) |
 
-The [original captures](reference/) include 51 scenes at each viewport. The [restored captures](restored/) show 42 corresponding scenes, including every reflection step, breathing completion, the introduction, sign-in, preferences and entry review. The local signed-in suite exercises the verified name and focus steps after the email link. The public preview shows an availability message on the sign-in page and uses synthetic data.
+The [original captures](reference/) include 52 scenes at each viewport. The [restored captures](restored/) show 42 corresponding scenes, including every reflection step, breathing completion, sign-in, preferences and entry review. The opening uses the original eye assets and arrow timing. The restored arrow takes visitors straight to login. The local signed-in suite exercises the verified name and focus steps after the email link. The public preview shows an availability message on the sign-in page and uses synthetic data.
 
-At desktop size, the home canvas measured 597 CSS pixels wide in the original and 600 in the restoration. The first morning and mood headings retained their bounding rectangles and 32 px DM Sans. The home arrow hit areas grew from 24 px to 44 px tall around the same vertical center. At 390 px, the original home's arrow hit areas started at x = −180 and x = 493. The restored arrows start at x = 0 and x = 351 and remain on screen. The phone writing text scales to fit. [Reference geometry](reference-geometry.json) · [Restored geometry](restored-geometry.json)
+At desktop size, the home canvas measured 597 CSS pixels wide in the original and 600 in the restoration. The home arrow hit areas grew from 24 px to 44 px tall around the same vertical center. At 390 px, the original home's arrow hit areas started at x = −180 and x = 493. The restored arrows start at x = 0 and x = 351 and remain on screen. Within a reflection, the progress indicator and question start at consistent heights on each page. The rating controls share the arrows' vertical midpoint. [Reference geometry](reference-geometry.json) · [Restored geometry](restored-geometry.json)
 
 ## Browser and backend acceptance
 

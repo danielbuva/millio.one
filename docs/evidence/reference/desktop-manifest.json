@@ -8,6 +8,11 @@
   "timeZone": "America/Los_Angeles",
   "shots": [
     {
+      "scene": "landing-eye-only",
+      "path": "/",
+      "headings": []
+    },
+    {
       "scene": "landing-eye",
       "path": "/",
       "headings": []

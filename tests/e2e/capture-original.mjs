@@ -103,6 +103,7 @@ async function demo() {
   await openContext();
   await visit("/");
   await page.locator(".eye").waitFor();
+  await cap("landing-eye-only");
   await page.waitForTimeout(3100);
   await cap("landing-eye");
   await next();

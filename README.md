@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the local journal demo](http://localhost:3000/demo). Use the page arrows or the Left and Right keys when focus is outside an interactive control. The bottom links move between home, mood and journey. The eye on the landing page and the user icon lead to the original introduction and settings.
+Open [the local landing page](http://localhost:3000). The eye appears first, then the right arrow fades in and opens sign-in. Choose “demo user” there or go [directly to the demo](http://localhost:3000/demo). Use the page arrows or the Left and Right keys when focus is outside an interactive control. The bottom links move between home, mood and journey.
 
 For local private accounts, run `pnpm backend:local` in one terminal and `pnpm dev --hostname 127.0.0.1 --port 4317` in another. The local Convex instance accepts synthetic email addresses through an internal mailbox. [Local sign-in and deployment setup](docs/operations.md)
 
