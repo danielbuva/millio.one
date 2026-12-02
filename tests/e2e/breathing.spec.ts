@@ -2,10 +2,9 @@ import { expect, test } from "@playwright/test";
 import { checkAccessibility } from "./accessibility";
 import { choice, forward, turn } from "./ritual";
 
-test("the gong grows from its center and makes room on both sides", async ({
+test("the gong reveals instantly without shifting the surrounding layout vertically", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/demo#breathe");
   const pace = choice(page, "5");
   await pace.click();
@@ -21,22 +20,36 @@ test("the gong grows from its center and makes room on both sides", async ({
       const { x, width } = element.getBoundingClientRect();
       return x + width / 2;
     });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   const [gongBefore, leftBefore, rightBefore] = await Promise.all([
     center(gong),
     center(bell),
     center(wind),
   ]);
   const label = gong.locator(".bowl");
+  const row = page.locator(".chime-choices");
+  const layout = () =>
+    row.evaluate((element) => {
+      const { height, top } = element.getBoundingClientRect();
+      return { height, top };
+    });
+  const layoutBefore = await layout();
   await expect(label).toHaveCSS("font-size", "3px");
+  await expect(label).toHaveCSS("transition-duration", "0s");
+  await expect(row).toHaveCSS("transition-duration", "0s");
   await gong.click();
   await expect(gong).toHaveAttribute("aria-pressed", "true");
   await expect(label).toHaveCSS("white-space", "normal");
+  expect(await layout()).toEqual(layoutBefore);
   expect(await center(gong)).toBeCloseTo(gongBefore, 0);
   expect(await center(bell)).toBeLessThan(leftBefore);
   expect(await center(wind)).toBeGreaterThan(rightBefore);
   expect(await label.evaluate((element) => element.scrollWidth)).toBe(
     await label.evaluate((element) => element.clientWidth),
   );
+  await gong.click();
+  await expect(gong).toHaveAttribute("aria-pressed", "false");
+  expect(await layout()).toEqual(layoutBefore);
 });
 
 test("breathing follows the chosen tempo and reveals quiet controls before finishing", async ({

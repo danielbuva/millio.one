@@ -72,6 +72,9 @@ export function Setup({
                   {chimesBeforeGong.map(chimeButton)}
                 </div>
                 {chimeButton("gong")}
+                <span className="gong-height" aria-hidden="true">
+                  {gongLabel}
+                </span>
                 <div className="chime-side">
                   {chimesAfterGong.map(chimeButton)}
                 </div>
