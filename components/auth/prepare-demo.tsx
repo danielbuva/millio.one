@@ -7,10 +7,7 @@ export function PrepareDemo() {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker.ready
         .then((registration) =>
-          registration.active?.postMessage({
-            type: "prepare-demo",
-            cover: matchMedia("(max-width: 490px)").matches ? "pocket" : "wide",
-          }),
+          registration.active?.postMessage({ type: "prepare-demo" }),
         )
         .catch(() => undefined);
     }

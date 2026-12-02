@@ -25,7 +25,15 @@ class LegacyMigrationTests(unittest.TestCase):
         morning = docs["daily"]
         self.assertEqual(morning["answers"][0], {"prompt": "What would you like to notice on your next walk?",
                                                 "response": "Listen for birds.\nNotice the shadows."})
-        self.assertIn({"prompt": "Felt prepared", "response": "No"}, morning["answers"])
+        self.assertEqual(len(morning["answers"]), 2)
+        self.assertIs(morning["reflection"]["prepared"], False)
+        self.assertEqual(morning["reflection"]["sleep"], self.tables["DayCheckIns"][1]["sleep"])
+        self.assertEqual(morning["reflection"]["origin"], ["work", "nature"])
+        self.assertEqual(morning["reflection"]["originPromptVersion"], 0)
+        self.assertNotIn("prepared", docs["nightly"]["reflection"])
+        self.assertEqual(docs["nightly"]["reflection"]["originPromptVersion"], 1)
+        self.assertEqual(docs["mood"]["reflection"]["tyPrompt"], self.tables["Moods"][1]["tyPrompt"])
+        self.assertEqual(docs["breathing"]["breathsPerMinute"], 3)
         self.assertNotIn("Felt prepared", docs["nightly"]["searchText"])
         self.assertEqual(morning["ownerId"], "example-first-owner")
         self.assertEqual(docs["nightly"]["ownerId"], "example-second-owner")

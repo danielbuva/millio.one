@@ -18,6 +18,10 @@ export interface Journal {
   mode: "private" | "demo";
   entries: JournalEntry[];
   drafts: JournalEntry[];
+  hasDailyToday: boolean;
+  hasNightlyToday: boolean;
+  todayLoading: boolean;
+  lifetimeMood: { count: number; mean: number | null } | undefined;
   moods: MoodPoint[];
   moodsTruncated: boolean;
   moodsLoading: boolean;

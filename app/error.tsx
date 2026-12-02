@@ -1,17 +1,25 @@
 "use client";
 
-import { Wordmark } from "@/components/brand";
-import "@/styles/landing.css";
+import { PageWrapper } from "@/components/original/Layout";
 
-export default function PageError({ retry }: { error: unknown; retry: () => void }) {
+export default function PageError({
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
   return (
-    <div className="public-page">
-      <header className="public-header"><a href="/" className="home-mark" aria-label="Millio One home"><Wordmark /></a></header>
-      <main className="info-page">
-        <h1>This page couldn’t open.</h1>
-        <p>Check your connection, then try opening the page again. Drafts saved on this device can be recovered under the same account.</p>
-        <button type="button" className="filled-link" onClick={retry}>Try again</button>
-      </main>
-    </div>
+    <PageWrapper hideLeft hideRight>
+      <h1>this page couldn’t open.</h1>
+      <p>check your connection and try again.</p>
+      <button type="button" onClick={retry}>
+        try again
+      </button>
+      <p>
+        <a href="/" className="auth-link">
+          go back
+        </a>
+      </p>
+    </PageWrapper>
   );
 }

@@ -1,28 +1,57 @@
 import { expect, test } from "@playwright/test";
 import { checkAccessibility } from "./accessibility";
+import { choice, forward, turn } from "./ritual";
 
-test("a breathing session can pause, resume and record only time actually practiced", async ({
+test("breathing follows the chosen tempo and reveals quiet controls before finishing", async ({
   page,
 }) => {
   await page.clock.install();
-  await page.goto("/demo#breathing");
+  await page.goto("/demo#breathe");
+  await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
+  await choice(page, "5").click();
+  await choice(page, "none").click();
+  await choice(page, "1 min").click();
   await checkAccessibility(page);
-  await page.getByRole("button", { name: "Start breathing" }).click();
-  await expect(page.getByText("Breathe in", { exact: true })).toBeVisible();
-  await page.clock.fastForward(4200);
-  await expect(page.getByText("Hold gently", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Pause" }).click();
-  const remaining = page.getByRole("heading", { name: /remaining/ });
-  const before = await remaining.textContent();
-  await page.clock.fastForward(30_000);
-  await expect(remaining).toHaveText(before ?? "");
-  await page.getByRole("button", { name: "Resume" }).click();
-  await page.clock.fastForward(1100);
-  await page.getByRole("button", { name: "Finish early" }).click();
-  await page.getByRole("button", { name: "Save session" }).click();
-  await page
-    .getByRole("link", { name: /A breathing pause/ })
-    .first()
-    .click();
-  await expect(page.getByText(/0:0[56] of breathing/)).toBeVisible();
+  await forward(page);
+  await expect(
+    page.getByRole("heading", { name: "get comfortable" }),
+  ).toBeVisible();
+  await page.clock.fastForward(3100);
+  await expect(
+    page.getByRole("heading", { name: "inhale", exact: true }),
+  ).toBeVisible();
+  await page.clock.fastForward(3000);
+  await expect(
+    page.getByRole("heading", { name: "hold", exact: true }),
+  ).toBeVisible();
+  await page.clock.fastForward(3000);
+  await expect(
+    page.getByRole("heading", { name: "exhale", exact: true }),
+  ).toBeVisible();
+  await page.clock.fastForward(12000);
+  await page.mouse.move(25, 35);
+  await page.getByRole("button", { name: "finish earlier" }).click();
+  await expect(page.getByRole("heading", { name: "good job!" })).toBeVisible();
+  await expect(page.getByText(/breaths/)).toBeVisible();
+  await forward(page);
+  await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
+  await page.locator('a[href^="#entry/"]').first().click();
+  await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
+  const formerEntry = page.url();
+  await page.getByRole("button", { name: "breathe again" }).click();
+  await expect(page).toHaveURL(/#breathe$/);
+  await turn(page, "left").click();
+  await expect(page).toHaveURL(formerEntry);
+});
+
+test("an early exit during the settling-in cue returns to setup", async ({
+  page,
+}) => {
+  await page.goto("/demo#breathe");
+  await forward(page);
+  await expect(
+    page.getByRole("heading", { name: "get comfortable" }),
+  ).toBeVisible();
+  await turn(page, "left").click();
+  await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
 });

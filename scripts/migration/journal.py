@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare or reconcile a migration; writes only to a new local file."""
+"""Prepare and verify a journal migration, or explicitly apply verified profile preferences."""
 import argparse
 import hashlib
 import json
@@ -44,22 +44,70 @@ def prepare(docs, path):
             temporary.unlink()
 
 
-def preflight(tables, bindings, env_file):
+def profiles(tables, bindings):
+    # project() validates the complete attestation map before any command runs.
+    for binding in bindings:
+        if binding.get("hold") is True:
+            continue
+        source_id = binding["legacyUserId"]
+        user = tables["Users"][source_id]
+        require(isinstance(user["name"], str) and type(user["mute"]) is bool,
+                f"Invalid profile fields for legacy user {source_id}")
+        email = user["email"].strip().lower()
+        yield source_id, {
+            "ownerId": binding["ownerId"], "emailDigest": hashlib.sha256(email.encode()).hexdigest(),
+            "displayName": user["name"], "muted": user["mute"],
+        }
+
+
+def target_call(env_path, function, args):
+    runner = Path(__file__).with_name("private-run.mjs").resolve()
+    result = subprocess.run(["node", str(runner), str(env_path), function], input=canonical(args),
+                            cwd=env_path.parent, capture_output=True, text=True)
+    require(result.returncode == 0, "Target call failed. Check the isolated deployment and its environment file.")
+    return json.loads(result.stdout)
+
+
+def apply_or_check_profiles(tables, bindings, env_file, apply):
     env_path = Path(env_file).resolve()
     require(env_path.is_file(), "Missing deployment environment file")
-    for binding in bindings:
-        if binding.get("hold"):
+    outcomes = {"applied": 0, "matched": 0} if apply else {"verified": 0}
+    for source_id, profile in list(profiles(tables, bindings)):
+        if apply:
+            status = target_call(env_path, "legacy:applyProfile", profile)
+            require(status in ("applied", "matched"),
+                    f"Profile for legacy user {source_id} needs review: " +
+                    (status if status in ("conflict", "unsupported", "unverified") else "unknown response"))
+            outcomes[status] += 1
+        else:
+            args = {field: profile[field] for field in ("ownerId", "emailDigest")}
+            require(target_call(env_path, "legacy:checkOwner", args) is True,
+                    f"Target identity preflight failed for legacy user {source_id}")
+            outcomes["verified"] += 1
+    return outcomes
+
+
+def compare_profiles(tables, bindings, lines):
+    expected = {profile["ownerId"]: (source_id, profile)
+                for source_id, profile in profiles(tables, bindings)}
+    seen = set()
+    for line in lines:
+        user = json.loads(line)
+        owner_id = user["_id"]
+        if owner_id not in expected:
             continue
-        email = tables["Users"][binding["legacyUserId"]]["email"].strip().lower()
-        args = {"ownerId": binding["ownerId"], "emailDigest": hashlib.sha256(email.encode()).hexdigest()}
-        result = subprocess.run(["pnpm", "exec", "convex", "run", "--env-file", str(env_path),
-                                 "legacy:checkOwner", canonical(args)], cwd=env_path.parent, capture_output=True, text=True)
-        require(result.returncode == 0 and result.stdout.strip() == "true", "Target identity preflight failed")
+        source_id, profile = expected[owner_id]
+        require(owner_id not in seen and not user.get("deleting") and
+                user.get("displayName") == profile["displayName"] and user.get("muted") is profile["muted"],
+                f"Target profile differs for legacy user {source_id}")
+        seen.add(owner_id)
+    require(seen == set(expected), "Target snapshot is missing a verified profile")
+    return {"matched": len(seen)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "verify", "check-owners"])
+    parser.add_argument("command", choices=["prepare", "verify", "check-owners", "apply-profiles", "verify-profiles"])
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("bindings", type=Path)
     parser.add_argument("target", help="New JSONL path, exported Convex ZIP, or deployment env file")
@@ -68,6 +116,7 @@ def main():
         tables = load_snapshot(stream)
     bindings = json.loads(args.bindings.read_text(encoding="utf-8"))
     docs = list(project(tables, bindings))
+    profile_counts = {}
     if args.command == "prepare":
         prepare(docs, Path(args.target))
     elif args.command == "verify":
@@ -77,11 +126,21 @@ def main():
             else:
                 with snapshot.open("entries/documents.jsonl") as stream:
                     compare(docs, stream)
+    elif args.command == "verify-profiles":
+        with zipfile.ZipFile(args.target) as snapshot:
+            if "users/documents.jsonl" in snapshot.namelist():
+                with snapshot.open("users/documents.jsonl") as stream:
+                    profile_counts = compare_profiles(tables, bindings, stream)
+            else:
+                profile_counts = compare_profiles(tables, bindings, [])
     else:
-        preflight(tables, bindings, args.target)
+        profile_counts = apply_or_check_profiles(tables, bindings, args.target, args.command == "apply-profiles")
     counts = {name: len(rows) for name, rows in sorted(tables.items())}
     total_entries = sum(counts[table] for table in KINDS)
-    print(canonical({"source": counts, "migrating": len(docs), "held": total_entries - len(docs)}))
+    report = {"source": counts, "migrating": len(docs), "held": total_entries - len(docs)}
+    if profile_counts:
+        report["profiles"] = profile_counts
+    print(canonical(report))
 
 
 if __name__ == "__main__":

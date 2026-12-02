@@ -20,6 +20,7 @@ import {
   fingerprint,
   publicEntry,
 } from "./journalRules";
+import { updateTotal } from "./moodStats";
 import { requireOwner } from "./ownership";
 
 function findEntry(ctx: QueryCtx, ownerId: Id<"users">, entryId: string) {
@@ -181,6 +182,37 @@ export const moods = query({
   },
 });
 
+export const reflectionsOnDay = query({
+  args: { expectedOwnerId: v.string(), from: v.number(), to: v.number() },
+  returns: v.object({ daily: v.boolean(), nightly: v.boolean() }),
+  handler: async (ctx, { expectedOwnerId, from, to }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    if (
+      !Number.isSafeInteger(from) ||
+      !Number.isSafeInteger(to) ||
+      to <= from ||
+      to - from > 26 * 60 * 60 * 1000
+    )
+      throw new ConvexError("INVALID_RANGE");
+    const first = (kind: "daily" | "nightly") =>
+      ctx.db
+        .query("entries")
+        .withIndex("by_ownerId_and_kind_and_occurredAt", (q) =>
+          q
+            .eq("ownerId", ownerId)
+            .eq("kind", kind)
+            .gte("occurredAt", from)
+            .lt("occurredAt", to),
+        )
+        .first();
+    const [daily, nightly] = await Promise.all([
+      first("daily"),
+      first("nightly"),
+    ]);
+    return { daily: !!daily, nightly: !!nightly };
+  },
+});
+
 export const write = mutation({
   args: journalWrite.fields,
   returns: writeResult,
@@ -223,13 +255,28 @@ export const write = mutation({
     }
     const version = args.baseVersion + 1;
     if (args.change.type === "put") {
+      const previous = existing && publicEntry(existing);
+      const content = { ...args.change.entry };
+      // An offline write from the previous release does not carry native controls.
+      if (previous && previous.kind === content.kind) {
+        content.reflection ??= previous.reflection;
+        content.breathsPerMinute ??= previous.breathsPerMinute;
+      }
+      if (
+        previous &&
+        previous.kind !== content.kind &&
+        (previous.reflection || previous.breathsPerMinute)
+      ) {
+        return { status: "conflict", current: previous };
+      }
+      checkContent(content);
       const entry = {
-        ...args.change.entry,
+        ...content,
         ownerId,
         entryId: args.entryId,
         version,
         updatedAt: Date.now(),
-        searchText: buildSearchText(args.change.entry),
+        searchText: buildSearchText(content),
       };
       if (existing) {
         await ctx.db.replace("entries", existing._id, {
@@ -247,6 +294,13 @@ export const write = mutation({
         removedAt: Date.now(),
       });
     }
+    await updateTotal(
+      ctx,
+      ownerId,
+      args.entryId,
+      existing?.mood,
+      args.change.type === "put" ? args.change.entry.mood : undefined,
+    );
     await ctx.db.insert("writeReceipts", {
       ownerId,
       operationId: args.operationId,

@@ -1,7 +1,10 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useConvex, useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation } from "convex/react";
+import { useRouter } from "next/navigation";
+import { useOwnerProfile } from "./private-session";
+import { LogoutChoices } from "@/components/original/public/LogoutChoices";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -17,15 +20,18 @@ type CleanupConfirmation = { action: Action; ownerId: Id<"users"> };
 export function AccountExitControls({
   busy,
   run,
+  compact,
 }: {
   busy: boolean;
+  compact?: { onHome: () => void; error: string };
   run(work: () => Promise<void>, failure: string): Promise<void>;
 }) {
   const journal = useJournal();
   const { signOut } = useAuthActions();
   const client = useConvex();
   const remove = useMutation(api.account.remove);
-  const owner = useQuery(api.users.me);
+  const owner = useOwnerProfile();
+  const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [confirmation, setConfirmation] = useState("");
@@ -97,9 +103,61 @@ export function AccountExitControls({
     );
   }
 
+  const cleanupNotice = uncleared && (
+    <section aria-labelledby="uncleared-heading" className="settings-cleanup">
+      <h2 id="uncleared-heading" tabIndex={-1} ref={notice}>
+        This browser couldn’t clear its copy.
+      </h2>
+      <p>
+        Continuing may leave private entries on this device and discard unsaved
+        drafts in open tabs. To remove any remaining copies, clear Millio’s site
+        data in your browser settings.
+      </p>
+      <div className="settings-actions">
+        <button
+          type="button"
+          className="account-danger"
+          disabled={busy}
+          onClick={() => invoke(uncleared.action, uncleared)}
+        >
+          {uncleared.action === "delete"
+            ? "Delete online account anyway"
+            : "Sign out anyway"}
+        </button>
+        <button
+          type="button"
+          className="account-text-button"
+          disabled={busy}
+          onClick={() => setUncleared(null)}
+        >
+          Keep my session
+        </button>
+      </div>
+    </section>
+  );
+  if (compact)
+    return (
+      <LogoutChoices
+        name={owner?.displayName}
+        onHome={compact.onHome}
+        onLogout={() => {
+          if (busy || journal.loading || uncleared) return;
+          if (unfinished) router.push("/account#logout");
+          else invoke("logout");
+        }}
+      >
+        {compact.error && (
+          <p role="alert">
+            {compact.error} <a href="/account#logout">Open account settings</a>
+          </p>
+        )}
+        {cleanupNotice}
+      </LogoutChoices>
+    );
+
   return (
     <>
-      <section>
+      <section id="logout">
         <h2>Sign out</h2>
         <p>
           Signing out clears this account’s offline journal from this browser.
@@ -191,41 +249,7 @@ export function AccountExitControls({
           </button>
         )}
       </section>
-      {uncleared && (
-        <section
-          aria-labelledby="uncleared-heading"
-          className="settings-cleanup"
-        >
-          <h2 id="uncleared-heading" tabIndex={-1} ref={notice}>
-            This browser couldn’t clear its copy.
-          </h2>
-          <p>
-            Continuing may leave private entries on this device and discard
-            unsaved drafts in open tabs. To remove any remaining copies, clear
-            Millio’s site data in your browser settings.
-          </p>
-          <div className="settings-actions">
-            <button
-              type="button"
-              className="account-danger"
-              disabled={busy}
-              onClick={() => invoke(uncleared.action, uncleared)}
-            >
-              {uncleared.action === "delete"
-                ? "Delete online account anyway"
-                : "Sign out anyway"}
-            </button>
-            <button
-              type="button"
-              className="account-text-button"
-              disabled={busy}
-              onClick={() => setUncleared(null)}
-            >
-              Keep my session
-            </button>
-          </div>
-        </section>
-      )}
+      {cleanupNotice}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { JournalWorkspace } from "@/components/journal/JournalWorkspace";
+import { JournalBook } from "@/components/original/JournalBook";
 
 export const metadata = {
   title: "Your journal",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function JournalPage() {
-  return <JournalWorkspace />;
+  return <JournalBook />;
 }

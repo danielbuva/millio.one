@@ -2,10 +2,11 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { EntryKind, JournalEntry } from "@/convex/model";
-import { moodWindow } from "@/lib/journal/calendar";
+import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
 import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
-import { matches } from "@/lib/journal/queue";
+import { checkContent } from "@/convex/journalRules";
+import { contentOf, matches } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
 
 const key = "millio.demo.tab.v1";
@@ -66,9 +67,36 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
   const filtered = state.entries
     .filter((e) => matches(e, filter.text, filter.kind))
     .sort((a, b) => b.occurredAt - a.occurredAt);
-  const { from, to } = moodWindow(new Date());
+  const [today, setToday] = useState(() => dayWindow(new Date()));
+  useEffect(() => {
+    function refresh() {
+      const next = dayWindow(new Date());
+      setToday((old) => (old.from === next.from ? old : next));
+    }
+    const timer = setTimeout(refresh, Math.max(1, today.to - Date.now()));
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [today.to]);
+  const { from, to } = moodWindow(new Date(today.to - 1));
+  const allMoods = state.entries.flatMap((entry) =>
+    entry.mood === undefined ? [] : [entry.mood - 1],
+  );
   const journal: Journal = {
     mode: "demo",
+    hasDailyToday: state.entries.some((e) => inWindow(e, "daily", today)),
+    hasNightlyToday: state.entries.some((e) => inWindow(e, "nightly", today)),
+    todayLoading: !ready,
+    lifetimeMood: ready
+      ? {
+          count: allMoods.length,
+          mean: allMoods.length
+            ? allMoods.reduce((sum, n) => sum + n, 0) / allMoods.length
+            : null,
+        }
+      : undefined,
     entries: filtered.slice(0, limit),
     drafts: state.drafts,
     loading: !ready,
@@ -104,6 +132,7 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
       setLimit(24);
     },
     async save(entry) {
+      checkContent(contentOf(entry));
       const prior = current.current.entries.find(
         (e) => e.entryId === entry.entryId,
       );

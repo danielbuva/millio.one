@@ -1,0 +1,305 @@
+/* The three 2023 form styles combine in the shipped CSS: 100px of top
+   margin followed by 100px of padding on the centered 600px journal canvas. */
+.ritual-flow .check-in-wrapper {
+  padding: 100px 75px 0;
+  margin-top: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ritual-flow .page-container {
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: start;
+}
+.ritual-flow .page-indicator-container {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  user-select: none;
+}
+.ritual-flow .page-indicator {
+  display: block;
+  width: 1.296em;
+  height: 27px;
+  border-bottom: 3px solid #2f2f2f;
+}
+.ritual-flow .active-indicator {
+  border-color: var(--ink, #fff);
+}
+
+#base .ritual-icon-button,
+#base .origin-option {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-radius: 2px;
+  cursor: pointer;
+}
+#base .ritual-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ritual-flow .selection {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ritual-flow .desc-options-header,
+.ritual-flow #origin > h1 {
+  margin: 0;
+  padding: 0;
+}
+.ritual-flow .desc-options {
+  display: flex;
+  flex-direction: column;
+  height: 480px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ritual-flow .desc-container {
+  padding: 20px 0;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+}
+#base .ritual-flow .desc-option {
+  width: 130px;
+  height: 60px;
+  margin: 8px 0;
+  padding: 0;
+  border: 2px solid var(--ink, #fff);
+  color: var(--ink, #fff);
+  background: var(--paper, #000);
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 700;
+}
+#base .ritual-flow .desc-option[aria-pressed="true"] {
+  color: var(--paper, #000);
+  background: var(--ink, #fff);
+}
+.ritual-flow #origin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.ritual-flow #origin-options {
+  width: 100%;
+  height: 400px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  display: grid;
+  grid-template-columns: 80px 80px 80px;
+  grid-auto-rows: 20px;
+  gap: 102px;
+}
+#base .origin-option {
+  width: fit-content;
+  height: fit-content;
+  text-align: center;
+}
+.ritual-flow .origin-name {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.ritual-flow .date-tag {
+  color: #fff;
+  background: #191919;
+  border-radius: 999px;
+  padding: 2px 14px;
+  margin-left: 10px;
+}
+.ritual-flow .breathe-question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+.ritual-flow .question-header {
+  text-align: center;
+}
+.ritual-writing {
+  width: 100%;
+}
+.ritual-flow textarea {
+  width: 100%;
+  color: var(--ink, #fff);
+  height: min(400px, 44svh);
+  margin-top: 50px;
+}
+.ritual-flow .counter-hidden {
+  visibility: hidden;
+}
+.ritual-flow .over-limit {
+  color: #f4212e;
+}
+.ritual-flow .prepared-container {
+  --prepared-bottom: clamp(-500px, calc(400px - 100svh), -185px);
+  bottom: calc(var(--prepared-bottom) - 400px);
+  transition: bottom 0.25s ease-in-out;
+}
+.ritual-flow .prepared-container.show {
+  bottom: var(--prepared-bottom);
+}
+.ritual-flow .ritual-message {
+  max-width: 450px;
+  margin: 16px auto;
+  text-align: center;
+}
+.ritual-flow .ritual-save {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.ritual-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 754px) {
+  .ritual-flow .check-in-wrapper {
+    width: 100%;
+    margin-top: clamp(80px, 13svh, 130px);
+    padding: clamp(28px, 4svh, 50px) 0 30px;
+  }
+  .ritual-flow .page-indicator-container {
+    top: clamp(28px, 6svh, 62px);
+  }
+  .ritual-flow .page-container > div {
+    width: 100%;
+    min-width: 0;
+  }
+  .ritual-flow .selection {
+    gap: clamp(3px, 1.2vw, 10px);
+  }
+  #base .ritual-icon-button {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+  .ritual-icon-button svg {
+    width: 100%;
+    height: auto;
+    max-width: 83px;
+  }
+  .ritual-flow .desc-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #base .ritual-flow .desc-option {
+    width: 100%;
+    font-size: clamp(0.68rem, 2.7vw, 1rem);
+    height: clamp(45px, 8vw, 60px);
+    margin: 4px 0;
+    border-radius: 12px;
+  }
+  .ritual-flow #origin,
+  .ritual-flow .desc-options {
+    width: 100%;
+  }
+  .ritual-flow .desc-options,
+  .ritual-flow #origin-options {
+    height: min(480px, 48svh);
+  }
+  .ritual-flow #origin-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-content: start;
+    justify-items: center;
+    gap: 22px 8px;
+  }
+  .ritual-flow .origin-name {
+    font-size: 0.85rem;
+  }
+  .ritual-flow .origin-option svg {
+    width: clamp(45px, 14vw, 70px);
+    height: auto;
+  }
+  .ritual-flow textarea {
+    margin-top: 20px;
+    height: min(360px, 36svh);
+  }
+  .ritual-flow .prepared-container {
+    width: 100%;
+    bottom: auto;
+    top: calc(100% + clamp(24px, 9svh, 100px));
+    transform: translateY(45svh);
+    transition: transform 0.25s ease-in-out;
+  }
+  .ritual-flow .prepared-container.show {
+    bottom: auto;
+    transform: translateY(0);
+  }
+  .ritual-flow .page-container h1 {
+    font-size: clamp(1.35rem, 6.5vw, 2rem);
+  }
+  .ritual-flow .breathe-question {
+    gap: 20px;
+  }
+  .ritual-flow .yes-no-option {
+    width: clamp(74px, 23vw, 100px);
+    height: clamp(110px, 20svh, 175px);
+  }
+}
+@media (max-width: 370px) {
+  .ritual-flow .desc-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 650px) and (min-width: 755px) {
+  .ritual-flow .check-in-wrapper {
+    margin-top: 55px;
+    padding-top: 55px;
+  }
+  .ritual-flow .page-indicator-container {
+    top: 4%;
+  }
+  .ritual-flow .desc-options,
+  .ritual-flow #origin-options {
+    height: 55svh;
+  }
+  .ritual-flow .prepared-container {
+    --prepared-bottom: clamp(-300px, calc(300px - 100svh), -180px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual-flow .prepared-container {
+    transition: none;
+    transform: none;
+  }
+}

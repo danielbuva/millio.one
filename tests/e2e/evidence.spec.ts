@@ -1,192 +1,224 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { devices, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { measureVisit, mobileNetwork } from "./measure";
+import { choice, choose, forward, rate, writeAnswer } from "./ritual";
 
 const output = resolve("docs/evidence");
-
-// Keep the two measurement profiles from competing for the same machine.
+const screens = resolve(output, "restored");
 test.describe.configure({ mode: "serial" });
 
-test("capture synthetic screens and repeatable local production measurements", async ({
+test("capture matching desktop and narrow-phone scenes with a fixed local journal date", async ({
   browser,
   baseURL,
 }) => {
-  test.setTimeout(120_000);
-  if (!baseURL) throw new Error("Local Playwright server is required.");
-  await mkdir(output, { recursive: true });
-  const sampleDate = "2026-12-01T16:00:00.000Z";
+  test.setTimeout(150_000);
+  await mkdir(screens, { recursive: true });
+  const geometry: {
+    size: string;
+    scene: string;
+    parts: Record<
+      string,
+      {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        font: string;
+        fontSize: string;
+        color: string;
+      }
+    >;
+  }[] = [];
   for (const size of ["desktop", "mobile"] as const) {
+    const viewport =
+      size === "desktop"
+        ? { width: 1440, height: 900 }
+        : { width: 390, height: 844 };
     const context = await browser.newContext({
-      ...(size === "mobile"
-        ? devices["Pixel 7"]
-        : { viewport: { width: 1440, height: 1000 } }),
       baseURL,
-      deviceScaleFactor: 1,
-      colorScheme: "light",
-      timezoneId: "America/Los_Angeles",
+      viewport,
       locale: "en-US",
+      timezoneId: "America/Los_Angeles",
+      deviceScaleFactor: 1,
     });
     try {
       const page = await context.newPage();
-      await page.clock.setFixedTime(new Date(sampleDate));
-      for (const [name, path] of [
-        ["landing", "/"],
-        ["demo", "/demo"],
-      ] as const) {
-        await page.goto(path, { waitUntil: "networkidle" });
-        if (path === "/demo") {
-          await expect(
-            page.locator('a[href^="#entry/"]').first(),
-          ).toBeVisible();
-        }
+      await page.clock.setFixedTime(new Date("2023-08-20T18:08:00Z"));
+      const capture = async (name: string) => {
         await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(160);
         await page.screenshot({
-          path: resolve(output, `${name}-${size}.jpg`),
-          quality: 90,
+          path: resolve(screens, `${size}-${name}.png`),
         });
-      }
-      if (size === "mobile") {
-        await page
-          .getByRole("button", { name: /begin daily reflection/i })
-          .click();
-        await expect(
-          page.getByRole("textbox", { name: /title/i }),
-        ).toBeVisible();
-        await page.screenshot({
-          path: resolve(output, "reflection-mobile.jpg"),
-          quality: 90,
+        const parts = await page.evaluate(() => {
+          const selectors = [
+            ".book-page",
+            ".base-content",
+            "h1",
+            ".nav-bar",
+            ".right-arrow",
+            ".left-arrow",
+          ];
+          return Object.fromEntries(
+            selectors.flatMap((selector) => {
+              const el = document.querySelector(selector);
+              if (!el) return [];
+              const { x, y, width, height } = el.getBoundingClientRect();
+              const css = getComputedStyle(el);
+              return [
+                [
+                  selector,
+                  {
+                    x: Math.round(x),
+                    y: Math.round(y),
+                    width: Math.round(width),
+                    height: Math.round(height),
+                    font: css.fontFamily,
+                    fontSize: css.fontSize,
+                    color: css.color,
+                  },
+                ],
+              ];
+            }),
+          );
         });
-        await page.emulateMedia({
-          colorScheme: "dark",
-          reducedMotion: "reduce",
-        });
-        await page.goto("/demo#breathing");
-        await expect(
-          page.getByRole("button", { name: "Start breathing" }),
-        ).toBeVisible();
-        await page.screenshot({
-          path: resolve(output, "breathing-mobile-dark.jpg"),
-          quality: 90,
-        });
-      }
+        geometry.push({ size, scene: name, parts });
+      };
+      await page.goto("/");
+      await page.waitForTimeout(3100);
+      await capture("landing-eye");
+      await forward(page);
+      await capture("landing-title");
+      await forward(page);
+      await capture("signup");
+      await page.goto("/sign-in");
+      await expect(
+        page.getByRole("heading", { name: /login|log in|sign in/i }),
+      ).toBeVisible();
+      await capture("login");
+      await page.goto("/demo");
+      await expect(
+        page.getByRole("link", { name: /morning preparation/ }),
+      ).toBeVisible();
+      await page.evaluate(async () => {
+        await Promise.all(
+          Array.from(document.querySelectorAll("video"), async (video) => {
+            if (video.readyState < 1 && !video.error)
+              await Promise.race([
+                new Promise<void>((resolve) =>
+                  video.addEventListener("loadedmetadata", () => resolve(), {
+                    once: true,
+                  }),
+                ),
+                new Promise<void>((resolve) => setTimeout(resolve, 1000)),
+              ]);
+            video.pause();
+            if (video.readyState > 0) video.currentTime = 0.12;
+          }),
+        );
+      });
+      await capture("home");
+      await forward(page);
+      await capture("mood");
+      await forward(page);
+      await expect(page.locator('a[href^="#entry/"]').first()).toBeVisible();
+      await capture("journey");
+      await page.goto("/demo#you");
+      await capture("you");
+      await page.goto("/demo#morning/check-in");
+      await capture("morning-01-sleep");
+      await rate(page, 4);
+      await capture("morning-02-motivation");
+      await rate(page, 3);
+      await capture("morning-03-focus");
+      await choose(page, "nature");
+      await capture("morning-04-writing");
+      await writeAnswer(page, "Take the quiet path by the garden.");
+      await capture("morning-05-gratitude");
+      await writeAnswer(page, "A cup of tea shared with a friend.");
+      await capture("morning-06-complete");
+      await forward(page);
+      await page.locator('a[href^="#entry/"]').first().click();
+      await capture("morning-detail");
+      await page.getByRole("button", { name: "delete", exact: true }).click();
+      await capture("confirm-delete");
+      await page.goto("/demo#evening/check-in");
+      await capture("evening-01-rest");
+      await rate(page, 4);
+      await rate(page, 2);
+      await rate(page, 3);
+      await capture("evening-04-feelings");
+      await choose(page, "calm");
+      await choose(page, "nature");
+      await capture("evening-06-summary");
+      await page.goto("/demo#mood/check-in");
+      await capture("mood-01-rating");
+      await rate(page, 4);
+      await capture("mood-02-feelings");
+      await choose(page, "calm");
+      await capture("mood-03-influence");
+      await choose(page, "nature");
+      await writeAnswer(page, "The breeze made my walk feel unhurried.");
+      await capture("mood-05-response");
+      await forward(page);
+      await writeAnswer(page, "It felt good to slow down.");
+      await forward(page);
+      await capture("mood-08-breathing-invitation");
+      await choice(page, "yes").click();
+      await expect(
+        page.getByRole("heading", { name: "breathe." }),
+      ).toBeVisible();
+      await capture("breathing-settings");
+      await choice(page, "none").click();
+      await forward(page);
+      await expect(
+        page.getByRole("heading", { name: "get comfortable" }),
+      ).toBeVisible();
+      await capture("breathing-active");
+      await expect(
+        page.getByRole("heading", { name: "inhale", exact: true }),
+      ).toBeVisible({ timeout: 8_000 });
+      await capture("breathing-inhale");
     } finally {
       await context.close();
     }
   }
-  const interactive = await browser.newPage({
-    baseURL,
-    viewport: { width: 1440, height: 1000 },
-  });
-  try {
-    const times = [];
-    for (let i = 0; i < 5; i++) {
-      await interactive.goto("/demo#today");
-      const begin = interactive.getByRole("button", {
-        name: /begin daily reflection/i,
-      });
-      await expect(begin).toBeVisible();
-      await begin.evaluate((button) => {
-        performance.clearMeasures("open-editor");
-        button.addEventListener(
-          "click",
-          () => {
-            const start = performance.now();
-            const observer = new MutationObserver(() => {
-              if (!document.querySelector("textarea")) return;
-              observer.disconnect();
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() => {
-                  performance.measure("open-editor", {
-                    start,
-                    end: performance.now(),
-                  });
-                }),
-              );
-            });
-            observer.observe(document.body, { subtree: true, childList: true });
-          },
-          { once: true, capture: true },
-        );
-      });
-      await begin.click();
-      await interactive.waitForFunction(
-        () => performance.getEntriesByName("open-editor").length > 0,
-      );
-      times.push(
-        await interactive.evaluate(() =>
-          Math.round(performance.getEntriesByName("open-editor")[0].duration),
-        ),
-      );
-    }
-    await writeFile(
-      resolve(output, "demo-interaction.json"),
-      `${JSON.stringify({ samplesMs: times }, null, 2)}\n`,
-    );
-  } finally {
-    await interactive.close();
-  }
-  const runs = process.env.MILLIO_LEGACY_PORT
-    ? [
-        {
-          name: "legacy-landing",
-          url: new URL(
-            "/",
-            `http://127.0.0.1:${Number(process.env.MILLIO_LEGACY_PORT)}`,
-          ).href,
-        },
-      ]
-    : [
-        { name: "modern-landing", url: `${baseURL}/` },
-        { name: "modern-demo", url: `${baseURL}/demo` },
-      ];
-  for (const run of runs) {
-    const samples = [];
-    for (let n = 0; n < 5; n++)
-      samples.push(await measureVisit(browser, run.url));
-    const result = {
-      date: new Date().toISOString(),
-      browser: browser.version(),
-      viewport: "1440x1000",
-      route: new URL(run.url).pathname,
-      samples,
-    };
-    await writeFile(
-      resolve(output, `${run.name}.json`),
-      `${JSON.stringify(result, null, 2)}\n`,
-    );
-  }
+  await writeFile(
+    resolve(output, "restored-geometry.json"),
+    `${JSON.stringify(geometry, null, 2)}\n`,
+  );
 });
 
-test("sample cold mobile visits on a restricted connection", async ({
+test("sample cold production page loads on desktop and a constrained mobile connection", async ({
   browser,
   baseURL,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   if (!baseURL) throw new Error("A local browser server is required.");
-  await mkdir(output, { recursive: true });
+  for (const [name, path] of [
+    ["modern-landing", "/"],
+    ["modern-demo", "/demo"],
+  ] as const) {
+    const samples = [];
+    for (let n = 0; n < 5; n++)
+      samples.push(await measureVisit(browser, new URL(path, baseURL).href));
+    await writeFile(
+      resolve(output, `${name}.json`),
+      `${JSON.stringify({ date: new Date().toISOString(), browser: browser.version(), viewport: "1440x1000", route: path, samples }, null, 2)}\n`,
+    );
+  }
   const routes = [];
   for (const path of ["/", "/demo"]) {
     const samples = [];
-    for (let i = 0; i < 3; i++) {
+    for (let n = 0; n < 3; n++)
       samples.push(
         await measureVisit(browser, new URL(path, baseURL).href, true),
       );
-    }
     routes.push({ path, samples });
   }
   await writeFile(
     resolve(output, "throttled-mobile.json"),
-    `${JSON.stringify(
-      {
-        date: new Date().toISOString(),
-        browser: browser.version(),
-        viewport: devices["Pixel 7"].viewport,
-        network: mobileNetwork,
-        routes,
-      },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify({ date: new Date().toISOString(), browser: browser.version(), viewport: { width: 412, height: 839 }, network: mobileNetwork, routes }, null, 2)}\n`,
   );
 });

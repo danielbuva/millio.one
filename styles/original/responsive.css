@@ -1,0 +1,175 @@
+:root {
+  --paper: #000;
+  --ink: #fff;
+  --muted: #898989;
+  --line: #707070;
+  --accent: #d2d2d2;
+  --wash: #181818;
+  --sans: var(--millio-sans), "DM Sans", sans-serif;
+  --serif: var(--sans);
+}
+
+#dim {
+  --paper: #15202b;
+  --ink: #f7f9f9;
+  --muted: #a6aeb7;
+  --line: #676e75;
+  --wash: #202d39;
+  color: #f7f9f9;
+}
+
+#light {
+  --paper: #fff;
+  --ink: #0f1419;
+  --muted: #5f5f5f;
+  --line: #8d8d8d;
+  --accent: #262626;
+  --wash: #f3f3f7;
+  color: #0f1419;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+a,
+input,
+select,
+button {
+  color: inherit;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button[hidden] {
+  display: none;
+}
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+#base-container {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.book-page {
+  display: grid;
+  grid-template-columns: minmax(36px, 77px) minmax(0, 600px) minmax(36px, 77px);
+  position: relative;
+  width: 100%;
+}
+
+.left-arrow {
+  grid-column: 1;
+  grid-row: 1;
+}
+.base-content {
+  grid-column: 2;
+  grid-row: 1;
+}
+.right-arrow {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+button.page-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  top: calc(50svh - 22px);
+  position: sticky;
+  align-self: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+button.page-arrow svg {
+  display: block;
+  width: 100%;
+  max-width: 77px;
+  height: auto;
+}
+button.page-arrow:disabled {
+  color: var(--line);
+  cursor: not-allowed;
+}
+button.page-arrow[hidden] {
+  display: none;
+}
+.book-page-immersive .base-content {
+  padding-bottom: 0;
+}
+.millio-theme .user-menu {
+  right: 0;
+  z-index: 4;
+}
+.nav-bar > .nav-link,
+.nav-bar > .nav-link-active {
+  flex: 0 1 120px;
+}
+.turn-error {
+  color: var(--ink);
+}
+
+@media (max-width: 754px) {
+  .book-page {
+    grid-template-columns: clamp(36px, 10vw, 65px) minmax(0, 1fr) clamp(
+        36px,
+        10vw,
+        65px
+      );
+  }
+  .base-content {
+    padding-inline: clamp(6px, 1.8vw, 16px);
+  }
+  .nav-bar {
+    width: calc(100% - 2 * clamp(6px, 1.8vw, 16px));
+    bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .millio-theme .user-menu {
+    right: max(8px, env(safe-area-inset-right));
+    width: 34px;
+  }
+  .selection {
+    gap: 6px;
+    align-items: start;
+  }
+  .selection svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  textarea {
+    height: min(400px, 45svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.page-arrow {
+    transition: none;
+    transform: none;
+  }
+}
+
+.millio-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

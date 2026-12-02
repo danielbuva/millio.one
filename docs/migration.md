@@ -6,7 +6,7 @@ The migration reads a consistent PostgreSQL snapshot, builds one private Convex 
 
 Each document gets a stable key such as `legacy-daily-17`. The four source tables have independent integer sequences. Prefixing by type prevents collisions. Ownership comes from a reviewed account map. The converter copies both written responses, snapshots their questions, converts the original 0–4 rating into the displayed 1–5 value, and records selections and secondary ratings as guided answers. A breathing entry retains its elapsed seconds and original pace. Legacy presets 3/4/5 used 5/4/3 seconds per phase, respectively.
 
-The application stores epoch milliseconds. A private `legacy` field retains the exact source row, child rows, source IDs, prompt records and timestamp strings, including any sub-millisecond precision. This field survives subsequent edits and appears in the owner's portable JSON export. Deleting the migrated entry removes it with the document. Identity profiles and the full prompt catalog stay in the protected source archive. Historical names and mute flags do not become new authentication data.
+The application stores epoch milliseconds. A private `legacy` field retains the exact source row, child rows, source IDs, prompt records and timestamp strings, including any sub-millisecond precision. This field survives subsequent edits and appears in the owner's portable JSON export. Deleting the migrated entry removes it with the document. The full prompt catalog stays in the protected source archive. The explicit profile step restores the display name and mute flag of each verified owner. The verified mailbox remains the authentication identity.
 
 The original server chose the last origin in a result set without an explicit sort. The converter uses ascending primary key, preserving all original origins and their IDs. This reconstructs a deterministic topic-based question. When multiple topics existed, the exact question previously shown cannot always be established. The original database also lacked journaling time zones. UTC represents an unknown historical capture zone. The original instant is retained.
 
@@ -41,14 +41,18 @@ python3 -B "$REPO/scripts/migration/journal.py" prepare \
 
 cd "$(dirname "$TARGET_ENV")"
 pnpm exec convex import --env-file "$TARGET_ENV" --table entries "$PRIVATE/entries.jsonl"
+python3 -B "$REPO/scripts/migration/journal.py" apply-profiles \
+  "$PRIVATE/source.jsonl" "$PRIVATE/bindings.json" "$TARGET_ENV"
 pnpm exec convex export --env-file "$TARGET_ENV" --path "$PRIVATE/after.zip"
 python3 -B "$REPO/scripts/migration/journal.py" verify \
+  "$PRIVATE/source.jsonl" "$PRIVATE/bindings.json" "$PRIVATE/after.zip"
+python3 -B "$REPO/scripts/migration/journal.py" verify-profiles \
   "$PRIVATE/source.jsonl" "$PRIVATE/bindings.json" "$PRIVATE/after.zip"
 ```
 
 Proceed only after each command succeeds. A partial PostgreSQL output lacks the trailer and fails validation. Preparation creates a mode-0600 file atomically and refuses an existing path. Convex import uses its default empty-table requirement. Repeating the import on a populated table failed safely in rehearsal. A CLI disconnect can leave an import running. Inspect its status and run full readback before retrying. Start a new rehearsal destination for a changed plan. [Convex import semantics](https://docs.convex.dev/database/import-export/import)
 
-4. Compare readback counts and every application field. The checker ignores Convex's assigned document ID and creation time, normalizes whole-valued float64 fields and matches by legacy key. Missing rows, duplicate rows, changed text, stale timestamps, broken prompt links or reassignments fail verification. Compare held counts too. Sign into representative approved accounts and inspect the entire entry detail and an export before changing routing.
+4. Compare readback counts and every application field. The checker ignores Convex's assigned document ID and creation time, normalizes whole-valued float64 fields and matches by legacy key. Missing rows, duplicate rows, changed text, stale timestamps, broken prompt links or reassignments fail verification. Compare held counts too. Rebuild the lifetime mood totals for each imported owner if a total was initialized before the import. Run the internal `moodStats:rebuild` mutation from the intended Convex deployment with `ownerId` set to that verified account. Sign into representative approved accounts and inspect the mood overview, entry details and export before changing routing.
 5. Keep the original database and backups until the operator's retention and recovery commitments are satisfied. Before any new destination writes, rollback consists of returning the application route to the original system. After new writes are accepted, freeze both systems and export the destination first. Reconcile newer entries, edits and deletions per owner before reopening either system. Automated reverse merging of live edits is outside this importer. Never blindly restore an older snapshot over an active journal. [Convex backup and restore](https://docs.convex.dev/database/backup-restore)
 
 ## Evidence

@@ -35,6 +35,8 @@ export function contentOf(entry: JournalEntry): EntryContent {
     mood,
     durationSeconds,
     paceSeconds,
+    breathsPerMinute,
+    reflection,
   } = entry;
   return {
     kind,
@@ -46,6 +48,8 @@ export function contentOf(entry: JournalEntry): EntryContent {
     ...(mood === undefined ? {} : { mood }),
     ...(durationSeconds === undefined ? {} : { durationSeconds }),
     ...(paceSeconds === undefined ? {} : { paceSeconds }),
+    ...(breathsPerMinute === undefined ? {} : { breathsPerMinute }),
+    ...(reflection === undefined ? {} : { reflection }),
   };
 }
 
@@ -217,6 +221,8 @@ export function matches(
   const fields = [
     entry.title,
     entry.body,
+    ...(entry.reflection?.origin ?? []),
+    ...(entry.reflection?.description ?? []),
     ...entry.answers.flatMap((a) => [a.prompt, a.response]),
   ]
     .join(" ")

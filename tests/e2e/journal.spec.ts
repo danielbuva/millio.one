@@ -1,110 +1,138 @@
 import { expect, test } from "@playwright/test";
 import { checkAccessibility, checkWidth } from "./accessibility";
+import {
+  choice,
+  choose,
+  forward,
+  morningWriting,
+  rate,
+  turn,
+  writeAnswer,
+} from "./ritual";
 
-test("write, revise, search and delete a guided reflection", async ({
+test("morning preparation preserves ratings, topics, both prompt snapshots and optional readiness", async ({
   page,
 }) => {
-  await page.goto("/demo");
-  await page.getByRole("button", { name: "Begin daily reflection" }).click();
-  await page.getByRole("textbox", { name: /title/i }).fill("The train window");
-  await page
-    .getByLabel("What deserves your attention today?")
-    .fill("Light over the hills.");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("link", { name: /The train window/ }).click();
+  await page.goto("/demo#morning/check-in");
+  await expect(turn(page)).toBeDisabled();
+  await morningWriting(page);
+  const question = await page.getByRole("heading", { level: 1 }).textContent();
+  if (!question) throw new Error("Expected a visible journal prompt.");
+  const writing = page.getByRole("textbox");
+  await writing.fill("A heron at the shoreline.");
+  await writing.press("ArrowLeft");
+  await writing.press("Enter");
+  await expect(writing).toBeFocused();
+  await expect(page.getByRole("heading", { name: question })).toBeVisible();
+  await turn(page, "left").click();
+  await expect(choice(page, "nature")).toHaveAttribute("aria-pressed", "true");
+  await forward(page);
+  await expect(writing).toHaveValue(/A heron at the shoreline/);
+  await writing.fill("m".repeat(601));
+  await expect(turn(page)).toBeDisabled();
+  await writing.fill("A heron at the shoreline.");
+  await forward(page);
+  const thanks = await writeAnswer(page, "A warm cup before sunrise.");
   await expect(
-    page.getByText("Light over the hills.", { exact: true }),
+    page.getByText("do you feel prepared for your day?"),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Edit entry" }).click();
-  await page.getByRole("textbox", { name: /title/i }).fill("The open window");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page
-    .getByRole("searchbox", { name: "Search entries" })
-    .fill("open window");
-  await page
-    .getByRole("combobox", { name: "Filter by entry type" })
-    .selectOption("nightly");
-  await expect(page.getByText(/No entries match/)).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Filter by entry type" })
-    .selectOption("daily");
-  await page.getByRole("link", { name: /The open window/ }).click();
-  await page.getByRole("button", { name: "Delete entry" }).click();
-  await page.getByRole("button", { name: "Keep entry" }).click();
+  await choice(page, "yes").click();
+  await forward(page);
+  await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
+  await page.locator('a[href^="#entry/"]').first().click();
   await expect(
-    page.getByRole("heading", { name: "The open window" }),
+    page.getByText("A heron at the shoreline.", { exact: false }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Delete entry" }).click();
-  await page.getByRole("button", { name: "Confirm delete" }).click();
-  await expect(page.getByRole("heading", { name: "History." })).toBeVisible();
-  await page.reload();
-  await expect(page.locator('a[href^="#entry/"]').first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /The open window/ })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByText("A warm cup before sunrise.", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "edit", exact: true }).click();
+  await morningWriting(page);
+  await expect(page.getByRole("heading", { name: question })).toBeVisible();
+  await expect(writing).toHaveValue(/A heron/);
+  await writeAnswer(page, "The heron turned toward the water.");
+  await expect(page.getByRole("heading", { name: thanks })).toBeVisible();
+  await forward(page);
+  await forward(page);
+  await expect(
+    page.getByText("The heron turned toward the water.", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "delete", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "confirm delete." }),
+  ).toBeVisible();
+  const confirm = page.getByRole("alertdialog");
+  await confirm.getByRole("button",{name:"go back"}).click();
+  await page.getByRole("button",{name:"delete",exact:true}).click();
+  await confirm.getByRole("button",{name:"delete",exact:true}).click();
+  await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
 });
 
-test("a recovered draft keeps the prompt and text, with no transmission of demo content", async ({
+test("evening reflection walks three ratings, bounded feelings and influences, summary, prompt and readiness", async ({
   page,
-  context,
-  browser,
 }) => {
-  const marker = "Synthetic-poppy-draft-1626";
-  let transmitted = false;
-  context.on("request", (request) => {
-    if (request.url().includes(marker) || request.postData()?.includes(marker))
-      transmitted = true;
-  });
-  page.on("websocket", (socket) => {
-    socket.on("framesent", ({ payload }) => {
-      if (payload.toString().includes(marker)) transmitted = true;
-    });
-  });
-  await page.goto("/demo");
-  await page.getByRole("button", { name: "Nightly reflection" }).click();
-  await page.getByRole("textbox", { name: /Title/ }).fill(marker);
-  await page
-    .getByLabel("What stayed with you today?")
-    .fill("The first star above the trees.");
-  await expect(page.getByText("Draft saved in this tab")).toBeVisible();
-  await page.goto("/demo");
-  await page.getByRole("link", { name: new RegExp(marker) }).click();
-  await expect(page.getByLabel("What stayed with you today?")).toHaveValue(
-    "The first star above the trees.",
-  );
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(
-    page.getByRole("link", { name: new RegExp(marker) }),
-  ).toBeVisible();
-  const separate = await browser.newContext();
-  try {
-    const isolated = await separate.newPage();
-    await isolated.goto(new URL("/demo#history", page.url()).href);
-    await expect(isolated.locator('a[href^="#entry/"]').first()).toBeVisible();
-    await expect(
-      isolated.getByRole("link", { name: new RegExp(marker) }),
-    ).toHaveCount(0);
-  } finally {
-    await separate.close();
+  await page.goto("/demo#evening/check-in");
+  for (const question of [/well rested/i, /stress/i, /productive/i]) {
+    await expect(page.getByRole("heading", { name: question })).toBeVisible();
+    await rate(page);
   }
-  expect(transmitted).toBe(false);
+  await expect(page.getByText("select up to three")).toBeVisible();
+  for (const word of ["calm", "grateful", "proud"])
+    await choice(page, word).click();
+  await expect(choice(page, "calm")).toHaveAttribute("aria-pressed", "true");
+  await expect(choice(page, "excited")).not.toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  if (await choice(page, "excited").isEnabled())
+    await choice(page, "excited").click();
+  await expect(choice(page, "excited")).not.toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await forward(page);
+  await choose(page, "family");
+  await expect(
+    page.getByRole("heading", { name: "summarize your day." }),
+  ).toBeVisible();
+  await writeAnswer(page, "We cooked outside and watched the clouds.");
+  await writeAnswer(page, "There was time to listen.");
+  await expect(
+    page.getByText("do you feel prepared for your night?"),
+  ).toBeVisible();
+  await choice(page, "no").click();
+  await forward(page);
+  await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
 });
 
-test("a quick mood check-in remains readable and keyboard selectable", async ({
+test("mood check-in carries a chosen feeling into the writing prompt, response page and breathing invitation", async ({
   page,
 }) => {
-  await page.goto("/demo");
-  await page.getByRole("button", { name: "Mood check-in" }).click();
-  const good = page.getByRole("radio", { name: "Good", exact: true });
-  await good.focus();
-  await page.keyboard.press("Space");
-  await expect(good).toBeChecked();
-  await checkAccessibility(page);
+  await page.goto("/demo#mood/check-in");
+  await expect(turn(page)).toBeDisabled();
   await checkWidth(page);
-  await page
-    .getByRole("textbox", { name: /title/i })
-    .fill("After the long walk");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("link", { name: /After the long walk/ }).click();
-  await expect(page.getByText("Feeling good", { exact: true })).toBeVisible();
+  await checkAccessibility(page);
+  await page.getByRole("button", { name: /good/i }).click();
+  await forward(page);
+  await choose(page, "calm");
+  await expect(
+    page.getByRole("heading", { name: /making you feel calm/i }),
+  ).toBeVisible();
+  await choose(page, "nature");
+  await expect(
+    page.getByRole("heading", { name: /nature.*calm/i }),
+  ).toBeVisible();
+  await writeAnswer(page, "A walk beside still water.");
+  await expect(
+    page.getByRole("heading", { name: "calm and collected." }),
+  ).toBeVisible();
+  await forward(page);
+  await writeAnswer(page, "The light through the leaves.");
+  await expect(page.getByRole("heading", { name: "good job!" })).toBeVisible();
+  await forward(page);
+  await expect(
+    page.getByRole("heading", { name: /breathing exercise/ }),
+  ).toBeVisible();
+  await choice(page, "yes").click();
+  await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
 });

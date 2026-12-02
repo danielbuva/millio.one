@@ -18,6 +18,7 @@ import type * as legacy from "../legacy.js";
 import type * as localMail from "../localMail.js";
 import type * as mailConfig from "../mailConfig.js";
 import type * as model from "../model.js";
+import type * as moodStats from "../moodStats.js";
 import type * as ownership from "../ownership.js";
 import type * as users from "../users.js";
 
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   localMail: typeof localMail;
   mailConfig: typeof mailConfig;
   model: typeof model;
+  moodStats: typeof moodStats;
   ownership: typeof ownership;
   users: typeof users;
 }>;

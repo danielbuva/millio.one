@@ -129,8 +129,8 @@ def project(tables, bindings):
             if kind == "breathing":
                 require(type(row["duration"]) is int and 0 < row["duration"] <= 86400, "Invalid session duration")
                 require(row["pace"] in (3, 4, 5), "Unknown legacy breathing pace")
-                extra = {"durationSeconds": row["duration"], "paceSeconds": {3: 5, 4: 4, 5: 3}[row["pace"]]}
-                answer("Breaths per minute", str(row["pace"]))
+                extra = {"durationSeconds": row["duration"], "paceSeconds": {3: 5, 4: 4, 5: 3}[row["pace"]],
+                         "breathsPerMinute": row["pace"]}
             else:
                 if kind == "mood":
                     require(type(row["feeling"]) is int and row["feeling"] in range(5), "Invalid mood rating")
@@ -148,21 +148,26 @@ def project(tables, bindings):
                         answer(topic, row["prompt2"])
                 if kind in ("mood", "daily"):
                     answer(resolve(gratitude, (row["tyPrompt"],)), row["prompt2"])
-                if group:
-                    answer("Topics", ", ".join(item["value"] for item in group))
-                if feelings:
-                    answer("Feelings", ", ".join(item["value"] for item in feelings))
+                reflection = {"origin": [item["value"] for item in group],
+                              "description": [item["value"] for item in feelings]}
+                for values in reflection.values():
+                    require(len(values) <= 3 and len(set(values)) == len(values), "Invalid selection list")
+                if kind != "mood":
+                    reflection["originPromptVersion"] = int(kind == "nightly")
+                if kind in ("mood", "daily"):
+                    reflection["tyPrompt"] = row["tyPrompt"]
                 for field in ("sleep", "motivation", "rest", "stress", "productive"):
                     if field in row:
                         require(type(row[field]) is int and row[field] in range(5), "Invalid reflection rating")
-                        answer(field.capitalize(), f"{row[field] + 1}/5")
+                        reflection[field] = row[field]
                 if row.get("prepared") is not None:
                     require(type(row["prepared"]) is bool, "Invalid preparation flag")
-                    answer("Felt prepared", "Yes" if row["prepared"] else "No")
+                    reflection["prepared"] = row["prepared"]
+                extra["reflection"] = reflection
 
             archive = canonical({"sourceTable": table, "row": row, "origins": group, "descriptions": feelings, "prompts": used_prompts})
             title = TITLES[kind]
-            search = "\n".join(x for x in [title, *(v for a in answers for v in (a["prompt"], a["response"]))] if x)
+            search = "\n".join(x for x in [title, *(item["value"] for item in [*group, *feelings]), *(v for a in answers for v in (a["prompt"], a["response"]))] if x)
             require(len(archive.encode()) < 800_000, "Source archive requires manual review for document size")
             require(all(len(a["prompt"].encode("utf-16-le")) // 2 <= 400 and
                         len(a["response"].encode("utf-16-le")) // 2 <= 6000 for a in answers),

@@ -2,7 +2,7 @@
 
 ## Released in the isolated demo
 
-Four journal practices, editable history and search, a 30-day mood view, light and dark appearances, synthetic tab-local journal data and a warm offline demo shell. Authenticated synchronization, storage recovery, cross-device conflict handling, export, deletion and restore have separate synthetic verification on a real local Convex backend.
+The restored preview includes the original page-turn layout and sounds, guided morning and evening reflections, mood check-ins and the four-phase breathing session. These share the same screens with the authenticated application. Preview entries are synthetic and stay in the browser tab. Authenticated synchronization, storage recovery, cross-device conflict handling, export, deletion and restore have separate synthetic verification on a real local Convex backend.
 
 ## Before onboarding real accounts
 

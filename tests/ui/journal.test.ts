@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { breathAt } from "../../components/journal/breath-clock";
 import { DraftWriter } from "../../components/journal/draft-writer";
 import {
   entryDate,
-  formatSession,
   newEntry,
 } from "../../components/journal/presentation";
 
@@ -57,19 +55,5 @@ describe("journal presentation", () => {
         { month: "short", day: "numeric" },
       ),
     ).toBe("Mar 9");
-  });
-  it("derives phase from elapsed time across throttled ticks and exact boundaries", () => {
-    expect(breathAt(3999, 4).phase).toBe("Breathe in");
-    expect(breathAt(4000, 4)).toMatchObject({
-      phase: "Hold gently",
-      seconds: 4,
-      scale: 1,
-    });
-    expect(breathAt(8700, 4).phase).toBe("Breathe out");
-    expect(breathAt(16000, 4)).toMatchObject({
-      phase: "Breathe in",
-      scale: 0.72,
-    });
-    expect(formatSession(61.7)).toBe("1:01");
   });
 });

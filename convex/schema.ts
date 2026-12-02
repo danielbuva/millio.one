@@ -3,11 +3,24 @@ import { v } from "convex/values";
 import { journalEntry } from "./model";
 
 export default defineSchema({
-  users: defineTable({ deleting: v.optional(v.boolean()) }),
+  users: defineTable({
+    deleting: v.optional(v.boolean()),
+    displayName: v.optional(v.string()),
+    muted: v.optional(v.boolean()),
+  }),
+  moodTotals: defineTable({
+    ownerId: v.id("users"),
+    count: v.number(),
+    sum: v.number(),
+    ready: v.boolean(),
+    through: v.string(),
+    job: v.optional(v.id("_scheduled_functions")),
+  }).index("by_ownerId", ["ownerId"]),
   entries: defineTable(
     journalEntry.extend({ ownerId: v.id("users"), searchText: v.string() }),
   )
     .index("by_ownerId_and_entryId", ["ownerId", "entryId"])
+    .index("by_ownerId_and_kind_and_entryId", ["ownerId", "kind", "entryId"])
     .index("by_ownerId_and_occurredAt", ["ownerId", "occurredAt"])
     .index("by_ownerId_and_kind_and_occurredAt", [
       "ownerId",

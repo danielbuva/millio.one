@@ -57,24 +57,12 @@ export function useDraft(initial: JournalEntry, journal: Journal) {
         if (ok && target.isConnected) target.click();
       });
     }
-    function historyChange(event: HashChangeEvent) {
-      if (!writer.needsFlush) return;
-      // Back/forward changed the URL already. Retain this editor until its
-      // latest text has a recoverable copy, then follow the intended URL.
-      event.stopImmediatePropagation();
-      window.history.replaceState(window.history.state, "", event.oldURL);
-      writer.flush().then((ok) => {
-        if (ok) window.location.replace(event.newURL);
-      });
-    }
     document.addEventListener("click", anchor, true);
-    window.addEventListener("hashchange", historyChange, true);
     window.addEventListener("beforeunload", unloading);
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", hidden);
     return () => {
       document.removeEventListener("click", anchor, true);
-      window.removeEventListener("hashchange", historyChange, true);
       window.removeEventListener("beforeunload", unloading);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", hidden);

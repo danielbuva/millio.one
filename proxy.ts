@@ -15,10 +15,12 @@ const guard = nextAuth?.convexAuthNextjsProxy(async (request, auth) => {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
   if (
-    ["/sign-in", "/sign-up"].includes(request.nextUrl.pathname) &&
+    ["/", "/login", "/sign-in", "/sign-up"].includes(
+      request.nextUrl.pathname,
+    ) &&
     (await auth.isAuthenticated())
   ) {
-    return NextResponse.redirect(new URL("/journal", request.url));
+    return NextResponse.redirect(new URL("/journal#logout", request.url));
   }
 });
 
@@ -28,6 +30,8 @@ export async function proxy(request: NextRequest) {
     : isPrivate(request.nextUrl.pathname)
       ? NextResponse.redirect(new URL("/sign-in", request.url))
       : NextResponse.next();
+  if (request.nextUrl.pathname === "/" && !response.headers.has("Location"))
+    return response;
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -36,6 +40,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
+    "/login",
     "/journal/:path*",
     "/account/:path*",
     "/sign-in",

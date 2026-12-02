@@ -1,5 +1,5 @@
 import { PrepareDemo } from "@/components/auth/prepare-demo";
-import { JournalWorkspace } from "@/components/journal/JournalWorkspace";
+import { JournalBook } from "@/components/original/JournalBook";
 import { DemoJournalProvider } from "@/hooks/journal/provider";
 
 export const metadata = {
@@ -12,7 +12,7 @@ export default function DemoPage() {
   return (
     <DemoJournalProvider>
       <PrepareDemo />
-      <JournalWorkspace />
+      <JournalBook />
     </DemoJournalProvider>
   );
 }

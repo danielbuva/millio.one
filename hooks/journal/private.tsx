@@ -20,6 +20,7 @@ import {
   visibleDrafts,
 } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
+import { usePrivateOverview } from "./overview";
 import { useSynchronization } from "./synchronization";
 
 const PAGE = 24;
@@ -179,7 +180,15 @@ function PrivateSession({
     );
   }
 
+  const overview = usePrivateOverview(
+    ownerId,
+    range.to,
+    online,
+    moodsVisible,
+    entries,
+  );
   const journal: Journal = {
+    ...overview,
     mode: "private",
     entries,
     drafts,

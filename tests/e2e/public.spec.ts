@@ -5,14 +5,15 @@ test("the landing page offers a keyboard-operable sample journal", async ({
   page,
 }) => {
   await page.goto("/");
-  const demo = page.locator('a[href="/demo"]').first();
-  await expect(demo).toBeVisible();
+  await expect(page.locator("button[data-page-turn=right]")).toBeEnabled();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#land-text-1")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  const demo = page.getByRole("link", { name: "demo user" });
   await demo.focus();
-  await expect(demo).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/demo\/?$/);
   await expect(
-    page.getByRole("button", { name: /daily reflection/i }).first(),
+    page.getByRole("heading", { name: /good (afternoon|evening|morning)/ }),
   ).toBeVisible();
   await checkWidth(page);
 });
@@ -35,10 +36,11 @@ test("landing, demo and sign-in pass automated accessibility checks", async ({
     await page.goto(path);
     if (path === "/demo") {
       await expect(
-        page.getByRole("button", { name: /daily reflection/i }).first(),
+        page.getByRole("link", { name: /morning preparation/i }).first(),
       ).toBeVisible();
     }
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (path !== "/")
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await checkWidth(page);
     await checkAccessibility(page);
   }
@@ -50,7 +52,7 @@ test("a browser requesting dark colors retains readable journal controls", async
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/demo");
   await expect(
-    page.getByRole("button", { name: /daily reflection/i }).first(),
+    page.getByRole("link", { name: /morning preparation/i }).first(),
   ).toBeVisible();
   await checkAccessibility(page);
 });

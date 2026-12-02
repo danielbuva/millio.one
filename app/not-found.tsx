@@ -1,7 +1,49 @@
-import Link from "next/link";
-import { PublicHeader } from "@/components/public-header";
-import "@/styles/landing.css";
+"use client";
+
+import { useEffect, useState } from "react";
+import { PageWrapper } from "@/components/original/Layout";
+import { useReturnToJournal } from "@/components/original/public/return";
+
+const faces = [
+  "(-’๏_๏’-)",
+  "˚⌇˚",
+  "(╯︵╰,)",
+  "‘︿’",
+  "(ㄒoㄒ)",
+  "v( ‘.’ )v",
+  "┐(‘～`；)┌",
+  "v(ಥ ̯ ಥ)v",
+  "ﾟ｡･ﾟヾ(ﾟ｀ｪ´ﾟ)ﾉ｡ﾟ･｡",
+  "( -̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥᷄◞ω◟-̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥̥᷅ )",
+  "૮(꒦ິཅ꒦ິ)ა",
+  "︵‿︵(´ ͡༎ຶ ͜ʖ ͡༎ຶ `)︵‿︵",
+  "(｡•́︿•̀｡)",
+  "｡○(ᐢ´•̥ ×•̥ `ᐢ)○｡",
+  "(っ˘̩╭╮˘̩)っ",
+  "(つ﹏<。)",
+  "(☭ ͜ʖ ☭)",
+  "▂▅▇█▓▒░(‘ω’)░▒▓█▇▅",
+  "༼☯﹏☯༽",
+  "(´°ω°`)",
+  "(*꒦ິㅂ꒦ີ)",
+  "(੭ ˃̣̣̥ ω˂̣̣̥)੭ु⁾⁾",
+  "(-̩̩̩-̩̩̩-̩̩-̩̩̩_-̩̩̩-̩-̩̩̩-̩̩̩)",
+  ".·´¯`(>▂<)´¯`·.",
+  "(っ◞‸◟c)",
+];
 
 export default function NotFound() {
-  return <div className="public-page"><PublicHeader /><main className="info-page" id="content"><h1>Page not found.</h1><p>This page may have moved. Your journal is still a click away.</p><Link href="/" className="text-link">Return to Millio One</Link></main></div>;
+  const back = useReturnToJournal();
+  const [face, setFace] = useState(faces[0]);
+  useEffect(() => setFace(faces[Math.floor(Math.random() * faces.length)]), []);
+  return (
+    <PageWrapper onPageLeft={back} onPageRight={back}>
+      <h1>page not found.</h1>
+      <p>return now!</p>
+      <div className="divider" />
+      <p className="face" aria-hidden="true">
+        {face}
+      </p>
+    </PageWrapper>
+  );
 }

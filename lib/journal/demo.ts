@@ -1,4 +1,9 @@
-import type { EntryKind, JournalEntry } from "@/convex/model";
+import type {
+  EntryKind,
+  JournalEntry,
+  ReflectionDetails,
+} from "@/convex/model";
+import { gratitudePrompts, originPrompt } from "./classic-catalog";
 
 const memories: ReadonlyArray<[number, EntryKind, string, string, number?]> = [
   [
@@ -85,15 +90,64 @@ const memories: ReadonlyArray<[number, EntryKind, string, string, number?]> = [
   ],
 ];
 
+// Each second response belongs to the actual contextual or gratitude question shown.
+const scenes: ReadonlyArray<[topic: string, feeling: string, second: string]> =
+  [
+    ["self-care", "calm", "A walk outside before I open my inbox."],
+    [
+      "friends",
+      "relieved",
+      "A friend who answers when I call, even on the walk back from work.",
+    ],
+    [
+      "family",
+      "grateful",
+      "We all wait for someone to take the last piece of bread. Tonight we shared it.",
+    ],
+    ["friends", "happy", "The kind of company that leaves room for silence."],
+    ["", "", ""],
+    [
+      "work",
+      "worried",
+      "A teammate who offered to walk through the first task with me.",
+    ],
+    [
+      "friends",
+      "curious",
+      "The chance to listen to a story I might otherwise have missed.",
+    ],
+    ["travel", "unsure", "A familiar bench halfway home."],
+    [
+      "nature",
+      "inspired",
+      "There were sparrows on the telephone wire and a pale moon above it.",
+    ],
+    ["relaxing", "calm", "An afternoon that belonged to nobody's calendar."],
+    [
+      "work",
+      "overwhelmed",
+      "The corner shop was still open. I got everything for supper.",
+    ],
+    ["", "", ""],
+    ["fitness", "satisfied", "My legs carried me around the park twice."],
+    ["creativity", "motivated", "An hour in my sketchbook and a new pencil."],
+    [
+      "family",
+      "happy",
+      "My sister sends me small bits of good news, even from far away.",
+    ],
+  ];
+
 export function demoEntries(now: Date): JournalEntry[] {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return memories.map(([days, kind, title, body, mood], i) => {
     const date = new Date(now);
-    date.setDate(date.getDate() - days);
+    date.setDate(date.getDate() - Math.max(1, days));
     if (days) date.setHours(kind === "nightly" ? 20 : 9, 12 + i, 0, 0);
     else date.setMinutes(Math.max(0, date.getMinutes() - 1));
     const occurredAt = date.getTime();
-    return {
+    const [topic, feeling, second] = scenes[i];
+    const base = {
       entryId: `demo-${i + 1}`,
       version: 1,
       updatedAt: occurredAt,
@@ -101,27 +155,54 @@ export function demoEntries(now: Date): JournalEntry[] {
       timeZone,
       kind,
       title,
-      body,
-      answers:
-        kind === "daily"
-          ? [
-              {
-                prompt: "What would you like to make time for?",
-                response: i
-                  ? "A little practice before breakfast."
-                  : "A walk outside before I open my inbox.",
-              },
-            ]
-          : kind === "nightly"
-            ? [
-                {
-                  prompt: "What are you grateful for tonight?",
-                  response: "Someone who made time for me.",
-                },
-              ]
-            : [],
+      body: "",
+    };
+    if (kind === "breathing")
+      return {
+        ...base,
+        answers: [],
+        durationSeconds: 60,
+        paceSeconds: 4,
+        breathsPerMinute: 4,
+      };
+    const reflection: ReflectionDetails = {
+      origin: [topic],
+      description: kind === "daily" ? [] : [feeling],
+    };
+    if (kind === "daily")
+      Object.assign(reflection, {
+        sleep: 3,
+        motivation: i % 2 ? 2 : 4,
+        originPromptVersion: 0,
+        prepared: true,
+      });
+    if (kind === "nightly")
+      Object.assign(reflection, {
+        rest: 3,
+        stress: i % 2,
+        productive: 2,
+        originPromptVersion: 1,
+        prepared: true,
+      });
+    if (kind !== "nightly") reflection.tyPrompt = 10;
+    const prompt1 =
+      kind === "daily"
+        ? originPrompt(topic, 0)
+        : kind === "nightly"
+          ? "summarize your day."
+          : `Think how ${topic} is bringing the feeling of being ${feeling}`;
+    return {
+      ...base,
+      reflection,
+      answers: [
+        { prompt: prompt1, response: body },
+        {
+          prompt:
+            kind === "nightly" ? originPrompt(topic, 1) : gratitudePrompts[10],
+          response: second,
+        },
+      ],
       ...(mood === undefined ? {} : { mood }),
-      ...(kind === "breathing" ? { durationSeconds: 60, paceSeconds: 4 } : {}),
     };
   });
 }

@@ -1,0 +1,30 @@
+.yes-no {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  gap: 25px;
+  width: fit-content;
+}
+
+.yes-no-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: solid 1px var(--ink);
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  font-weight: 400;
+  border-radius: 16px;
+  width: 100px;
+  height: 175px;
+  cursor: pointer;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.yes-no-option:hover {
+  transform: scale(0.98);
+}

@@ -1,3 +1,4 @@
+import { validReflectionDraft } from "./reflection-data";
 import type { JournalEntry } from "@/convex/model";
 
 export type DemoState = { entries: JournalEntry[]; drafts: JournalEntry[] };
@@ -50,6 +51,10 @@ function validList(value: unknown): value is JournalEntry[] {
           (typeof e.paceSeconds === "number" &&
             Number.isFinite(e.paceSeconds) &&
             e.paceSeconds > 0)) &&
+        (e.reflection === undefined || validReflectionDraft(e.reflection)) &&
+        (e.breathsPerMinute === undefined ||
+          (typeof e.breathsPerMinute === "number" &&
+            [3, 4, 5].includes(e.breathsPerMinute))) &&
         Array.isArray(e.answers) &&
         e.answers.every(
           (a: unknown) =>

@@ -17,13 +17,13 @@ The first local start downloads a platform-specific Convex backend. The checkout
 
 ## Update the public demo
 
-The live sample is [millio-one-demo.vercel.app/demo](https://millio-one-demo.vercel.app/demo). The Vercel project is `millio-one-demo` on the owner's Hobby team. To update it, publish the verified Git revision from a clean source directory. Set `DEMO_TEAM` to the owning Hobby team slug. Keep this project's Convex and email environment variable lists empty. Access to the original service is unnecessary.
+The restoration sample is [millio-one-restored-review.vercel.app/demo](https://millio-one-restored-review.vercel.app/demo). The Vercel project is `millio-one-restored-review` on the owner's Hobby team. Publish the verified Git revision from a clean source directory. Set `DEMO_TEAM` to the owning Hobby team slug and leave this project's Convex and email environment variable lists empty.
 
 ```sh
 release_dir=$(mktemp -d)
 git archive HEAD | tar -x -C "$release_dir"
 cd "$release_dir"
-vercel link --project millio-one-demo --scope "$DEMO_TEAM" --yes
+vercel link --project millio-one-restored-review --scope "$DEMO_TEAM" --yes
 vercel deploy --prod --scope "$DEMO_TEAM" --yes
 ```
 
@@ -41,7 +41,7 @@ Published provider deployment instructions are maintained by Convex and Vercel. 
 
 ## Capacity and cost
 
-The public demo uses Vercel build minutes, HTML, fonts, a landscape image, and JavaScript delivery. Sample entries and edits consume zero Convex reads or writes. A private session subscribes to paginated history and a bounded mood window. Journal mutations write an entry and a compact idempotency receipt in one transaction. Receipts grow with successful operations until the account is purged. Keep an eye on the search index as well as document storage.
+The public demo uses Vercel build minutes, HTML, local fonts, original media, and JavaScript delivery. Sample entries and edits consume zero Convex reads or writes. A private session subscribes to paginated history and owner-scoped mood totals. Journal mutations write an entry and a compact idempotency receipt in one transaction. Receipts grow with successful operations until the account is purged. Keep an eye on the search index as well as document storage.
 
 Convex's published Free allowances on December 1, 2026 included 1,000,000 function calls per month, 0.5 GB of database storage, 1 GB of database I/O per month, and 0.5 GB of search storage. These are shared team allowances. The usage page is the authority on remaining headroom across projects. Read and restore operations also consume resources. Vercel Hobby is for eligible personal, noncommercial use and has usage limits. Resend's free transactional allowance was 100 emails per UTC day and 3,000 per month. Review each account before launch. An exceeded quota can interrupt writes or email delivery. Preserve pending edits and let users retry after service recovers. [Convex limits](https://docs.convex.dev/production/state/limits) · [Vercel Hobby limits](https://vercel.com/docs/plans/hobby) · [Resend quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits)
 
@@ -64,6 +64,6 @@ Reassign the frontend to its previous verified Vercel deployment when the backen
 
 ## Verification
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm audit --prod --audit-level=high`, and `pnpm build`. Install browsers with `pnpm exec playwright install chromium webkit`, then run `pnpm test:e2e`. Use Python 3 for the legacy transformation suite invoked by Vitest. With the local backend running, build again with the generated frontend URL and run `MILLIO_PRIVATE_E2E=1 pnpm exec playwright test tests/e2e/private.spec.ts --project=desktop`. The private suite creates and deletes only synthetic accounts.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm audit --prod --audit-level=high`, and `pnpm build`. Install browsers with `pnpm exec playwright install chromium webkit`, then run `pnpm test:e2e`. Use Python 3 for the legacy transformation suite invoked by Vitest. With the local backend running, build again with the generated frontend URL and run `MILLIO_PRIVATE_E2E=1 pnpm exec playwright test tests/e2e/private.spec.ts tests/e2e/onboarding.spec.ts --project=desktop`. The private suite creates and deletes only synthetic accounts.
 
 Performance numbers, screenshot instructions and browser-specific caveats are recorded alongside the [measurement evidence](evidence/README.md).

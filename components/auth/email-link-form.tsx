@@ -18,7 +18,15 @@ function LinkIssue({ message }: { message: string }) {
 function Verify({ code }: { code: string }) {
   const state = useSignInWithEmailMagicLink(api.auth, { emailCode: code });
   useEffect(() => {
-    if (state.status === "complete") window.location.replace("/journal");
+    if (state.status !== "complete") return;
+    let signup = false;
+    try {
+      signup = localStorage.getItem("millio.signup") === "1";
+      localStorage.removeItem("millio.signup");
+    } catch {
+      /* Login still works when preference storage is unavailable. */
+    }
+    window.location.replace(signup ? "/account/welcome" : "/journal#home");
   }, [state.status]);
   if (state.status === "error")
     return <LinkIssue message={authMessage(state.userError)} />;

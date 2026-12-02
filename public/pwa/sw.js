@@ -1,18 +1,31 @@
-/* Cache only the public demo shell, its build files, and its two cover illustrations.
-   The private journal persists in owner-scoped IndexedDB after opt-in. */
-const CACHE = "millio-public-shell-v1";
+/* The service worker caches the public demo and explicitly named static assets.
+   Private journals use their existing owner-scoped opt-in IndexedDB storage. */
+const CACHE = "millio-public-shell-v2";
 const FALLBACK = "/pwa/offline.html";
-const WIDE_COVER = "/art/daybreak.webp";
-const POCKET_COVER = "/art/daybreak-pocket.webp";
+const STARTUP_MEDIA = [
+  "Mood.png",
+  "Breathe.png",
+  "Clouds.jpg",
+  "Sparkles.jpg",
+  "PageTurn1.mp3",
+  "PageTurn2.mp3",
+  "PageTurn3.mp3",
+  "PageTurn4.mp3",
+];
+const PLAYBACK_MEDIA = [
+  "Clouds.mp4",
+  "Sparkles.mp4",
+  "bell.mp3",
+  "bowl.mp3",
+  "chime.mp3",
+  "wind.mp3",
+  "gong.wav",
+];
+const PUBLIC_MEDIA = new Set(
+  [...STARTUP_MEDIA, ...PLAYBACK_MEDIA].map((name) => `/original/${name}`),
+);
 
-function isCover(url) {
-  return (
-    !url.search &&
-    (url.pathname === WIDE_COVER || url.pathname === POCKET_COVER)
-  );
-}
-
-async function warmCover(cache, path) {
+async function warmMedia(cache, path) {
   if (await cache.match(path)) return;
   const response = await fetch(path, {
     credentials: "omit",
@@ -20,12 +33,45 @@ async function warmCover(cache, path) {
     cache: "force-cache",
   });
   if (
-    response.ok &&
-    response.headers.get("content-type")?.startsWith("image/webp") &&
+    response.status === 200 &&
+    /^(image|audio|video)\//.test(response.headers.get("content-type") ?? "") &&
     !/private|no-store/i.test(response.headers.get("cache-control") ?? "")
   ) {
     await cache.put(path, response);
   }
+}
+
+async function mediaResponse(request, path) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(path);
+  if (!cached) return fetch(request);
+  const range = request.headers.get("Range");
+  if (!range) return cached;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match || (!match[1] && !match[2])) return fetch(request);
+  const body = await cached.blob();
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, body.size - Number(match[2]));
+  const end =
+    match[1] && match[2]
+      ? Math.min(Number(match[2]), body.size - 1)
+      : body.size - 1;
+  if (start > end)
+    return new Response(null, {
+      status: 416,
+      headers: { "Content-Range": `bytes */${body.size}` },
+    });
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type":
+        cached.headers.get("content-type") ?? "application/octet-stream",
+      "Content-Range": `bytes ${start}-${end}/${body.size}`,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    },
+  });
 }
 
 self.addEventListener("install", (event) => {
@@ -61,7 +107,7 @@ function isBuildAsset(url) {
   );
 }
 
-async function storeDemo(cover) {
+async function storeDemo() {
   const cache = await caches.open(CACHE);
   const shell = await fetch("/demo", {
     credentials: "omit",
@@ -90,7 +136,9 @@ async function storeDemo(cover) {
         await cache.add(new Request(path, { credentials: "omit" }));
     }),
   );
-  await warmCover(cache, cover);
+  await Promise.allSettled(
+    STARTUP_MEDIA.map((name) => warmMedia(cache, `/original/${name}`)),
+  );
   await cache.put("/demo", shell);
   const previousAssets = (await cache.keys()).filter((request) =>
     isBuildAsset(new URL(request.url)),
@@ -108,8 +156,7 @@ self.addEventListener("message", (event) => {
     event.source &&
     new URL(event.source.url).origin === self.location.origin
   ) {
-    const cover = event.data?.cover === "pocket" ? POCKET_COVER : WIDE_COVER;
-    event.waitUntil(storeDemo(cover).catch(() => undefined));
+    event.waitUntil(storeDemo().catch(() => undefined));
   }
 });
 
@@ -128,20 +175,16 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  if (request.destination === "image" && isCover(url)) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE);
-        const warmed = await cache.match(url.pathname);
-        if (warmed) return warmed;
-        // A device can change orientation after losing its connection.
-        return fetch(request).catch(async () => {
-          const alternate =
-            url.pathname === WIDE_COVER ? POCKET_COVER : WIDE_COVER;
-          return (await cache.match(alternate)) ?? Response.error();
-        });
-      })(),
-    );
+  if (!url.search && PUBLIC_MEDIA.has(url.pathname)) {
+    event.respondWith(mediaResponse(request, url.pathname));
+    if (PLAYBACK_MEDIA.some((name) => url.pathname === `/original/${name}`)) {
+      event.waitUntil(
+        caches
+          .open(CACHE)
+          .then((cache) => warmMedia(cache, url.pathname))
+          .catch(() => undefined),
+      );
+    }
     return;
   }
   if (isBuildAsset(url)) {

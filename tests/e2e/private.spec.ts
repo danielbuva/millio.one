@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { latestLocalLink } from "../convex/mailbox";
+import { finishMorning, forward, morningWriting, writeAnswer } from "./ritual";
 
 test.use({ trace: "off", screenshot: "off", video: "off" });
 test.skip(
@@ -29,7 +30,9 @@ async function signIn(page: Page, origin: string, email: string) {
   if (target.origin !== origin)
     throw new Error("The synthetic link points outside the local app.");
   await page.goto(target.href);
-  await expect(page.getByRole("heading", { name: "Today." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
 }
 
 test("verified email, offline sync, concurrent edits, export, logout, recovery and deletion", async ({
@@ -53,60 +56,54 @@ test("verified email, offline sync, concurrent edits, export, logout, recovery a
   await expect(page.getByLabel("Keep an offline copy")).toBeEnabled();
   await expect(page.getByLabel("Keep an offline copy")).toBeChecked();
   await page.goto("/journal");
-  await expect(
-    page.getByText("Your first entry will appear here."),
-  ).toBeVisible();
   const other = await browser.newContext({ baseURL });
+  const entryLinks = (view: Page) => view.locator('a[href^="#entry/"]');
   try {
     const second = await other.newPage();
     await signIn(second, baseURL, address);
-    await second.goto("/journal#history");
-    await expect(
-      second.getByText(/Your journal is ready for its first page/),
-    ).toBeVisible();
+    await second.goto("/journal#journey");
+    await expect(second.getByText("begin your journey.")).toBeVisible();
     await context.setOffline(true);
-    await expect(page.getByText(/You’re offline/)).toBeVisible();
-    await page.getByRole("button", { name: "Begin daily reflection" }).click();
-    await page.getByRole("textbox", { name: /Title/ }).fill("At the shoreline");
-    await page
-      .getByLabel("What deserves your attention today?")
-      .fill("Watch the water for a minute.");
-    await page.getByRole("button", { name: "Done" }).click();
-    await expect(page.getByText(/1 change waiting to sync/)).toBeVisible();
-    await expect(
-      second.getByRole("link", { name: /At the shoreline/ }),
-    ).toHaveCount(0);
+    await expect(page.getByText(/You’re offline/i)).toBeVisible();
+    await page.getByRole("link", { name: /morning preparation/i }).click();
+    await morningWriting(page);
+    await finishMorning(page, "Watching the water.");
+    await expect(page.getByText(/change waiting to sync/)).toBeVisible();
+    await expect(entryLinks(second)).toHaveCount(0);
     await context.setOffline(false);
-    await second.getByRole("link", { name: /At the shoreline/ }).click();
+    await expect(entryLinks(second)).toHaveCount(1);
     await expect(page.getByText(/waiting to sync/)).toHaveCount(0);
-    await page.getByRole("link", { name: /At the shoreline/ }).click();
-
     for (const device of [second, page]) {
-      await device.getByRole("link", { name: "Edit entry" }).click();
+      await entryLinks(device).first().click();
+      await device.getByRole("link", { name: "edit", exact: true }).click();
+      await morningWriting(device);
+      await expect(device.getByRole("textbox")).toHaveValue(
+        "Watching the water.",
+      );
     }
-    await page
-      .getByRole("textbox", { name: /Title/ })
-      .fill("Early light on water");
-    await second.getByRole("textbox", { name: /Title/ }).fill("A grey heron");
-    await second.getByRole("button", { name: "Done" }).click();
+    await writeAnswer(page, "Early light on water.");
+    await writeAnswer(second, "A grey heron.");
+    await forward(second);
     await expect(
-      second.getByRole("link", { name: /A grey heron/ }),
+      second.getByRole("heading", { name: "good job!" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Done" }).click();
+    await forward(second);
+    await expect(
+      second.getByText("A grey heron.", { exact: true }),
+    ).toBeVisible();
+    await forward(page);
     await page.getByText("Compare versions").click();
     await expect(
-      page.getByText("Early light on water", { exact: true }).first(),
+      page.getByText("Early light on water.", { exact: false }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText("A grey heron", { exact: true }).first(),
+      page.getByText("A grey heron.", { exact: false }).first(),
     ).toBeVisible();
     await page
       .getByRole("button", { name: "Keep mine as a separate entry" })
       .click();
-    await expect(
-      second.getByRole("link", { name: /Early light on water/ }),
-    ).toBeVisible();
-
+    await second.goto("/journal#journey");
+    await expect(entryLinks(second)).toHaveCount(2);
     await page.goto("/account");
     const downloaded = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download journal" }).click();
@@ -115,24 +112,22 @@ test("verified email, offline sync, concurrent edits, export, logout, recovery a
     const data: {
       entries: { title: string; answers: { response: string }[] }[];
     } = JSON.parse(await readFile(file, "utf8"));
-    expect(data.entries.map((entry) => entry.title).sort()).toEqual([
-      "A grey heron",
-      "Early light on water",
-    ]);
+    expect(
+      data.entries.map((entry) => entry.answers[0].response).sort(),
+    ).toEqual(["A grey heron.", "Early light on water."]);
     expect(
       data.entries.every(
         (entry) =>
-          entry.answers[0].response === "Watch the water for a minute.",
+          entry.answers[1].response ===
+          "A kettle warming before the sun comes up.",
       ),
     ).toBe(true);
 
-    await page.getByRole("link", { name: "Back to journal" }).click();
-    await page.getByRole("button", { name: "Nightly reflection" }).click();
-    await page
-      .getByRole("textbox", { name: /Title/ })
-      .fill("An unfinished page");
-    await expect(page.getByText("Draft saved on this device")).toBeVisible();
-    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await page.goto("/journal#morning/check-in");
+    await morningWriting(page);
+    await page.getByRole("textbox").fill("An unfinished page.");
+    await expect(page.getByText("draft saved on this device")).toBeVisible();
+    await page.goto("/account");
     const signOut = page.getByRole("button", { name: "Sign out", exact: true });
     await expect(signOut).toBeDisabled();
     await page
@@ -168,14 +163,10 @@ test("a verified owner can end a session and erase the online account when devic
     throw new Error("Local test app required.");
   const address = `storage-test-${randomUUID()}@example.invalid`;
   await signIn(page, baseURL, address);
-  await page.getByRole("button", { name: "Begin daily reflection" }).click();
-  await page
-    .getByRole("textbox", { name: /Title/ })
-    .fill("Synthetic cleanup check");
-  await page.getByRole("button", { name: "Done" }).click();
-  await expect(
-    page.getByRole("link", { name: /Synthetic cleanup check/ }),
-  ).toBeVisible();
+  await page.getByRole("link", { name: /morning preparation/i }).click();
+  await morningWriting(page);
+  await finishMorning(page, "Synthetic cleanup check.");
+  await expect(page.locator('a[href^="#entry/"]').first()).toBeVisible();
 
   async function denyCleanup() {
     await page.evaluate(() => {
@@ -213,8 +204,10 @@ test("a verified owner can end a session and erase the online account when devic
   await expect(page).toHaveURL(/\/sign-in/);
 
   await signIn(page, baseURL, address);
+  await page.goto("/journal#journey");
+  await page.locator('a[href^="#entry/"]').first().click();
   await expect(
-    page.getByRole("link", { name: /Synthetic cleanup check/ }),
+    page.getByText("Synthetic cleanup check.", { exact: true }),
   ).toBeVisible();
   await page.goto("/account");
   await expect(offline).toBeChecked();
@@ -235,9 +228,8 @@ test("a verified owner can end a session and erase the online account when devic
   await expect(page).toHaveURL(/\/sign-in/);
 
   await signIn(page, baseURL, address);
-  await expect(
-    page.getByText("Your first entry will appear here."),
-  ).toBeVisible();
+  await page.goto("/journal#journey");
+  await expect(page.getByText("begin your journey.")).toBeVisible();
   await page.goto("/account");
   await expect(offline).not.toBeChecked();
   await page.getByRole("button", { name: /Delete my account/ }).click();

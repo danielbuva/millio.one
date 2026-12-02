@@ -48,7 +48,7 @@ jobs:
           done
           pnpm exec convex run users:me '{}' > /dev/null
           pnpm build
-          MILLIO_PRIVATE_E2E=1 pnpm exec playwright test tests/e2e/private.spec.ts --project=desktop --output="$RUNNER_TEMP/millio-private-results"
+          MILLIO_PRIVATE_E2E=1 pnpm exec playwright test tests/e2e/private.spec.ts tests/e2e/onboarding.spec.ts --project=desktop --output="$RUNNER_TEMP/millio-private-results"
       - name: Upload failing synthetic browser checks
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

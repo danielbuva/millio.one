@@ -1,0 +1,241 @@
+.breath-save-error button {
+  margin: 0.25rem;
+}
+.original-breath-setup .duration-options {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.base-content:has(> .original-breath-setup) {
+  padding-bottom: 0;
+}
+.book-page-immersive:has(.original-breath-stage) button.page-arrow[hidden] {
+  display: grid;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.75s,
+    visibility 0s linear 0.75s;
+}
+.original-breath-setup {
+  text-align: center;
+}
+.original-breath-setup h1 {
+  font-size: 2em;
+  line-height: 1.5;
+  margin: 0.67em 0;
+}
+.original-breath-setup .breathe-form-wrapper {
+  min-height: 90svh;
+}
+.original-breath-setup .page-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: start;
+  width: 100%;
+  height: 100%;
+}
+.original-breath-setup .breathe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 75px;
+  width: min(100%, 550px);
+  box-sizing: border-box;
+}
+.original-breath-setup .breathe-form-group {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+  padding: 0;
+  min-width: 0;
+  position: relative;
+  border: 0;
+  user-select: none;
+}
+.original-breath-setup fieldset legend,
+.original-breath-setup .volume label {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 1em 0;
+  font: inherit;
+}
+.original-breath-setup .space-around {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  align-items: baseline;
+}
+#base .original-breath-setup button {
+  font: inherit;
+  line-height: 1.5;
+  font-weight: 400;
+  background: transparent;
+  color: var(--muted);
+  border: 0 solid transparent;
+  border-radius: 0;
+  margin: 1em 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+#base .original-breath-setup button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+#base .original-breath-setup button[aria-pressed="true"] {
+  transform: scale(1.5);
+  color: var(--ink);
+  border-bottom: solid;
+}
+.original-breath-setup .volume input {
+  width: 100%;
+  height: 10px;
+  accent-color: auto;
+  color-scheme: light;
+  margin: 2px;
+}
+.original-breath-setup .breath-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.original-breath-setup .breath-row p {
+  margin: 1em 0;
+  font: inherit;
+}
+.original-breath-setup .bowl,
+.original-breath-setup .space-holder {
+  font-size: 3px;
+}
+.original-breath-setup .space-holder {
+  display: none;
+}
+.original-breath-setup .show-gong {
+  margin-bottom: 70px;
+}
+.original-breath-setup .show-gong .bowl {
+  width: 300px;
+  position: absolute;
+  top: 20px;
+  left: -50px;
+  border-bottom: solid;
+  font-size: 16px;
+}
+.original-breath-setup .show-gong .space-holder {
+  display: inline;
+  visibility: hidden;
+}
+#base .original-breath-setup button.gong-option {
+  border: 0;
+}
+.original-breath-stage {
+  position: relative;
+  height: 75svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.original-breath-stage .breath-phase {
+  position: absolute;
+  bottom: 10%;
+  font-size: 2em;
+  line-height: 1.5;
+  margin: 0.67em 0;
+  text-align: center;
+}
+.original-breath-stage .stat-cards {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+.original-breath-stage .stat-card {
+  box-sizing: content-box;
+  background: #1d1d1d;
+  color: #fff;
+  border-radius: 9px;
+  width: 110px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 7px;
+  gap: 7px;
+}
+.original-breath-stage .timer {
+  width: 80px;
+}
+.original-breath-stage .breaths-good-job {
+  text-align: center;
+}
+.breath-finish {
+  transition: opacity 0.65s;
+}
+.breath-finish.faded {
+  opacity: 0;
+  pointer-events: none;
+}
+.original-breath-stage.quiet-controls {
+  cursor: none;
+}
+@media (max-width: 700px) {
+  .original-breath-setup .breathe-form {
+    padding: clamp(8px, 3svh, 24px) 12px 24px;
+  }
+  .original-breath-setup .breathe-form-wrapper {
+    min-height: 0;
+  }
+  .original-breath-setup h1 {
+    margin: 0.55em 0 0.35em;
+  }
+  .original-breath-setup .breathe-form-group {
+    margin: 4px 0;
+  }
+  #base .original-breath-setup button,
+  .original-breath-setup .breath-row p {
+    margin: 0.65em 0;
+  }
+  .original-breath-setup .chimes .space-around {
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #base .original-breath-setup .gong-option {
+    width: 25px;
+    flex-shrink: 0;
+  }
+  .original-breath-setup .gong-option .bowl {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .original-breath-setup .show-gong .bowl {
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: normal;
+    width: min(175px, 50vw);
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .original-breath-stage .breath-phase {
+    font-size: 1.8em;
+  }
+}
+@media (max-height: 590px) {
+  .original-breath-stage .circle-container {
+    max-width: 30svh;
+  }
+  .original-breath-stage .breath-phase {
+    bottom: 0;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-finish {
+    transition: none;
+  }
+}

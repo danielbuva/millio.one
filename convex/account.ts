@@ -7,6 +7,7 @@ import {
 } from "convex/server";
 import { internalQuery } from "./_generated/server";
 import { boundedPage } from "./journalRules";
+import { updateTotal } from "./moodStats";
 import { eraseAccount } from "./erasureOps";
 import { requireOwner } from "./ownership";
 
@@ -50,6 +51,11 @@ export const purge = internalMutation({
     ) {
       await ctx.scheduler.runAfter(0, internal.account.purge, { ownerId });
     } else {
+      const totals = await ctx.db
+        .query("moodTotals")
+        .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
+        .unique();
+      if (totals) await ctx.db.delete("moodTotals", totals._id);
       await ctx.db.delete("users", ownerId);
     }
   },
@@ -126,6 +132,9 @@ export const replayEntryErasure = internalMutation({
         q.eq("ownerId", ownerId).eq("entryId", entryId),
       )
       .unique();
-    if (entry) await ctx.db.delete("entries", entry._id);
+    if (entry) {
+      await updateTotal(ctx, ownerId, entryId, entry.mood, undefined);
+      await ctx.db.delete("entries", entry._id);
+    }
   },
 });

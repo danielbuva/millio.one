@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
-
+import { PublicEntry } from "@/components/auth/public-entry";
+export const metadata = { title: "Signup" };
 export default function SignUpPage() {
-  redirect("/sign-in");
+  return <PublicEntry signup />;
 }
