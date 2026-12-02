@@ -55,6 +55,30 @@ const mood: EntryContent = {
   mood: 1,
   reflection: undefined,
 };
+it("accepts long completed breathing entries while still requiring safe whole seconds", () => {
+  const session: EntryContent = {
+    kind: "breathing",
+    title: "",
+    body: "",
+    answers: [],
+    timeZone: "UTC",
+    occurredAt: 1_700_000_000_000,
+    durationSeconds: 90_000,
+    paceSeconds: 4,
+    breathsPerMinute: 4,
+  };
+  expect(() => checkContent(session)).not.toThrow();
+  for (const durationSeconds of [
+    0,
+    1.5,
+    Infinity,
+    Number.MAX_SAFE_INTEGER + 1,
+  ]) {
+    expect(() => checkContent({ ...session, durationSeconds })).toThrow(
+      "INVALID_ENTRY",
+    );
+  }
+});
 function put(
   entryId: string,
   baseVersion: number,

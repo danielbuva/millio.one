@@ -12,6 +12,7 @@ import {
   formatDuration,
   phaseAt,
   phaseSeconds,
+  showPhasePrompt,
 } from "./session";
 import type { useChime } from "./use-chime";
 import { useControls } from "./use-controls";
@@ -169,7 +170,10 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
               pace={settings.pace}
               paused={paused}
             />
-            <h1 className="breath-phase" aria-live="polite">
+            <h1
+              className={`breath-phase${paused || showPhasePrompt(phase.step) ? "" : " quiet-phase"}`}
+              aria-live="polite"
+            >
               {paused ? "session paused" : phase.name}
             </h1>
           </>
@@ -196,7 +200,7 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
               disabled={done}
               onClick={() => finish(false)}
             >
-              finish earlier
+              {settings.minutes === null ? "finish session" : "finish earlier"}
             </button>
           )
         }

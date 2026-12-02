@@ -2,9 +2,12 @@ import {
   chimes,
   type BreathSettings,
   gongLabel,
+  maxTimedMinutes,
   minutes,
   paces,
   phaseSeconds,
+  validDuration,
+  volumeSteps,
   type Chime,
 } from "./session";
 
@@ -72,37 +75,95 @@ export function Setup({
             </fieldset>
             <div className="breathe-form-group volume">
               <label htmlFor="breath-volume">volume</label>
-              <input
-                id="breath-volume"
-                type="range"
-                value={settings.volume}
-                min={0}
-                max={1}
-                step={0.01}
-                onChange={(event) =>
-                  change({
-                    ...settings,
-                    volume: event.currentTarget.valueAsNumber,
-                  })
-                }
-              />
+              <div className="volume-meter">
+                <div className="volume-steps" aria-hidden="true">
+                  {Array.from(
+                    { length: volumeSteps },
+                    (_, index) => index + 1,
+                  ).map((step) => (
+                    <span
+                      key={step}
+                      data-filled={
+                        step <= Math.round(settings.volume * volumeSteps)
+                      }
+                    />
+                  ))}
+                </div>
+                <input
+                  id="breath-volume"
+                  type="range"
+                  value={settings.volume}
+                  min={0}
+                  max={1}
+                  step={1 / volumeSteps}
+                  aria-valuetext={`${Math.round(settings.volume * 100)}%`}
+                  onChange={(event) =>
+                    change({
+                      ...settings,
+                      volume: event.currentTarget.valueAsNumber,
+                    })
+                  }
+                />
+              </div>
             </div>
             <fieldset
               className="duration-options"
               aria-label="session duration"
             >
-              <div className="space-around">
+              <legend>session duration.</legend>
+              <div className="duration-choices">
                 {minutes.map((amount) => (
                   <button
                     key={amount}
                     type="button"
-                    aria-pressed={settings.minutes === amount}
-                    onClick={() => change({ ...settings, minutes: amount })}
+                    aria-pressed={Number(settings.minutes) === amount}
+                    onClick={() =>
+                      change({ ...settings, minutes: String(amount) })
+                    }
                   >
                     {amount} min
                   </button>
                 ))}
+                <button
+                  type="button"
+                  aria-pressed={settings.minutes === null}
+                  onClick={() =>
+                    change({
+                      ...settings,
+                      minutes: settings.minutes === null ? "3" : null,
+                    })
+                  }
+                >
+                  no timer
+                </button>
               </div>
+              <div className="duration-entry">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  id="breath-minutes"
+                  min={1}
+                  max={maxTimedMinutes}
+                  step={1}
+                  value={settings.minutes ?? ""}
+                  placeholder="—"
+                  aria-invalid={!validDuration(settings.minutes)}
+                  aria-describedby={
+                    !validDuration(settings.minutes)
+                      ? "breath-duration-error"
+                      : undefined
+                  }
+                  onChange={(event) =>
+                    change({ ...settings, minutes: event.currentTarget.value })
+                  }
+                />
+                <label htmlFor="breath-minutes">minutes</label>
+              </div>
+              {!validDuration(settings.minutes) && (
+                <p id="breath-duration-error">
+                  enter a positive whole number of minutes.
+                </p>
+              )}
             </fieldset>
             <div className="breathe-form-group">
               {[

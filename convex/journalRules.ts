@@ -61,7 +61,6 @@ export function checkContent(entry: EntryContent) {
       !Number.isSafeInteger(entry.durationSeconds) ||
       !entry.durationSeconds ||
       entry.durationSeconds < 1 ||
-      entry.durationSeconds > 86400 ||
       !entry.paceSeconds ||
       !Number.isFinite(entry.paceSeconds) ||
       entry.paceSeconds <= 0 ||

@@ -7,7 +7,7 @@ import {
   useMillioPreferences,
 } from "@/components/original/Layout";
 import { BreatheNow } from "./BreatheNow";
-import { initialSettings } from "./session";
+import { initialSettings, validDuration } from "./session";
 import { Setup } from "./Setup";
 import { useChime } from "./use-chime";
 import "./breathe.css";
@@ -58,6 +58,7 @@ export function Breathe({
       onPageLeft={onExit}
       leftLabel="back"
       rightLabel="begin breathing"
+      disabledRight={!validDuration(settings.minutes)}
       onPageRight={() => {
         setConfigured(true);
         chime.play(settings.chime, settings.volume, true);

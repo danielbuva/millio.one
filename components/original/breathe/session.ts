@@ -3,6 +3,10 @@ import { phaseSeconds } from "@/lib/journal/reflection-data";
 export const paces = [3, 4, 5] as const;
 export type Pace = (typeof paces)[number];
 export const minutes = [1, 2, 3] as const;
+export const volumeSteps = 20;
+export const maxTimedMinutes = Math.floor(
+  (Number.MAX_SAFE_INTEGER - 5000) / 60000,
+);
 export const chimes = [
   "none",
   "bell",
@@ -15,7 +19,7 @@ export type Chime = (typeof chimes)[number];
 
 export interface BreathSettings {
   pace: Pace;
-  minutes: (typeof minutes)[number];
+  minutes: string | null;
   chime: Chime;
   volume: number;
 }
@@ -23,9 +27,16 @@ export interface BreathSettings {
 export const gongLabel =
   "copper-plated aluminium, 26cm diameter, and 16cm deep singing bowl struck with a felt-tipped mallet.";
 export { phaseSeconds } from "@/lib/journal/reflection-data";
-export const totalMs = (settings: BreathSettings) =>
-  settings.minutes * 60000 + 5000;
+export function validDuration(minutes: BreathSettings["minutes"]) {
+  if (minutes === null) return true;
+  const count = Number(minutes);
+  return Number.isInteger(count) && count >= 1 && count <= maxTimedMinutes;
+}
+
+export const totalMs = ({ minutes }: BreathSettings) =>
+  minutes === null ? Infinity : Number(minutes) * 60000 + 5000;
 export const canRecord = (elapsedMs: number) => elapsedMs >= 20000;
+export const showPhasePrompt = (step: number) => step < 6;
 
 export function soundFile(chime: Chime) {
   return chime === "none"
@@ -36,7 +47,7 @@ export function soundFile(chime: Chime) {
 export function initialSettings(pace?: number): BreathSettings {
   return {
     pace: pace === 3 || pace === 5 ? pace : 4,
-    minutes: 3,
+    minutes: "3",
     chime: "bell",
     volume: 0.3,
   };

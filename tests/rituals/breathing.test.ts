@@ -8,16 +8,35 @@ import {
   phaseAt,
   phaseSeconds,
   paces,
+  showPhasePrompt,
   soundFile,
   totalMs,
+  validDuration,
 } from "@/components/original/breathe/session";
 
 it("reproduces all three interval lengths and the original settling allowance", () => {
   expect(paces.map(phaseSeconds)).toEqual([5, 4, 3]);
   const defaults = initialSettings();
-  expect(defaults).toEqual({ minutes: 3, pace: 4, chime: "bell", volume: 0.3 });
+  expect(defaults).toEqual({
+    minutes: "3",
+    pace: 4,
+    chime: "bell",
+    volume: 0.3,
+  });
   expect(totalMs(defaults)).toBe(185000);
-  expect(totalMs({ ...defaults, minutes: 1 })).toBe(65000);
+  expect(totalMs({ ...defaults, minutes: "1" })).toBe(65000);
+});
+it("supports longer timed sessions and no deadline for untimed sessions", () => {
+  const defaults = initialSettings();
+  expect(validDuration("17")).toBe(true);
+  expect(validDuration(null)).toBe(true);
+  for (const value of ["", "0", "-1", "1.5", "1e20"]) {
+    expect(validDuration(value)).toBe(false);
+  }
+  expect(totalMs({ ...defaults, minutes: "17" })).toBe(1025000);
+  expect(totalMs({ ...defaults, minutes: null })).toBe(Infinity);
+  expect(showPhasePrompt(5)).toBe(true);
+  expect(showPhasePrompt(6)).toBe(false);
 });
 it("loops the same cues, including both holds beyond the first breath", () => {
   const expected = [
