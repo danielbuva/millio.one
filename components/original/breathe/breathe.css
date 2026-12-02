@@ -85,6 +85,7 @@
   background: transparent;
   color: var(--muted);
   border: 0 solid transparent;
+  border-bottom-width: 2px;
   border-radius: 0;
   margin: 1em 0;
   padding: 0;
@@ -97,9 +98,11 @@
   inset: -8px -4px;
 }
 #base .original-breath-setup button[aria-pressed="true"] {
-  transform: scale(1.5);
   color: var(--ink);
-  border-bottom: solid;
+  border-bottom-color: var(--ink);
+}
+#base .original-breath-setup button.gong-option[aria-pressed="true"] {
+  transform: scale(1.5);
 }
 .volume-meter {
   position: relative;
@@ -151,7 +154,6 @@
   content: none;
 }
 #base .original-breath-setup .duration-choices button[aria-pressed="true"] {
-  transform: none;
   border-bottom-color: var(--ink);
 }
 .duration-entry {

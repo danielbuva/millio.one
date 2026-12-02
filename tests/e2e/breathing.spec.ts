@@ -2,6 +2,23 @@ import { expect, test } from "@playwright/test";
 import { checkAccessibility } from "./accessibility";
 import { choice, forward, turn } from "./ritual";
 
+test("pace and chime labels stay steady except for the hidden gong reveal", async ({
+  page,
+}) => {
+  await page.goto("/demo#breathe");
+  const pace = choice(page, "5");
+  await pace.click();
+  await expect(pace).toHaveCSS("transform", "none");
+  await expect(pace).toHaveAttribute("aria-pressed", "true");
+  const wind = choice(page, "wind");
+  await wind.click();
+  await expect(wind).toHaveCSS("transform", "none");
+  const gong = page.getByRole("button", { name: /copper-plated aluminium/ });
+  await gong.click();
+  await expect(gong).toHaveCSS("transform", /matrix\(1\.5/);
+  await expect(gong.locator(".bowl")).toHaveCSS("position", "absolute");
+});
+
 test("breathing follows the chosen tempo and reveals quiet controls before finishing", async ({
   page,
 }) => {
