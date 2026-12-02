@@ -8,13 +8,12 @@ import {
   phaseAt,
   phaseSeconds,
   paces,
-  showPhasePrompt,
   soundFile,
   totalMs,
   validDuration,
 } from "@/components/original/breathe/session";
 
-it("reproduces all three interval lengths and the original settling allowance", () => {
+it("adds half a second to timed sessions without changing the selected pace", () => {
   expect(paces.map(phaseSeconds)).toEqual([5, 4, 3]);
   const defaults = initialSettings();
   expect(defaults).toEqual({
@@ -25,8 +24,8 @@ it("reproduces all three interval lengths and the original settling allowance", 
     chimeTiming: "all",
     volume: 0.3,
   });
-  expect(totalMs(defaults)).toBe(185000);
-  expect(totalMs({ ...defaults, minutes: "1" })).toBe(65000);
+  expect(totalMs(defaults)).toBe(185500);
+  expect(totalMs({ ...defaults, minutes: "1" })).toBe(65500);
 });
 it("supports longer timed sessions and no deadline for untimed sessions", () => {
   const defaults = initialSettings();
@@ -35,10 +34,8 @@ it("supports longer timed sessions and no deadline for untimed sessions", () => 
   for (const value of ["", "0", "-1", "1.5", "1e20"]) {
     expect(validDuration(value)).toBe(false);
   }
-  expect(totalMs({ ...defaults, minutes: "17" })).toBe(1025000);
+  expect(totalMs({ ...defaults, minutes: "17" })).toBe(1025500);
   expect(totalMs({ ...defaults, minutes: null })).toBe(Infinity);
-  expect(showPhasePrompt(5)).toBe(true);
-  expect(showPhasePrompt(6)).toBe(false);
 });
 it("loops the same cues, including both holds beyond the first breath", () => {
   const expected = [
@@ -54,17 +51,20 @@ it("loops the same cues, including both holds beyond the first breath", () => {
   ];
   for (const pace of paces) {
     const ms = phaseSeconds(pace) * 1000;
-    expect(expected.map((_, i) => phaseAt(ms * i, pace).name)).toEqual(
+    expect(phaseAt(ms + 499, pace).name).toBe("get comfortable");
+    expect(phaseAt(ms + 500, pace).name).toBe("inhale");
+    expect(expected.map((_, i) => phaseAt(ms * i + 500, pace).name)).toEqual(
       expected,
     );
-    expect(phaseAt(11.5 * ms, pace)).toMatchObject({
+    expect(phaseAt(11.5 * ms + 500, pace)).toMatchObject({
       step: 11,
       index: 2,
       name: "exhale",
-      progress: 0.5,
+      durationMs: ms,
+      elapsedMs: ms / 2,
     });
-    expect(breathCount(ms - 1, pace)).toBe(0);
-    expect(breathCount(ms * 5, pace)).toBe(2);
+    expect(breathCount(ms + 499, pace)).toBe(0);
+    expect(breathCount(ms * 5 + 500, pace)).toBe(2);
   }
 });
 it("recovers each original chime file and handles silent sessions", () => {

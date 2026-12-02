@@ -269,16 +269,24 @@
   justify-content: center;
 }
 .original-breath-stage .breath-phase {
+  --prompt-fade: 0.65s;
   position: absolute;
   bottom: 10%;
   font-size: 2em;
   line-height: 1.5;
   margin: 0.67em 0;
   text-align: center;
-  transition: opacity 0.65s;
+  transition:
+    opacity var(--prompt-fade),
+    visibility 0s;
+}
+.original-breath-stage .closing-phase {
+  --prompt-fade: 0.3s;
 }
 .original-breath-stage .breath-phase.quiet-phase {
   opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, var(--prompt-fade);
 }
 .original-breath-stage .stat-cards {
   display: flex;

@@ -68,6 +68,10 @@ test("breathing follows the chosen tempo and reveals quiet controls before finis
   ).toBeVisible();
   await page.clock.fastForward(3100);
   await expect(
+    page.getByRole("heading", { name: "get comfortable" }),
+  ).toBeVisible();
+  await page.clock.fastForward(500);
+  await expect(
     page.getByRole("heading", { name: "inhale", exact: true }),
   ).toBeVisible();
   await page.clock.fastForward(3000);
@@ -78,8 +82,17 @@ test("breathing follows the chosen tempo and reveals quiet controls before finis
   await expect(
     page.getByRole("heading", { name: "exhale", exact: true }),
   ).toBeVisible();
-  await page.clock.fastForward(12000);
+  await page.clock.fastForward(9000);
+  const closing = page.getByRole("heading", {
+    name: "it's okay to close your eyes.",
+    exact: true,
+  });
+  await expect(closing).toHaveCSS("opacity", "1");
+  await expect(closing).toHaveCSS("transition-duration", "0.3s, 0s");
+  await page.clock.fastForward(1400);
+  await expect(closing).toHaveCount(0);
   await expect(page.locator(".breath-phase")).toHaveCSS("opacity", "0");
+  await page.clock.fastForward(1000);
   await page.mouse.move(25, 35);
   await page.getByRole("button", { name: "finish earlier" }).click();
   await expect(page.getByRole("heading", { name: "good job!" })).toBeVisible();
@@ -183,7 +196,7 @@ test("inhale and exhale only skips both holds while keeping the phase guide", as
     page.getByRole("heading", { name: "get comfortable" }),
   ).toBeVisible();
   const cues = page.locator("html");
-  await page.clock.fastForward(3100);
+  await page.clock.fastForward(3600);
   await expect(
     page.getByRole("heading", { name: "inhale", exact: true }),
   ).toBeVisible();
