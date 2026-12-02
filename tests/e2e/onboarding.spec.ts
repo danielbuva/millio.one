@@ -45,7 +45,9 @@ test("verified signup preserves the name ritual, existing identity, mute and log
   await verifySignup(page, baseURL, email);
   const next = page.getByRole("button", { name: "Choose focus" });
   await expect(next).toBeDisabled();
-  await page.getByLabel("Your name").fill("River");
+  await page
+    .getByRole("textbox", { name: "Your name", exact: true })
+    .fill("River");
   await next.click();
   const open = page.getByRole("button", { name: "Open journal" });
   await expect(open).toBeDisabled();

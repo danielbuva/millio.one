@@ -10,6 +10,7 @@ declare global {
 test("each physical page arrow retains its sound, direction and circular destination", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     window.recordedPageTurns = [];
     const play = HTMLMediaElement.prototype.play;
@@ -22,7 +23,7 @@ test("each physical page arrow retains its sound, direction and circular destina
       return play.call(this);
     };
   });
-  await page.goto("/demo#home");
+  await page.goto("/demo#home", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: /good (morning|afternoon|evening)/i }),
   ).toBeVisible();
@@ -49,13 +50,21 @@ test("each physical page arrow retains its sound, direction and circular destina
   ).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(page).toHaveURL(/#journey$/);
-  await page.goto("/demo#you");
+  await page.getByRole("link", { name: "you", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "you." })).toBeVisible();
+  await turn(page, "left").click();
+  await expect(page.getByRole("heading", { name: "journey." })).toBeVisible();
+  await page.getByRole("link", { name: "you", exact: true }).click();
   await page.getByRole("button", { name: "mute", exact: true }).click();
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("button", { name: "unmute", exact: true }),
   ).toBeVisible();
-  await page.goto("/demo#home");
   await turn(page).click();
+  await expect(
+    page.getByRole("link", { name: /morning preparation/i }),
+  ).toBeVisible();
+  await turn(page).click();
+  await expect(page).toHaveURL(/#mood$/);
   expect(await page.evaluate(() => window.recordedPageTurns)).toEqual([]);
 });

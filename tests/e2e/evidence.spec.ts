@@ -126,6 +126,12 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
       await capture("journey");
       await page.goto("/demo#you");
       await capture("you");
+      await choice(page, "mute").click();
+      await capture("you-muted");
+      await choice(page, "unmute").click();
+      await page.getByRole("link", { name: "about", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "about." })).toBeVisible();
+      await capture("about");
       await page.goto("/demo#morning/check-in");
       await capture("morning-01-sleep");
       await rate(page, 4);
@@ -141,17 +147,30 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
       await forward(page);
       await page.locator('a[href^="#entry/"]').first().click();
       await capture("morning-detail");
+      await page.getByRole("link", { name: "edit", exact: true }).click();
+      await expect(
+        page.getByRole("heading", { name: /how was your sleep/i }),
+      ).toBeVisible();
+      await capture("morning-edit");
+      await page.locator('button[data-page-turn="left"]').click();
       await page.getByRole("button", { name: "delete", exact: true }).click();
       await capture("confirm-delete");
       await page.goto("/demo#evening/check-in");
       await capture("evening-01-rest");
       await rate(page, 4);
+      await capture("evening-02-stress");
       await rate(page, 2);
+      await capture("evening-03-productivity");
       await rate(page, 3);
       await capture("evening-04-feelings");
       await choose(page, "calm");
+      await capture("evening-05-topics");
       await choose(page, "nature");
       await capture("evening-06-summary");
+      await writeAnswer(page, "The afternoon light moved across the table.");
+      await capture("evening-07-writing");
+      await writeAnswer(page, "I noticed the garden on the way home.");
+      await capture("evening-08-complete");
       await page.goto("/demo#mood/check-in");
       await capture("mood-01-rating");
       await rate(page, 4);
@@ -159,10 +178,13 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
       await choose(page, "calm");
       await capture("mood-03-influence");
       await choose(page, "nature");
+      await capture("mood-04-writing");
       await writeAnswer(page, "The breeze made my walk feel unhurried.");
       await capture("mood-05-response");
       await forward(page);
+      await capture("mood-06-gratitude");
       await writeAnswer(page, "It felt good to slow down.");
+      await capture("mood-07-complete");
       await forward(page);
       await capture("mood-08-breathing-invitation");
       await choice(page, "yes").click();
@@ -170,6 +192,11 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
         page.getByRole("heading", { name: "breathe." }),
       ).toBeVisible();
       await capture("breathing-settings");
+      await choice(page, "1 min").click();
+      await page
+        .getByRole("button", { name: /copper-plated aluminium/ })
+        .click();
+      await capture("breathing-bowl-easter-egg");
       await choice(page, "none").click();
       await forward(page);
       await expect(
@@ -180,6 +207,20 @@ test("capture matching desktop and narrow-phone scenes with a fixed local journa
         page.getByRole("heading", { name: "inhale", exact: true }),
       ).toBeVisible({ timeout: 8_000 });
       await capture("breathing-inhale");
+      for (const stage of ["hold", "exhale"]) {
+        await expect(
+          page.getByRole("heading", { name: stage, exact: true }),
+        ).toBeVisible({ timeout: 8_000 });
+        await capture(`breathing-${stage}`);
+      }
+      // At least one breath must be completed before saving an early finish.
+      await page.waitForTimeout(10_000);
+      await page.mouse.move(25, 35);
+      await choice(page, "finish earlier").click();
+      await expect(
+        page.getByRole("heading", { name: "good job!" }),
+      ).toBeVisible();
+      await capture("breathing-complete");
     } finally {
       await context.close();
     }

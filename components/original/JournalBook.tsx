@@ -67,6 +67,7 @@ export function JournalBook() {
   const [page, setPage] = useState("home");
   const activeDraft = useRef<DraftWriter | null>(null);
   const breathingOrigin = useRef("mood");
+  const profileOrigin = useRef("home");
   const reflectionOrigin = useRef<string | null>(null);
   const registerWriter = useCallback((writer: DraftWriter) => {
     activeDraft.current = writer;
@@ -104,6 +105,12 @@ export function JournalBook() {
         setPace(undefined);
       if (reflectionFor(nextPage) && !reflectionFor(acceptedPage)) {
         reflectionOrigin.current = acceptedPage;
+      }
+      if (
+        nextPage === "you" &&
+        !["you", "preferences"].includes(acceptedPage)
+      ) {
+        profileOrigin.current = acceptedPage;
       }
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
@@ -184,7 +191,7 @@ export function JournalBook() {
       return (
         <You
           demo={demo}
-          onBack={() => go("home")}
+          onBack={() => go(profileOrigin.current)}
           onLogout={() => go("logout")}
         />
       );

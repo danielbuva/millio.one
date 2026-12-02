@@ -71,7 +71,7 @@ function ReflectionTile({
           playsInline
           muted
           loop
-          preload={motion ? "auto" : "metadata"}
+          preload={motion ? "auto" : "none"}
           src={morning ? "/original/Clouds.mp4" : "/original/Sparkles.mp4"}
           tabIndex={-1}
           poster={morning ? "/original/Clouds.jpg" : "/original/Sparkles.jpg"}

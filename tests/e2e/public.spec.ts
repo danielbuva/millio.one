@@ -29,11 +29,10 @@ test("private routes require a session and prohibit shared response caching", as
   }
 });
 
-test("landing, demo and sign-in pass automated accessibility checks", async ({
-  page,
-}) => {
-  for (const path of ["/", "/demo", "/sign-in"]) {
-    await page.goto(path);
+for (const path of ["/", "/demo", "/sign-in"]) {
+  test(`automated accessibility checks for ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path, { waitUntil: "domcontentloaded" });
     if (path === "/demo") {
       await expect(
         page.getByRole("link", { name: /morning preparation/i }).first(),
@@ -43,8 +42,8 @@ test("landing, demo and sign-in pass automated accessibility checks", async ({
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await checkWidth(page);
     await checkAccessibility(page);
-  }
-});
+  });
+}
 
 test("a browser requesting dark colors retains readable journal controls", async ({
   page,
