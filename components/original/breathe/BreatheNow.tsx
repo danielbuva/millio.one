@@ -53,9 +53,23 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
     }
     if (phase.step > lastCue.current) {
       lastCue.current = phase.step;
-      audio.current.play(settings.chime, settings.volume);
+      if (
+        settings.chimeTiming === "all" ||
+        phase.name === "inhale" ||
+        phase.name === "exhale"
+      ) {
+        audio.current.play(settings.chime, settings.volume);
+      }
     }
-  }, [phase.step, settings.chime, settings.volume, done, paused]);
+  }, [
+    phase.step,
+    phase.name,
+    settings.chime,
+    settings.chimeTiming,
+    settings.volume,
+    done,
+    paused,
+  ]);
   useEffect(() => () => audio.current.stop(), []);
   useEffect(() => {
     if (!done) return;

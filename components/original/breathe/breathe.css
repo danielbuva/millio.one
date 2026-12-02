@@ -101,8 +101,43 @@
   color: var(--ink);
   border-bottom-color: var(--ink);
 }
-#base .original-breath-setup button.gong-option[aria-pressed="true"] {
-  transform: scale(1.5);
+.original-breath-setup .chime-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16% minmax(0, 1fr);
+  align-items: center;
+  transition: grid-template-columns 220ms ease-out;
+}
+.original-breath-setup .chime-choices[data-expanded="true"] {
+  grid-template-columns: minmax(0, 1fr) 38% minmax(0, 1fr);
+}
+.original-breath-setup .chime-side {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  font-size: clamp(0.75rem, 3.6vw, 1rem);
+}
+#base .original-breath-setup .gong-option {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  text-align: center;
+}
+.original-breath-setup .gong-option .bowl {
+  display: block;
+  overflow: hidden;
+  font-size: 3px;
+  white-space: nowrap;
+  transition: font-size 220ms ease-out;
+}
+.original-breath-setup .gong-option[aria-pressed="true"] .bowl {
+  font-size: clamp(0.6875rem, 2.5vw, 1rem);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.original-breath-setup .chime-timing .space-around {
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .volume-meter {
   position: relative;
@@ -169,11 +204,14 @@
   padding: 0 5px;
   text-align: center;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line);
   background: transparent;
   color: var(--ink);
   font: inherit;
   appearance: textfield;
+}
+.duration-entry[data-selected="true"] input {
+  border-bottom-color: var(--ink);
 }
 .duration-entry input::-webkit-inner-spin-button {
   appearance: none;
@@ -190,31 +228,6 @@
 .original-breath-setup .breath-row p {
   margin: 1em 0;
   font: inherit;
-}
-.original-breath-setup .bowl,
-.original-breath-setup .space-holder {
-  font-size: 3px;
-}
-.original-breath-setup .space-holder {
-  display: none;
-}
-.original-breath-setup .show-gong {
-  margin-bottom: 70px;
-}
-.original-breath-setup .show-gong .bowl {
-  width: 300px;
-  position: absolute;
-  top: 20px;
-  left: -50px;
-  border-bottom: solid;
-  font-size: 16px;
-}
-.original-breath-setup .show-gong .space-holder {
-  display: inline;
-  visibility: hidden;
-}
-#base .original-breath-setup button.gong-option {
-  border: 0;
 }
 .original-breath-stage {
   position: relative;
@@ -285,28 +298,6 @@
   .original-breath-setup .breath-row p {
     margin: 0.65em 0;
   }
-  .original-breath-setup .chimes .space-around {
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  #base .original-breath-setup .gong-option {
-    width: 25px;
-    flex-shrink: 0;
-  }
-  .original-breath-setup .gong-option .bowl {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .original-breath-setup .show-gong .bowl {
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: normal;
-    width: min(175px, 50vw);
-    font-size: 10px;
-    line-height: 1.2;
-  }
   .original-breath-stage .breath-phase {
     font-size: 1.8em;
   }
@@ -322,6 +313,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .breath-finish,
+  .original-breath-setup .chime-choices,
+  .original-breath-setup .gong-option .bowl,
   .original-breath-stage .breath-phase {
     transition: none;
   }

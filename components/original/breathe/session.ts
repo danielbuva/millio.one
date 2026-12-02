@@ -7,20 +7,26 @@ export const volumeSteps = 20;
 export const maxTimedMinutes = Math.floor(
   (Number.MAX_SAFE_INTEGER - 5000) / 60000,
 );
+export const chimesBeforeGong = ["none", "bell"] as const;
+export const chimesAfterGong = ["bowl", "chime", "wind"] as const;
 export const chimes = [
-  "none",
-  "bell",
+  ...chimesBeforeGong,
   "gong",
-  "bowl",
-  "chime",
-  "wind",
+  ...chimesAfterGong,
 ] as const;
 export type Chime = (typeof chimes)[number];
+export const chimeTimings = [
+  ["all", "every phase"],
+  ["breaths", "inhale / exhale only"],
+] as const;
+type ChimeTiming = (typeof chimeTimings)[number][0];
 
 export interface BreathSettings {
   pace: Pace;
   minutes: string | null;
+  customDuration: boolean;
   chime: Chime;
+  chimeTiming: ChimeTiming;
   volume: number;
 }
 
@@ -48,7 +54,9 @@ export function initialSettings(pace?: number): BreathSettings {
   return {
     pace: pace === 3 || pace === 5 ? pace : 4,
     minutes: "3",
+    customDuration: false,
     chime: "bell",
+    chimeTiming: "all",
     volume: 0.3,
   };
 }

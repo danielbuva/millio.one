@@ -1,5 +1,7 @@
 import {
-  chimes,
+  chimesAfterGong,
+  chimesBeforeGong,
+  chimeTimings,
   type BreathSettings,
   gongLabel,
   maxTimedMinutes,
@@ -21,6 +23,24 @@ export function Setup({
   hear: (selected: Chime) => void;
 }) {
   const seconds = phaseSeconds(settings.pace);
+  function chimeButton(chime: Chime) {
+    return (
+      <button
+        key={chime}
+        type="button"
+        aria-pressed={settings.chime === chime}
+        className={chime === "gong" ? "gong-option" : undefined}
+        onClick={() => {
+          const selected = chime === settings.chime ? "none" : chime;
+          change({ ...settings, chime: selected });
+          hear(selected);
+        }}
+      >
+        {chime === "gong" ? <span className="bowl">{gongLabel}</span> : chime}
+      </button>
+    );
+  }
+
   return (
     <div className="original-breath-setup">
       <h1>breathe.</h1>
@@ -42,33 +62,32 @@ export function Setup({
                 ))}
               </div>
             </fieldset>
-            <fieldset
-              className={`breathe-form-group chimes${settings.chime === "gong" ? " show-gong" : ""}`}
-            >
+            <fieldset className="breathe-form-group">
               <legend>chimes.</legend>
+              <div
+                className="chime-choices"
+                data-expanded={settings.chime === "gong"}
+              >
+                <div className="chime-side">
+                  {chimesBeforeGong.map(chimeButton)}
+                </div>
+                {chimeButton("gong")}
+                <div className="chime-side">
+                  {chimesAfterGong.map(chimeButton)}
+                </div>
+              </div>
+            </fieldset>
+            <fieldset className="breathe-form-group chime-timing">
+              <legend>play chimes on.</legend>
               <div className="space-around">
-                {chimes.map((c) => (
+                {chimeTimings.map(([timing, label]) => (
                   <button
-                    key={c}
+                    key={timing}
                     type="button"
-                    aria-pressed={settings.chime === c}
-                    className={c === "gong" ? "gong-option" : undefined}
-                    onClick={() => {
-                      const selected = c === settings.chime ? "none" : c;
-                      change({ ...settings, chime: selected });
-                      hear(selected);
-                    }}
+                    aria-pressed={settings.chimeTiming === timing}
+                    onClick={() => change({ ...settings, chimeTiming: timing })}
                   >
-                    {c === "gong" ? (
-                      <>
-                        <span className="space-holder" aria-hidden="true">
-                          {gongLabel}
-                        </span>
-                        <span className="bowl">{gongLabel}</span>
-                      </>
-                    ) : (
-                      c
-                    )}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -116,9 +135,16 @@ export function Setup({
                   <button
                     key={amount}
                     type="button"
-                    aria-pressed={Number(settings.minutes) === amount}
+                    aria-pressed={
+                      !settings.customDuration &&
+                      Number(settings.minutes) === amount
+                    }
                     onClick={() =>
-                      change({ ...settings, minutes: String(amount) })
+                      change({
+                        ...settings,
+                        minutes: String(amount),
+                        customDuration: false,
+                      })
                     }
                   >
                     {amount} min
@@ -131,13 +157,17 @@ export function Setup({
                     change({
                       ...settings,
                       minutes: settings.minutes === null ? "3" : null,
+                      customDuration: false,
                     })
                   }
                 >
                   no timer
                 </button>
               </div>
-              <div className="duration-entry">
+              <div
+                className="duration-entry"
+                data-selected={settings.customDuration}
+              >
                 <input
                   type="number"
                   inputMode="numeric"
@@ -154,7 +184,11 @@ export function Setup({
                       : undefined
                   }
                   onChange={(event) =>
-                    change({ ...settings, minutes: event.currentTarget.value })
+                    change({
+                      ...settings,
+                      minutes: event.currentTarget.value,
+                      customDuration: true,
+                    })
                   }
                 />
                 <label htmlFor="breath-minutes">minutes</label>

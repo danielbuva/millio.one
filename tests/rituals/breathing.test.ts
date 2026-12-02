@@ -19,8 +19,10 @@ it("reproduces all three interval lengths and the original settling allowance", 
   const defaults = initialSettings();
   expect(defaults).toEqual({
     minutes: "3",
+    customDuration: false,
     pace: 4,
     chime: "bell",
+    chimeTiming: "all",
     volume: 0.3,
   });
   expect(totalMs(defaults)).toBe(185000);
