@@ -11,6 +11,7 @@ import {
 import ArrowLeft from "./icons/ArrowLeft";
 import ArrowRight from "./icons/ArrowRight";
 import { pageDirection, type PageDirection } from "./navigation";
+import { useBookScroll } from "./use-book-scroll";
 import "@/styles/original/layout.css";
 
 type Theme = "black" | "dim" | "light";
@@ -146,6 +147,12 @@ export function Layout({ children }: { children: ReactNode }) {
 
 interface PageWrapperProps {
   children: ReactNode;
+  scrollLayout?: {
+    header: ReactNode;
+    footer: ReactNode;
+    label: string;
+    overlay?: ReactNode;
+  };
   disabledLeft?: boolean;
   disabledRight?: boolean;
   hideLeft?: boolean;
@@ -159,6 +166,7 @@ interface PageWrapperProps {
 
 export function PageWrapper({
   children,
+  scrollLayout,
   disabledLeft,
   disabledRight,
   hideLeft,
@@ -172,6 +180,9 @@ export function PageWrapper({
   const { playTurn, direction, animate } = useMillioPreferences();
   const turning = useRef(false);
   const [turnError, setTurnError] = useState(false);
+  const scrollRef = useBookScroll(
+    Boolean(scrollLayout && !scrollLayout.overlay),
+  );
   const leftBlocked = !onPageLeft || disabledLeft || hideLeft;
   const rightBlocked = !onPageRight || disabledRight || hideRight;
 
@@ -204,7 +215,9 @@ export function PageWrapper({
   });
 
   return (
-    <div className={immersive ? "book-page book-page-immersive" : "book-page"}>
+    <div
+      className={`book-page${immersive ? " book-page-immersive" : ""}${scrollLayout ? " book-page-contained" : ""}`}
+    >
       <button
         type="button"
         className={`left-arrow page-arrow ${direction === "left" ? "page-turn-left" : ""}`}
@@ -217,7 +230,32 @@ export function PageWrapper({
         <ArrowLeft />
       </button>
       <div className="base-content">
-        {children}
+        {scrollLayout ? (
+          <>
+            <header
+              className="book-header"
+              inert={Boolean(scrollLayout.overlay)}
+            >
+              {scrollLayout.header}
+            </header>
+            <section
+              aria-label={scrollLayout.label}
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: Browser keyboard scrolling requires a focusable scroll pane.
+              tabIndex={0}
+              ref={scrollRef}
+              className="book-scroll"
+              inert={Boolean(scrollLayout.overlay)}
+            >
+              {children}
+            </section>
+            <div className="book-footer" inert={Boolean(scrollLayout.overlay)}>
+              {scrollLayout.footer}
+            </div>
+            {scrollLayout.overlay}
+          </>
+        ) : (
+          children
+        )}
         {turnError && (
           <p className="turn-error" role="alert">
             that page couldn’t turn. try again.

@@ -14,10 +14,6 @@
 .journal-book .tile-img {
   max-width: 100%;
 }
-.journal-book .days {
-  height: min(650px, calc(100svh - 245px));
-  min-height: 240px;
-}
 .journal-book .entry-date {
   font-size: 2rem;
   padding: 0 max(3%, 12px);
@@ -39,10 +35,6 @@
 }
 .journal-book .tag {
   border-color: var(--ink);
-}
-.journal-book .entry-detail-body {
-  height: min(700px, calc(100svh - 290px));
-  min-height: 200px;
 }
 .journal-book #confirm-delete {
   width: 100%;
@@ -138,8 +130,11 @@
   .journal-book .entry-date {
     font-size: 1.5rem;
   }
-  .journal-book .entry-detail-body-container {
-    padding: 52px 4px 0;
+  .journal-book .entry-detail-heading {
+    padding: clamp(18px, 6dvh, 52px) 4px 0;
+  }
+  .journal-book .entry-detail-body {
+    padding-inline: 4px;
   }
   .journal-book .tags {
     gap: 7px;

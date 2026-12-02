@@ -1,6 +1,4 @@
 .days {
-  height: 650px;
-  overflow-y: scroll;
   display: flex;
   flex-direction: column;
   gap: 20px;

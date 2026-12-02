@@ -106,25 +106,32 @@ export function JournalHome({
     <PageWrapper
       onPageLeft={() => go("journey")}
       onPageRight={() => go("mood")}
+      scrollLayout={{
+        label: "daily reflections",
+        footer: <JournalNav page="home" />,
+        header: (
+          <>
+            <h1>
+              {greeting}
+              {name ? ` ${name}` : "."}
+            </h1>
+            <p className="home-date">
+              {now?.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </p>
+            <div className="divider" />
+          </>
+        ),
+      }}
     >
-      <h1>
-        {greeting}
-        {name ? ` ${name}` : "."}
-      </h1>
-      <p className="home-date">
-        {now?.toLocaleDateString("en-US", {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-        })}
-      </p>
-      <div className="divider" />
       <p className="reflections">DAILY REFLECTIONS</p>
       <div id="check-ins">
         <ReflectionTile morning available={!hasDaily} />
         <ReflectionTile morning={false} available={!hasNightly} />
       </div>
-      <JournalNav page="home" />
     </PageWrapper>
   );
 }
@@ -148,25 +155,34 @@ export function MoodOverview({
     <PageWrapper
       onPageLeft={() => go("home")}
       onPageRight={() => go("journey")}
-    >
-      <h1>{mood ? `${mood} mood.` : "mood."}</h1>
-      <div className="avg-mood">
-        {average === null ? (
-          <p>
-            {loading
-              ? "opening your mood history…"
-              : "mood trends here, but no data yet."}
-          </p>
-        ) : (
+      scrollLayout={{
+        label: "mood reflections",
+        footer: <JournalNav page="mood" />,
+        header: (
           <>
-            <CircleArrow up={average >= 3} />
-            <p className="avg-mood-text">
-              {average.toFixed(Number.isInteger(average) ? 1 : 2)} average mood
-            </p>
+            <h1>{mood ? `${mood} mood.` : "mood."}</h1>
+            <div className="avg-mood">
+              {average === null ? (
+                <p>
+                  {loading
+                    ? "opening your mood history…"
+                    : "mood trends here, but no data yet."}
+                </p>
+              ) : (
+                <>
+                  <CircleArrow up={average >= 3} />
+                  <p className="avg-mood-text">
+                    {average.toFixed(Number.isInteger(average) ? 1 : 2)} average
+                    mood
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="divider" />
           </>
-        )}
-      </div>
-      <div className="divider" />
+        ),
+      }}
+    >
       <p className="reflections">MOOD REFLECTIONS</p>
       <div className="tiles">
         <a className="check-in-tile" href="#mood/check-in">
@@ -190,7 +206,6 @@ export function MoodOverview({
           <img className="tile-img" alt="" src="/original/Breathe.png" />
         </a>
       </div>
-      <JournalNav page="mood" />
     </PageWrapper>
   );
 }

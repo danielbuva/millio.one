@@ -121,10 +121,21 @@ export function Journey({
   }
 
   return (
-    <PageWrapper onPageLeft={() => go("mood")} onPageRight={() => go("home")}>
-      <h1>journey.</h1>
-      <p className="write-your-first">: )</p>
-      <div className="divider" />
+    <PageWrapper
+      onPageLeft={() => go("mood")}
+      onPageRight={() => go("home")}
+      scrollLayout={{
+        label: "journal entries",
+        header: (
+          <>
+            <h1>journey.</h1>
+            <p className="write-your-first">: )</p>
+            <div className="divider" />
+          </>
+        ),
+        footer: <JournalNav page="journey" />,
+      }}
+    >
       {journal.drafts.length > 0 && (
         <details className="recover-drafts">
           <summary>unfinished pages</summary>
@@ -139,7 +150,7 @@ export function Journey({
         </details>
       )}
       {days.size > 0 ? (
-        <section className="days" aria-label="journal entries">
+        <div className="days">
           {[...days].map(([key, entries]) => {
             const date = dateText(
               entries[0].occurredAt,
@@ -168,7 +179,7 @@ export function Journey({
               load older entries
             </button>
           )}
-        </section>
+        </div>
       ) : journal.loading ? (
         <div className="days" role="status">
           opening your journey…
@@ -194,7 +205,6 @@ export function Journey({
           </div>
         </>
       )}
-      <JournalNav page="journey" />
     </PageWrapper>
   );
 }
