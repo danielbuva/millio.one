@@ -1,31 +1,28 @@
-/* The three 2023 form styles combine in the shipped CSS: 100px of top
-   margin followed by 100px of padding on the centered 600px journal canvas. */
+.ritual-flow {
+  --question-top: min(221px, 25svh);
+}
 .ritual-flow .check-in-wrapper {
-  padding: 100px 75px 0;
-  margin-top: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  width: min(482px, 100%);
+  margin-inline: auto;
+  padding-top: var(--question-top);
 }
 .ritual-flow .page-container {
-  display: flex;
   position: relative;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
   text-align: start;
 }
+.ritual-flow .page-container h1 {
+  margin-top: 0;
+}
 .ritual-flow .page-indicator-container {
-  position: absolute;
-  top: 10%;
-  left: 0;
+  position: fixed;
+  top: 10svh;
+  inset-inline: 0;
+  z-index: 1;
+  pointer-events: none;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 100%;
   user-select: none;
 }
 .ritual-flow .page-indicator {
@@ -54,14 +51,32 @@
   justify-content: center;
   flex-shrink: 0;
 }
+.base-content:has(.ritual-scale) {
+  padding-bottom: 0;
+}
+.ritual-flow .check-in-wrapper:has(.ritual-scale) {
+  padding-top: 0;
+}
+.ritual-scale {
+  display: grid;
+  /* Equal tracks put the choices at the arrows' viewport midpoint. */
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 100svh;
+}
+.ritual-scale-prompt {
+  padding-top: var(--question-top);
+}
+.ritual-scale-prompt p {
+  margin-top: 0;
+}
 .ritual-flow .selection {
   border: 0;
   padding: 0;
   margin: 0;
   min-width: 0;
-  height: 100%;
+  height: auto;
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -177,6 +192,11 @@
   margin: 16px auto;
   text-align: center;
 }
+.ritual-flow:has(.ritual-scale) .ritual-message {
+  position: absolute;
+  top: calc(50svh + 44px);
+  inset-inline: 12px;
+}
 .ritual-flow .ritual-save {
   display: block;
   color: var(--muted);
@@ -192,17 +212,11 @@
 }
 
 @media (max-width: 754px) {
-  .ritual-flow .check-in-wrapper {
-    width: 100%;
-    margin-top: clamp(80px, 13svh, 130px);
-    padding: clamp(28px, 4svh, 50px) 0 30px;
+  .ritual-flow {
+    --question-top: clamp(80px, 18svh, 150px);
   }
   .ritual-flow .page-indicator-container {
     top: clamp(28px, 6svh, 62px);
-  }
-  .ritual-flow .page-container > div {
-    width: 100%;
-    min-width: 0;
   }
   .ritual-flow .selection {
     gap: clamp(3px, 1.2vw, 10px);
@@ -282,12 +296,8 @@
   }
 }
 @media (max-height: 650px) and (min-width: 755px) {
-  .ritual-flow .check-in-wrapper {
-    margin-top: 55px;
-    padding-top: 55px;
-  }
   .ritual-flow .page-indicator-container {
-    top: 4%;
+    top: 4svh;
   }
   .ritual-flow .desc-options,
   .ritual-flow #origin-options {
@@ -295,6 +305,15 @@
   }
   .ritual-flow .prepared-container {
     --prepared-bottom: clamp(-300px, calc(300px - 100svh), -180px);
+  }
+}
+@media (max-height: 600px) {
+  .ritual-flow {
+    --question-top: clamp(58px, 16svh, 106px);
+  }
+  .ritual-flow .page-container h1 {
+    font-size: clamp(1.125rem, 4.3svh, 1.6rem);
+    line-height: 1.3;
   }
 }
 @media (prefers-reduced-motion: reduce) {

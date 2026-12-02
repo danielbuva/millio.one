@@ -89,6 +89,7 @@ export function Reflection({
     // Completion and the breathing offer belong to the persisted entry.
     // Earlier pages remain recoverable edits of that same entry.
     if (at < order.indexOf("complete")) change(entry, at);
+    window.scrollTo(0, 0);
     setIndex(at);
   }
   async function back() {

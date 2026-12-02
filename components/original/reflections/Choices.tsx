@@ -26,23 +26,15 @@ export function Scale({
   const feeling = field === "feeling";
   const selected = rating(entry, field);
   return (
-    <div>
-      <h1>
-        {scaleQuestions[field]}
-        {["sleep", "motivation", "stress"].includes(field) && (
-          <>
-            <br />
-            <span aria-hidden="true" className="hidden">
-              hi
-            </span>
-          </>
+    <div className="ritual-scale">
+      <div className="ritual-scale-prompt">
+        <h1>{scaleQuestions[field]}</h1>
+        {feeling && (
+          <p>
+            date: <span className="date-tag">{dateTag(entry)}</span>
+          </p>
         )}
-      </h1>
-      {feeling && (
-        <p>
-          date: <span className="date-tag">{dateTag(entry)}</span>
-        </p>
-      )}
+      </div>
       <fieldset className="selection" aria-label={scaleQuestions[field]}>
         {(feeling ? feelingIcons : levelIcons).map((Option, i) => (
           <button
