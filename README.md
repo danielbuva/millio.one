@@ -2,7 +2,7 @@
 
 Millio One is a personal journal that turns one page at a time. A morning preparation, evening reflection, mood check-in or breathing session follows the original rhythm and language. The 2023 application is the reference for the centered monochrome canvas, DM Sans typography, illustrations, films and recordings.
 
-Try the [restoration preview](https://millio-one-restored-review.vercel.app/demo). The demo starts with synthetic entries and uses the same screens as the authenticated journal. Its entries stay in the browser tab. [Side-by-side screenshots and verification](docs/evidence/README.md) · [Technical case study](docs/case-study.md)
+Visit [Millio One](https://millio.one) or open the [sample journal](https://millio.one/demo). The demo starts with synthetic entries and uses the same screens as the private journal. Its entries stay in the browser tab. [Side-by-side screenshots and verification](docs/evidence/README.md) · [Technical case study](docs/case-study.md)
 
 | The journal on desktop | Breathing on a phone |
 | --- | --- |
