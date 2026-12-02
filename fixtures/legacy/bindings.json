@@ -1,0 +1,5 @@
+[
+  { "legacyUserId": 1, "ownerId": "example-first-owner", "proofRef": "synthetic-rehearsal-1" },
+  { "legacyUserId": 2, "ownerId": "example-second-owner", "proofRef": "synthetic-rehearsal-2" },
+  { "legacyUserId": 3, "hold": true, "reason": "Shared 2023 demonstration" }
+]

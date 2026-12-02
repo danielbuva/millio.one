@@ -1,0 +1,241 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { expect, type Page, test } from "@playwright/test";
+import { latestLocalLink } from "../convex/mailbox";
+import { finishMorning, forward, morningWriting, writeAnswer } from "./ritual";
+
+test.use({ trace: "off", screenshot: "off", video: "off" });
+test.skip(
+  process.env.MILLIO_PRIVATE_E2E !== "1",
+  "Requires a loopback Convex test mailbox.",
+);
+
+async function signIn(page: Page, origin: string, email: string) {
+  const old = await latestLocalLink(email);
+  await page.goto(new URL("/sign-in", origin).href);
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your inbox" }),
+  ).toBeVisible();
+  let link: string | null = null;
+  await expect
+    .poll(async () => {
+      link = await latestLocalLink(email);
+      return Boolean(link && link !== old);
+    })
+    .toBe(true);
+  if (!link) throw new Error("The local testing mailbox was empty.");
+  const target = new URL(link);
+  if (target.origin !== origin)
+    throw new Error("The synthetic link points outside the local app.");
+  await page.goto(target.href);
+  await expect(
+    page.getByRole("heading", { name: /good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
+}
+
+test("verified email, offline sync, concurrent edits, export, logout, recovery and deletion", async ({
+  browser,
+  browserName,
+  context,
+  page,
+  baseURL,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "One isolated desktop account rehearsal.",
+  );
+  test.setTimeout(120_000);
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("A loopback origin is required.");
+  const address = `journal-test-${randomUUID()}@example.invalid`;
+  await signIn(page, baseURL, address);
+  await page.goto("/account");
+  await page.getByLabel("Keep an offline copy").click();
+  await expect(page.getByLabel("Keep an offline copy")).toBeEnabled();
+  await expect(page.getByLabel("Keep an offline copy")).toBeChecked();
+  await page.goto("/journal");
+  const other = await browser.newContext({ baseURL });
+  const entryLinks = (view: Page) => view.locator('a[href^="#entry/"]');
+  try {
+    const second = await other.newPage();
+    await signIn(second, baseURL, address);
+    await second.goto("/journal#journey");
+    await expect(second.getByText("begin your journey.")).toBeVisible();
+    await context.setOffline(true);
+    await expect(page.getByText(/You’re offline/i)).toBeVisible();
+    await page.getByRole("link", { name: /morning preparation/i }).click();
+    await morningWriting(page);
+    await finishMorning(page, "Watching the water.");
+    await expect(page.getByText(/change waiting to sync/)).toBeVisible();
+    await expect(entryLinks(second)).toHaveCount(0);
+    await context.setOffline(false);
+    await expect(entryLinks(second)).toHaveCount(1);
+    await expect(page.getByText(/waiting to sync/)).toHaveCount(0);
+    for (const device of [second, page]) {
+      await entryLinks(device).first().click();
+      await device.getByRole("link", { name: "edit", exact: true }).click();
+      await morningWriting(device);
+      await expect(device.getByRole("textbox")).toHaveValue(
+        "Watching the water.",
+      );
+    }
+    await writeAnswer(page, "Early light on water.");
+    await writeAnswer(second, "A grey heron.");
+    await forward(second);
+    await expect(
+      second.getByRole("heading", { name: "good job!" }),
+    ).toBeVisible();
+    await forward(second);
+    await expect(
+      second.getByText("A grey heron.", { exact: true }),
+    ).toBeVisible();
+    await forward(page);
+    await page.getByText("Compare versions").click();
+    await expect(
+      page.getByText("Early light on water.", { exact: false }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText("A grey heron.", { exact: false }).first(),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Keep mine as a separate entry" })
+      .click();
+    await second.goto("/journal#journey");
+    await expect(entryLinks(second)).toHaveCount(2);
+    await page.goto("/account");
+    const downloaded = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download journal" }).click();
+    const file = await (await downloaded).path();
+    if (!file) throw new Error("The synthetic export did not complete.");
+    const data: {
+      entries: { title: string; answers: { response: string }[] }[];
+    } = JSON.parse(await readFile(file, "utf8"));
+    expect(
+      data.entries.map((entry) => entry.answers[0].response).sort(),
+    ).toEqual(["A grey heron.", "Early light on water."]);
+    expect(
+      data.entries.every(
+        (entry) =>
+          entry.answers[1].response ===
+          "A kettle warming before the sun comes up.",
+      ),
+    ).toBe(true);
+
+    await page.goto("/journal#morning/check-in");
+    await morningWriting(page);
+    await page.getByRole("textbox").fill("An unfinished page.");
+    await expect(page.getByText("draft saved on this device")).toBeVisible();
+    await page.goto("/account");
+    const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+    await expect(signOut).toBeDisabled();
+    await page
+      .getByLabel(/Discard unfinished drafts and pending changes/)
+      .check();
+    await signOut.click();
+    await expect(page).toHaveURL(new URL("/", baseURL).href);
+    await page.goto("/journal");
+    await expect(page).toHaveURL(/\/sign-in/);
+    await signIn(page, baseURL, address);
+    await page.goto("/account");
+    await expect(page.getByLabel("Keep an offline copy")).not.toBeChecked();
+    await page.getByRole("button", { name: /Delete my account/ }).click();
+    await page.getByLabel(/Type DELETE/).fill("DELETE");
+    await page
+      .getByRole("button", { name: "Permanently delete account" })
+      .click();
+    await expect(page).toHaveURL(new URL("/", baseURL).href);
+    await second.goto("/journal");
+    await expect(second).toHaveURL(/\/sign-in/);
+  } finally {
+    await other.close();
+  }
+});
+
+test("a verified owner can end a session and erase the online account when device cleanup is denied", async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Uses the local synthetic email sink.");
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("Local test app required.");
+  const address = `storage-test-${randomUUID()}@example.invalid`;
+  await signIn(page, baseURL, address);
+  await page.getByRole("link", { name: /morning preparation/i }).click();
+  await morningWriting(page);
+  await finishMorning(page, "Synthetic cleanup check.");
+  await expect(page.locator('a[href^="#entry/"]').first()).toBeVisible();
+
+  async function denyCleanup() {
+    await page.evaluate(() => {
+      const original = indexedDB.open.bind(indexedDB);
+      Object.defineProperty(indexedDB, "open", {
+        configurable: true,
+        value(name: string, version?: number) {
+          if (name === "millio-private-journal-v1")
+            throw new DOMException("Storage access denied", "SecurityError");
+          return original(name, version);
+        },
+      });
+    });
+  }
+
+  await page.goto("/account");
+  const offline = page.getByLabel("Keep an offline copy");
+  await offline.click();
+  await expect(offline).toBeChecked();
+  await expect(offline).toBeEnabled();
+  await denyCleanup();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  const notice = page.getByRole("heading", {
+    name: "This browser couldn’t clear its copy.",
+  });
+  await expect(notice).toBeFocused();
+  await page.getByRole("button", { name: "Keep my session" }).click();
+  await expect(notice).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out anyway" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Finish clearing this device." }),
+  ).toBeVisible();
+  await page.goto("/journal");
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await signIn(page, baseURL, address);
+  await page.goto("/journal#journey");
+  await page.locator('a[href^="#entry/"]').first().click();
+  await expect(
+    page.getByText("Synthetic cleanup check.", { exact: true }),
+  ).toBeVisible();
+  await page.goto("/account");
+  await expect(offline).toBeChecked();
+  await denyCleanup();
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(notice).toBeFocused();
+  await page
+    .getByRole("button", { name: "Delete online account anyway" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Finish clearing this device." }),
+  ).toBeVisible();
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await signIn(page, baseURL, address);
+  await page.goto("/journal#journey");
+  await expect(page.getByText("begin your journey.")).toBeVisible();
+  await page.goto("/account");
+  await expect(offline).not.toBeChecked();
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(page).toHaveURL(new URL("/", baseURL).href);
+});

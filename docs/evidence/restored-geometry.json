@@ -1,0 +1,5024 @@
+[
+  {
+    "size": "desktop",
+    "scene": "landing-eye-only",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "landing-eye",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "login",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 495,
+        "y": 291,
+        "width": 450,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 782,
+        "width": 600,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "signup",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 495,
+        "y": 291,
+        "width": 450,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 782,
+        "width": 600,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "home",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 775,
+        "width": 600,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 775,
+        "width": 600,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1022,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "journey",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 952,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 952,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 827,
+        "width": 600,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "you",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "you-muted",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "about",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 801,
+        "width": 600,
+        "height": 24,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-01-sleep",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-02-motivation",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-03-focus",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 420,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-04-writing",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-05-gratitude",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1022,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-06-complete",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 647,
+        "y": 221,
+        "width": 145,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-detail",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 495,
+        "y": 99,
+        "width": 450,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 866,
+        "width": 600,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "morning-edit",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "confirm-delete",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": -16,
+        "width": 754,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": -16,
+        "width": 600,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 495,
+        "y": 83,
+        "width": 450,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 850,
+        "width": 600,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 342,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-01-rest",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-02-stress",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-03-productivity",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 409,
+        "width": 482,
+        "height": 83,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-04-feelings",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-05-topics",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 911,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 911,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-06-summary",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 955,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 955,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-07-writing",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "evening-08-complete",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 647,
+        "y": 221,
+        "width": 145,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-01-rating",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 479,
+        "y": 413,
+        "width": 482,
+        "height": 75,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-02-feelings",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 991,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-03-influence",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 911,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 911,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-04-writing",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1022,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-05-response",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-06-gratitude",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 1003,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-07-complete",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "mood-08-breathing-invitation",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 479,
+        "y": 221,
+        "width": 482,
+        "height": 96,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 90,
+        "width": 1440,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1021,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-settings",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 924,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 924,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-bowl-easter-egg",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 981,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 981,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 420,
+        "y": 21,
+        "width": 600,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-active",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 593,
+        "y": 538,
+        "width": 253,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 780,
+        "width": 600,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1022,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-inhale",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 673,
+        "y": 538,
+        "width": 95,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 780,
+        "width": 600,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-hold",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 686,
+        "y": 538,
+        "width": 69,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 780,
+        "width": 600,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-exhale",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 669,
+        "y": 538,
+        "width": 103,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 780,
+        "width": 600,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "desktop",
+    "scene": "breathing-complete",
+    "parts": {
+      ".book-page": {
+        "x": 343,
+        "y": 0,
+        "width": 754,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 420,
+        "y": 0,
+        "width": 600,
+        "height": 900,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 603,
+        "y": 294,
+        "width": 234,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 420,
+        "y": 780,
+        "width": 600,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 1020,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 343,
+        "y": 428,
+        "width": 77,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "landing-eye-only",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "landing-eye",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "login",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 83,
+        "y": 274,
+        "width": 224,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 777,
+        "width": 298,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "signup",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 83,
+        "y": 274,
+        "width": 224,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 777,
+        "width": 298,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "home",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 770,
+        "width": 298,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 770,
+        "width": 298,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 356,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "journey",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 901,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 901,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 827,
+        "width": 298,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "you",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "you-muted",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "about",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 21,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 796,
+        "width": 298,
+        "height": 24,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-01-sleep",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-02-motivation",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-03-focus",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-04-writing",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-05-gratitude",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 355,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-06-complete",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 138,
+        "y": 150,
+        "width": 115,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-detail",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 50,
+        "y": 76,
+        "width": 290,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 770,
+        "width": 298,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 352,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "morning-edit",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "confirm-delete",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 50,
+        "y": 76,
+        "width": 290,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 770,
+        "width": 298,
+        "height": 50,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": -1,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-01-rest",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-02-stress",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 352,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-03-productivity",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-04-feelings",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-05-topics",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-06-summary",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-07-writing",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "evening-08-complete",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 138,
+        "y": 150,
+        "width": 115,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 355,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-01-rating",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".selection": {
+        "x": 46,
+        "y": 394,
+        "width": 298,
+        "height": 56,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-02-feelings",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 863,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-03-influence",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-04-writing",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-05-response",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 352,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-06-gratitude",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 114,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 352,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-07-complete",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 38,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "mood-08-breathing-invitation",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 150,
+        "width": 298,
+        "height": 76,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "25.35px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".page-indicator-container": {
+        "x": 0,
+        "y": 51,
+        "width": 390,
+        "height": 27,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-settings",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 18,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-bowl-easter-egg",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 46,
+        "y": 18,
+        "width": 298,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-active",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 81,
+        "y": 507,
+        "width": 228,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "28.8px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 775,
+        "width": 298,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 353,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-inhale",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 152,
+        "y": 507,
+        "width": 85,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "28.8px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 775,
+        "width": 298,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-hold",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 164,
+        "y": 507,
+        "width": 62,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "28.8px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 775,
+        "width": 298,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-exhale",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 149,
+        "y": 507,
+        "width": 92,
+        "height": 43,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "28.8px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 775,
+        "width": 298,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(112, 112, 112)"
+      }
+    }
+  },
+  {
+    "size": "mobile",
+    "scene": "breathing-complete",
+    "parts": {
+      ".book-page": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".base-content": {
+        "x": 39,
+        "y": 0,
+        "width": 312,
+        "height": 844,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      "h1": {
+        "x": 78,
+        "y": 273,
+        "width": 234,
+        "height": 48,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "32px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".nav-bar": {
+        "x": 46,
+        "y": 775,
+        "width": 298,
+        "height": 45,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".right-arrow": {
+        "x": 351,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      },
+      ".left-arrow": {
+        "x": 0,
+        "y": 400,
+        "width": 39,
+        "height": 44,
+        "font": "sans, \"sans Fallback\", \"DM Sans\", sans-serif",
+        "fontSize": "16px",
+        "color": "rgb(210, 210, 210)"
+      }
+    }
+  }
+]

@@ -1,0 +1,351 @@
+.breath-save-error button {
+  margin: 0.25rem;
+}
+.original-breath-setup .duration-options {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.base-content:has(> .original-breath-setup) {
+  padding-bottom: 0;
+}
+.book-page-immersive:has(.original-breath-stage) button.page-arrow[hidden] {
+  display: grid;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.75s,
+    visibility 0s linear 0.75s;
+}
+.original-breath-setup {
+  text-align: center;
+}
+.original-breath-setup h1 {
+  font-size: 2em;
+  line-height: 1.5;
+  margin: 0.67em 0;
+}
+.original-breath-setup .breathe-form-wrapper {
+  min-height: 90svh;
+}
+.original-breath-setup .page-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: start;
+  width: 100%;
+  height: 100%;
+}
+.original-breath-setup .breathe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 75px;
+  width: min(100%, 550px);
+  container-type: inline-size;
+  box-sizing: border-box;
+}
+.original-breath-setup .breathe-form-group {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+  padding: 0;
+  min-width: 0;
+  position: relative;
+  border: 0;
+  user-select: none;
+}
+.original-breath-setup fieldset legend,
+.original-breath-setup .volume label {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 1em 0;
+  font: inherit;
+}
+.original-breath-setup .duration-options legend {
+  float: none;
+  width: auto;
+  margin: 0.65em 0 0.35em;
+}
+.original-breath-setup .volume label {
+  margin-bottom: 0;
+}
+.original-breath-setup .space-around {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  align-items: baseline;
+}
+#base .original-breath-setup button {
+  font: inherit;
+  line-height: 1.5;
+  font-weight: 400;
+  background: transparent;
+  color: var(--muted);
+  border: 0 solid transparent;
+  border-bottom-width: 2px;
+  border-radius: 0;
+  margin: 1em 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+#base .original-breath-setup button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+#base .original-breath-setup button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.original-breath-setup .chime-choices {
+  --gong-reveal-width: 34cqw;
+  display: grid;
+  grid-template-areas: "before gong after";
+  grid-template-columns: minmax(0, 1fr) 16% minmax(0, 1fr);
+  align-items: center;
+}
+.original-breath-setup .chime-choices[data-expanded="true"] {
+  grid-template-columns: minmax(0, 1fr) var(--gong-reveal-width) minmax(0, 1fr);
+}
+.original-breath-setup .chime-side {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(0.75rem, 3.65cqw, 1rem);
+}
+.original-breath-setup .chime-side:first-child {
+  grid-area: before;
+}
+.original-breath-setup .chime-side:last-child {
+  grid-area: after;
+}
+#base .original-breath-setup .gong-option {
+  grid-area: gong;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  text-align: center;
+}
+.original-breath-setup .gong-option .bowl {
+  display: block;
+  overflow: hidden;
+  font-size: 3px;
+  white-space: nowrap;
+}
+.original-breath-setup .gong-option[aria-pressed="true"] .bowl,
+.original-breath-setup .gong-height {
+  font-size: clamp(0.6875rem, 2.5vw, 1rem);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Measure the wrapped reveal at its final width in both states. */
+.original-breath-setup .gong-height {
+  grid-area: gong;
+  justify-self: center;
+  width: var(--gong-reveal-width);
+  padding-bottom: 2px;
+  visibility: hidden;
+  text-align: center;
+}
+.original-breath-setup .chime-timing .space-around {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@container (max-width: 290px) {
+  .original-breath-setup .chime-side {
+    flex-direction: column;
+    gap: 0;
+  }
+  #base .original-breath-setup .chime-side button {
+    min-height: 32px;
+    margin: 0;
+  }
+  #base .original-breath-setup .chime-timing button {
+    font-size: 0.8rem;
+  }
+}
+.volume-meter {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+.volume-meter:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.volume-steps {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.volume-steps span {
+  height: 8px;
+  background: var(--ink);
+  opacity: 0.25;
+}
+.volume-steps span[data-filled="true"] {
+  opacity: 1;
+}
+.volume-meter input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.duration-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+#base .original-breath-setup .duration-choices button {
+  min-height: 44px;
+  line-height: 1.2;
+  margin: 0;
+  border-bottom: 2px solid var(--line);
+}
+#base .original-breath-setup .duration-choices button::after {
+  content: none;
+}
+#base .original-breath-setup .duration-choices button[aria-pressed="true"] {
+  border-bottom-color: var(--ink);
+}
+.duration-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.duration-entry input {
+  width: min(40%, 7rem);
+  min-height: 44px;
+  padding: 0 5px;
+  text-align: center;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  appearance: textfield;
+}
+.duration-entry[data-selected="true"] input {
+  border-bottom-color: var(--ink);
+}
+.duration-entry input::-webkit-inner-spin-button {
+  appearance: none;
+}
+#breath-duration-error {
+  margin: 4px 0;
+  text-align: center;
+}
+.original-breath-setup .breath-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.original-breath-setup .breath-row p {
+  margin: 1em 0;
+  font: inherit;
+}
+.original-breath-stage {
+  position: relative;
+  height: 75svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.original-breath-stage .breath-phase {
+  position: absolute;
+  bottom: 10%;
+  font-size: 2em;
+  line-height: 1.5;
+  margin: 0.67em 0;
+  text-align: center;
+  transition: opacity 0.65s;
+}
+.original-breath-stage .breath-phase.quiet-phase {
+  opacity: 0;
+}
+.original-breath-stage .stat-cards {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+.original-breath-stage .stat-card {
+  box-sizing: content-box;
+  background: #1d1d1d;
+  color: #fff;
+  border-radius: 9px;
+  width: 110px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 7px;
+  gap: 7px;
+}
+.original-breath-stage .timer {
+  width: 80px;
+}
+.original-breath-stage .breaths-good-job {
+  text-align: center;
+}
+.breath-finish {
+  transition: opacity 0.65s;
+}
+.breath-finish.faded {
+  opacity: 0;
+  pointer-events: none;
+}
+.original-breath-stage.quiet-controls {
+  cursor: none;
+}
+@media (max-width: 700px) {
+  .original-breath-setup .breathe-form {
+    padding: clamp(8px, 3svh, 24px) 12px 24px;
+  }
+  .original-breath-setup .breathe-form-wrapper {
+    min-height: 0;
+  }
+  .original-breath-setup h1 {
+    margin: 0.55em 0 0.35em;
+  }
+  .original-breath-setup .breathe-form-group {
+    margin: 4px 0;
+  }
+  #base .original-breath-setup button,
+  .original-breath-setup .breath-row p {
+    margin: 0.65em 0;
+  }
+  .original-breath-stage .breath-phase {
+    font-size: 1.8em;
+  }
+}
+@media (max-height: 590px) {
+  .original-breath-stage .circle-container {
+    max-width: 30svh;
+  }
+  .original-breath-stage .breath-phase {
+    bottom: 0;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-finish,
+  .original-breath-stage .breath-phase {
+    transition: none;
+  }
+}

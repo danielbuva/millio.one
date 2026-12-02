@@ -1,0 +1,13 @@
+.git
+.github
+.agents
+.convex
+.env*
+!.env.example
+node_modules
+.next
+playwright-report
+test-results
+*.tsbuildinfo
+docs/evidence/*.jpg
+docs/evidence/*.png

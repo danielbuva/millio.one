@@ -3,3 +3,13 @@ node_modules
 build
 .DS_Store
 *.db
+.next/
+.env.*
+!.env.example
+.vercel/
+.convex/
+playwright-report/
+test-results/
+*.tsbuildinfo
+__pycache__/
+*.pyc

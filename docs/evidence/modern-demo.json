@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02T05:13:03.107Z",
+  "browser": "159.0.8154.6",
+  "viewport": "1440x1000",
+  "route": "/demo",
+  "samples": [
+    {
+      "fcp": 68,
+      "lcp": 68,
+      "cls": 0,
+      "load": 122,
+      "jsBytes": 671353
+    },
+    {
+      "fcp": 28,
+      "lcp": 28,
+      "cls": 0,
+      "load": 62,
+      "jsBytes": 671353
+    },
+    {
+      "fcp": 28,
+      "lcp": 28,
+      "cls": 0,
+      "load": 55,
+      "jsBytes": 671353
+    },
+    {
+      "fcp": 36,
+      "lcp": 36,
+      "cls": 0,
+      "load": 69,
+      "jsBytes": 671353
+    },
+    {
+      "fcp": 32,
+      "lcp": 32,
+      "cls": 0,
+      "load": 79,
+      "jsBytes": 671353
+    }
+  ]
+}

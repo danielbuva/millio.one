@@ -1,0 +1,226 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { EntryKind, JournalEntry } from "@/convex/model";
+import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
+import { demoEntries } from "@/lib/journal/demo";
+import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
+import { checkContent } from "@/convex/journalRules";
+import { contentOf, matches } from "@/lib/journal/queue";
+import { type Journal, JournalContext } from "./context";
+
+const key = "millio.demo.tab.v1";
+const blank: DemoState = { entries: [], drafts: [] };
+
+const showDemoMoods = () => {};
+
+export function DemoJournalProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState(blank);
+  const current = useRef(blank);
+  const [focusedId, focusEntry] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [unreadable, setUnreadable] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState<{ text: string; kind?: EntryKind }>({
+    text: "",
+  });
+  const [limit, setLimit] = useState(24);
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem(key);
+      current.current =
+        saved === null
+          ? { entries: demoEntries(new Date()), drafts: [] }
+          : readDemoSession(saved);
+      if (saved === null)
+        sessionStorage.setItem(key, JSON.stringify(current.current));
+    } catch {
+      if (saved !== null) setUnreadable(saved);
+      else current.current = { entries: demoEntries(new Date()), drafts: [] };
+      setFailed(true);
+    }
+    setState(current.current);
+    setReady(true);
+  }, []);
+
+  function change(next: DemoState) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+      setFailed(false);
+    } catch {
+      setFailed(true);
+      throw new Error(
+        "Your browser could not save this demo. Keep this page open and free some device space.",
+      );
+    }
+    current.current = next;
+    setState(next);
+  }
+  function replace(rows: JournalEntry[], entry: JournalEntry) {
+    return [entry, ...rows.filter((e) => e.entryId !== entry.entryId)];
+  }
+  function withoutDraft(id: string) {
+    return current.current.drafts.filter((d) => d.entryId !== id);
+  }
+  const filtered = state.entries
+    .filter((e) => matches(e, filter.text, filter.kind))
+    .sort((a, b) => b.occurredAt - a.occurredAt);
+  const [today, setToday] = useState(() => dayWindow(new Date()));
+  useEffect(() => {
+    function refresh() {
+      const next = dayWindow(new Date());
+      setToday((old) => (old.from === next.from ? old : next));
+    }
+    const timer = setTimeout(refresh, Math.max(1, today.to - Date.now()));
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [today.to]);
+  const { from, to } = moodWindow(new Date(today.to - 1));
+  const allMoods = state.entries.flatMap((entry) =>
+    entry.mood === undefined ? [] : [entry.mood - 1],
+  );
+  const journal: Journal = {
+    mode: "demo",
+    hasDailyToday: state.entries.some((e) => inWindow(e, "daily", today)),
+    hasNightlyToday: state.entries.some((e) => inWindow(e, "nightly", today)),
+    todayLoading: !ready,
+    lifetimeMood: ready
+      ? {
+          count: allMoods.length,
+          mean: allMoods.length
+            ? allMoods.reduce((sum, n) => sum + n, 0) / allMoods.length
+            : null,
+        }
+      : undefined,
+    entries: filtered.slice(0, limit),
+    drafts: state.drafts,
+    loading: !ready,
+    more: filtered.length > limit,
+    durable: true,
+    conflicts: [],
+    moods: state.entries
+      .flatMap((e) =>
+        e.mood !== undefined && e.occurredAt >= from && e.occurredAt < to
+          ? [
+              {
+                entryId: e.entryId,
+                timeZone: e.timeZone,
+                occurredAt: e.occurredAt,
+                mood: e.mood,
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => a.occurredAt - b.occurredAt),
+    moodsTruncated: false,
+    moodsLoading: !ready,
+    setMoodsVisible: showDemoMoods,
+    pendingCount: 0,
+    status: failed ? "error" : ready ? "local" : "loading",
+    loadMore() {
+      setLimit((n) => n + 24);
+    },
+    setFilter(text, kind) {
+      setFilter((old) =>
+        old.text === text && old.kind === kind ? old : { text, kind },
+      );
+      setLimit(24);
+    },
+    async save(entry) {
+      checkContent(contentOf(entry));
+      const prior = current.current.entries.find(
+        (e) => e.entryId === entry.entryId,
+      );
+      if ((prior?.version ?? 0) !== entry.version)
+        throw new Error(
+          "This entry changed. Keep your draft and reopen the latest version.",
+        );
+      change({
+        entries: replace(current.current.entries, {
+          ...entry,
+          version: entry.version + 1,
+          updatedAt: Date.now(),
+        }),
+        drafts: withoutDraft(entry.entryId),
+      });
+    },
+    async remove(entry) {
+      change({
+        entries: current.current.entries.filter(
+          (e) => e.entryId !== entry.entryId,
+        ),
+        drafts: withoutDraft(entry.entryId),
+      });
+    },
+    async saveDraft(entry) {
+      change({
+        ...current.current,
+        drafts: replace(current.current.drafts, entry),
+      });
+    },
+    async discardDraft(id) {
+      change({ ...current.current, drafts: withoutDraft(id) });
+    },
+    focusEntry,
+    focused: {
+      id: focusedId,
+      entry: ready
+        ? (state.entries.find((e) => e.entryId === focusedId) ?? null)
+        : undefined,
+    },
+    async exportEntries() {
+      return [...current.current.entries];
+    },
+    retry() {
+      try {
+        change(current.current);
+      } catch {
+        setFailed(true);
+      }
+    },
+    async resolve() {},
+    async setDurable() {},
+    async prepareLogout() {
+      return "cleared";
+    },
+  };
+  if (unreadable !== null)
+    return (
+      <main className="account-main">
+        <h1>This demo session could not be opened.</h1>
+        <p>
+          You can download the saved session text and open a fresh sample
+          journal in a new tab.
+        </p>
+        <button
+          type="button"
+          className="account-secondary"
+          onClick={() => {
+            const url = URL.createObjectURL(
+              new Blob([unreadable], { type: "text/plain" }),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "millio-demo-session.txt";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        >
+          Download session text
+        </button>
+        <a href="/demo" target="_blank" rel="noopener noreferrer">
+          Open a fresh demo
+        </a>
+      </main>
+    );
+  return (
+    <JournalContext.Provider value={journal}>
+      {children}
+    </JournalContext.Provider>
+  );
+}

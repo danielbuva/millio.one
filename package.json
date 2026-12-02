@@ -1,25 +1,50 @@
 {
-  "name": "millio.one",
-  "version": "1.0.0",
-  "description": "millio one",
-  "main": "",
-  "scripts": {
-    "render-postbuild": "npm run build --prefix frontend",
-    "install": "npm --prefix backend install backend && npm --prefix frontend install frontend",
-    "dev:backend": "npm install --prefix backend start",
-    "sequelize": "npm run --prefix backend sequelize",
-    "sequelize-cli": "npm run --prefix backend sequelize-cli",
-    "start": "npm start --prefix backend",
-    "build": "npm run --prefix backend build"
+  "name": "millio-one",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A quiet journal for moods, reflections, and breathing.",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24 <27"
   },
-  "keywords": [
-    "millio one",
-    "millio",
-    "one"
-  ],
-  "author": "dani",
-  "license": "ISC",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "backend": "convex dev",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome lint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "evidence": "MILLIO_CAPTURE=1 playwright test tests/e2e/evidence.spec.ts --project=desktop",
+    "backend:local": "node scripts/local-backend.mjs"
+  },
+  "dependencies": {
+    "@convex-dev/auth": "2.1.0",
+    "@convex-dev/resend": "0.2.10",
+    "@fontsource-variable/dm-sans": "5.3.0",
+    "convex": "1.51.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "convex>ws": "8.23.1"
+    }
+  },
   "devDependencies": {
-    "@types/csurf": "^1.11.2"
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.9",
+    "@edge-runtime/vm": "5.0.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "convex-test": "0.0.75",
+    "fake-indexeddb": "6.2.8",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   }
 }

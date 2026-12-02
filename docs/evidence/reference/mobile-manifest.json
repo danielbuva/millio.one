@@ -1,0 +1,383 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "utc": "2023-08-20T18:08:00Z",
+  "locale": "en-US",
+  "timeZone": "America/Los_Angeles",
+  "shots": [
+    {
+      "scene": "landing-eye-only",
+      "path": "/",
+      "headings": []
+    },
+    {
+      "scene": "landing-eye",
+      "path": "/",
+      "headings": []
+    },
+    {
+      "scene": "landing-title",
+      "path": "/",
+      "headings": [
+        "millio one.Build better habits and take care of your mental well-being"
+      ]
+    },
+    {
+      "scene": "signup",
+      "path": "/",
+      "headings": [
+        "signup"
+      ]
+    },
+    {
+      "scene": "login",
+      "path": "/login",
+      "headings": [
+        "login"
+      ]
+    },
+    {
+      "scene": "login-error",
+      "path": "/login",
+      "headings": [
+        "login"
+      ]
+    },
+    {
+      "scene": "home",
+      "path": "/home",
+      "headings": [
+        "good morning."
+      ]
+    },
+    {
+      "scene": "mood",
+      "path": "/mood",
+      "headings": [
+        "neutral mood."
+      ]
+    },
+    {
+      "scene": "journey",
+      "path": "/journey",
+      "headings": [
+        "journey.",
+        "friday, July 21",
+        "thursday, July 20",
+        "wednesday, July 19",
+        "tuesday, July 18",
+        "monday, July 17",
+        "sunday, July 16",
+        "saturday, July 15",
+        "friday, July 14",
+        "thursday, July 13",
+        "wednesday, July 12"
+      ]
+    },
+    {
+      "scene": "morning-detail",
+      "path": "/journey/morning/10",
+      "headings": [
+        "morning."
+      ]
+    },
+    {
+      "scene": "evening-detail",
+      "path": "/journey/evening/10",
+      "headings": [
+        "evening."
+      ]
+    },
+    {
+      "scene": "mood-detail",
+      "path": "/journey/mood/10",
+      "headings": [
+        "rejected."
+      ]
+    },
+    {
+      "scene": "breathing-detail",
+      "path": "/journey/breathe/20",
+      "headings": [
+        "breathe."
+      ]
+    },
+    {
+      "scene": "signup-name",
+      "path": "/",
+      "headings": [
+        "what's your name?"
+      ]
+    },
+    {
+      "scene": "signup-focus",
+      "path": "/",
+      "headings": [
+        "anything you'd like to focus on?"
+      ]
+    },
+    {
+      "scene": "you",
+      "path": "/you",
+      "headings": [
+        "you."
+      ]
+    },
+    {
+      "scene": "you-muted",
+      "path": "/you",
+      "headings": [
+        "you."
+      ]
+    },
+    {
+      "scene": "about",
+      "path": "/about",
+      "headings": [
+        "about."
+      ]
+    },
+    {
+      "scene": "journey-empty",
+      "path": "/journey",
+      "headings": [
+        "journey.",
+        "begin your journey."
+      ]
+    },
+    {
+      "scene": "morning-01-sleep",
+      "path": "/morning/check-in",
+      "headings": [
+        "how was your sleep? hi"
+      ]
+    },
+    {
+      "scene": "morning-02-motivation",
+      "path": "/morning/check-in",
+      "headings": [
+        "how motivated are you? hi"
+      ]
+    },
+    {
+      "scene": "morning-03-focus",
+      "path": "/morning/check-in",
+      "headings": [
+        "what's today's main focus?"
+      ]
+    },
+    {
+      "scene": "morning-04-writing",
+      "path": "/morning/check-in",
+      "headings": [
+        "How do thunderstorms make you feel?"
+      ]
+    },
+    {
+      "scene": "morning-05-gratitude",
+      "path": "/morning/check-in",
+      "headings": [
+        "What is your most memorable day?"
+      ]
+    },
+    {
+      "scene": "morning-06-complete",
+      "path": "/morning/check-in",
+      "headings": [
+        "good job!"
+      ]
+    },
+    {
+      "scene": "evening-01-rest",
+      "path": "/evening/check-in",
+      "headings": [
+        "how well rested did you feel today?"
+      ]
+    },
+    {
+      "scene": "evening-02-stress",
+      "path": "/evening/check-in",
+      "headings": [
+        "how stressful was your day?hi"
+      ]
+    },
+    {
+      "scene": "evening-03-productivity",
+      "path": "/evening/check-in",
+      "headings": [
+        "how productive did you feel today?"
+      ]
+    },
+    {
+      "scene": "evening-04-feelings",
+      "path": "/evening/check-in",
+      "headings": [
+        "how would you describe how you are feeling?"
+      ]
+    },
+    {
+      "scene": "evening-05-topics",
+      "path": "/evening/check-in",
+      "headings": [
+        "which of these might be influencing your feelings?"
+      ]
+    },
+    {
+      "scene": "evening-06-summary",
+      "path": "/evening/check-in",
+      "headings": [
+        "summarize your day."
+      ]
+    },
+    {
+      "scene": "evening-07-writing",
+      "path": "/evening/check-in",
+      "headings": [
+        "What kind of nature did you see or hear today?"
+      ]
+    },
+    {
+      "scene": "evening-08-complete",
+      "path": "/evening/check-in",
+      "headings": [
+        "good job!"
+      ]
+    },
+    {
+      "scene": "mood-01-rating",
+      "path": "/mood/check-in",
+      "headings": [
+        "how are you feeling?"
+      ]
+    },
+    {
+      "scene": "mood-02-feelings",
+      "path": "/mood/check-in",
+      "headings": [
+        "how would you describe how you are feeling?"
+      ]
+    },
+    {
+      "scene": "mood-03-influence",
+      "path": "/mood/check-in",
+      "headings": [
+        "what's going on, what's making you feel calm?"
+      ]
+    },
+    {
+      "scene": "mood-04-writing",
+      "path": "/mood/check-in",
+      "headings": [
+        "Think how nature is bringing the feeling of being calm"
+      ]
+    },
+    {
+      "scene": "mood-05-response",
+      "path": "/mood/check-in",
+      "headings": [
+        "calm and collected."
+      ]
+    },
+    {
+      "scene": "mood-06-gratitude",
+      "path": "/mood/check-in",
+      "headings": [
+        "What is the best thing that happened today?"
+      ]
+    },
+    {
+      "scene": "mood-07-complete",
+      "path": "/mood/check-in",
+      "headings": [
+        "good job!"
+      ]
+    },
+    {
+      "scene": "mood-08-breathing-invitation",
+      "path": "/mood/check-in",
+      "headings": [
+        "would you like to do a breathing exercise?"
+      ]
+    },
+    {
+      "scene": "breathing-settings",
+      "path": "/breathe",
+      "headings": [
+        "breathe."
+      ]
+    },
+    {
+      "scene": "breathing-bowl-easter-egg",
+      "path": "/breathe",
+      "headings": [
+        "breathe."
+      ]
+    },
+    {
+      "scene": "breathing-active",
+      "path": "/breathe/now",
+      "headings": [
+        "get comfortable"
+      ]
+    },
+    {
+      "scene": "breathing-inhale",
+      "path": "/breathe/now",
+      "headings": [
+        "inhale"
+      ]
+    },
+    {
+      "scene": "breathing-hold",
+      "path": "/breathe/now",
+      "headings": [
+        "hold"
+      ]
+    },
+    {
+      "scene": "breathing-exhale",
+      "path": "/breathe/now",
+      "headings": [
+        "exhale"
+      ]
+    },
+    {
+      "scene": "breathing-complete",
+      "path": "/breathe/now",
+      "headings": [
+        "good job!"
+      ]
+    },
+    {
+      "scene": "morning-edit",
+      "path": "/journey/morning/edit",
+      "headings": [
+        "how was your sleep? hi"
+      ]
+    },
+    {
+      "scene": "confirm-delete",
+      "path": "/journey/morning/12",
+      "headings": [
+        "morning.",
+        "confirm delete."
+      ]
+    },
+    {
+      "scene": "signed-in-landing",
+      "path": "/",
+      "headings": [
+        "signed in as River."
+      ]
+    },
+    {
+      "scene": "not-found",
+      "path": "/reference-missing",
+      "headings": [
+        "page not found."
+      ]
+    }
+  ]
+}

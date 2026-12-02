@@ -1,0 +1,28 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!!frontend",
+      "!!backend",
+      "!!.next",
+      "!!convex/_generated",
+      "!!convex/_generated_ai",
+      "!!playwright-report",
+      "!!test-results",
+      "!!.convex",
+      "!!node_modules",
+      "!!.agents",
+      "!!docs/evidence/*.json"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "formatter": {
+    "indentStyle": "space"
+  }
+}
