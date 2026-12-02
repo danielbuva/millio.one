@@ -4,6 +4,10 @@ Millio One is a personal journal that turns one page at a time. A morning prepar
 
 Try the [restoration preview](https://millio-one-restored-review.vercel.app/demo). The demo starts with synthetic entries and uses the same screens as the authenticated journal. Its entries stay in the browser tab. [Side-by-side screenshots and verification](docs/evidence/README.md) · [Technical case study](docs/case-study.md)
 
+| The journal on desktop | Breathing on a phone |
+| --- | --- |
+| <img src="docs/evidence/restored/desktop-home.png" width="560" alt="Millio home in black with the original morning and evening artwork and page-turn arrows"> | <img src="docs/evidence/restored/mobile-breathing-inhale.png" width="200" alt="Millio’s animated breathing ring and inhale cue on a phone"> |
+
 ## Run it
 
 Use Node 24 and pnpm 10.34.5. The legacy migration tests also use Python 3.

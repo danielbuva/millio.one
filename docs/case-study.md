@@ -32,4 +32,6 @@ The restore drill recovers a snapshot into an isolated backend, obtains a new si
 
 ## What was measured
 
-The comparison uses matching desktop and mobile viewport dimensions and a fixed reference date. Screenshots compare the original cue and page composition, and acceptance tests exercise the actions behind them. The evidence report records the exact conditions and any deliberate differences such as responsive arrow rails and email-link authentication. Performance samples are local laboratory measurements. [Reproducible verification](evidence/README.md)
+The comparison uses matching desktop and mobile viewports and a fixed reference date. At desktop size the original home canvas measured 597 CSS pixels wide and the restoration measured 600. At phone size both arrows moved onto the screen. Local cold-context samples measured a median 148 ms to first paint for the original landing and 32 ms for the restoration. The restored landing loaded 482 KB of decoded JavaScript in that sample, up from 347 KB. Those results describe the opening scene on the test host. [Reproducible verification](evidence/README.md)
+
+The most valuable acceptance tests came from watching the old app. The left arrow on breathing setup returns to the entry that opened it. A failed write keeps the writer on their current question. Both details are easily missed when the workflow is described only as a set of screens.

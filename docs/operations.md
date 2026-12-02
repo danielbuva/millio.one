@@ -24,7 +24,7 @@ release_dir=$(mktemp -d)
 git archive HEAD | tar -x -C "$release_dir"
 cd "$release_dir"
 vercel link --project millio-one-restored-review --scope "$DEMO_TEAM" --yes
-vercel deploy --prod --scope "$DEMO_TEAM" --yes
+vercel deploy --prod --scope "$DEMO_TEAM" --build-env NEXT_TELEMETRY_DISABLED=1 --yes
 ```
 
 Here `--prod` promotes only the dedicated demo project's alias. Verify the alias with a signed-out browser, create a synthetic reflection and reload offline after the demo warms its cache. The manifest's start URL must be `/demo`, and `/journal` must redirect to the installation's sign-in availability page. Remove the temporary source directory and Vercel's generated local credentials after verification.
