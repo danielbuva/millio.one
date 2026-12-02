@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { type BreathSettings, phaseSeconds, totalMs } from "./session";
+import { type BreathSettings, phaseAt, totalMs } from "./session";
 
 type Sample = { elapsed: number; paused: boolean; done: boolean };
 const first: Sample = { elapsed: 0, paused: false, done: false };
@@ -12,7 +12,7 @@ export function useSessionClock(settings: BreathSettings) {
     resume: () => void;
   }>({ read: () => 0, finish: () => {}, resume: () => {} });
   const duration = totalMs(settings);
-  const phaseMs = phaseSeconds(settings.pace) * 1000;
+  const { pace } = settings;
   useEffect(() => {
     let bank = 0;
     let anchor: number | null = document.hidden ? null : performance.now();
@@ -33,11 +33,12 @@ export function useSessionClock(settings: BreathSettings) {
       }
       setSample({ elapsed, paused: !done && anchor === null, done });
       if (anchor !== null && !done) {
+        const phase = phaseAt(elapsed, pace);
         timer = setTimeout(
           tick,
           Math.max(
             1,
-            Math.min(phaseMs - (elapsed % phaseMs), duration - elapsed),
+            Math.min(phase.durationMs - phase.elapsedMs, duration - elapsed),
           ),
         );
       }
@@ -67,6 +68,6 @@ export function useSessionClock(settings: BreathSettings) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", suspend);
     };
-  }, [duration, phaseMs]);
+  }, [duration, pace]);
   return { ...sample, clock };
 }

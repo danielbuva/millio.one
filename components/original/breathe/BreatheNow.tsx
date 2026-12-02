@@ -9,10 +9,10 @@ import {
   breathCount,
   type BreathSettings,
   canRecord,
+  closingPrompt,
   formatDuration,
   phaseAt,
   phaseSeconds,
-  showPhasePrompt,
 } from "./session";
 import type { useChime } from "./use-chime";
 import { useControls } from "./use-controls";
@@ -29,6 +29,19 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
   const session = useSessionClock(settings);
   const { done, paused, elapsed, clock } = session;
   const phase = phaseAt(elapsed, settings.pace);
+  const [closingPromptExpired, setClosingPromptExpired] = useState(false);
+  const isClosingPrompt = phase.step >= closingPrompt.step;
+  const promptVisible =
+    paused ||
+    !isClosingPrompt ||
+    (phase.step === closingPrompt.step &&
+      phase.elapsedMs < closingPrompt.visibleMs &&
+      !closingPromptExpired);
+  const promptText = paused
+    ? "session paused"
+    : isClosingPrompt
+      ? closingPrompt.text
+      : phase.name;
   const visible = useControls(done || paused);
   const journal = useJournal();
   const commit = useRef(journal);
@@ -71,6 +84,13 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
     paused,
   ]);
   useEffect(() => () => audio.current.stop(), []);
+  useEffect(() => {
+    if (done || paused || phase.step !== closingPrompt.step) return;
+    const remaining = closingPrompt.visibleMs - phase.elapsedMs;
+    if (remaining <= 0) return;
+    const fade = setTimeout(() => setClosingPromptExpired(true), remaining);
+    return () => clearTimeout(fade);
+  }, [done, paused, phase.step, phase.elapsedMs]);
   useEffect(() => {
     if (!done) return;
     let mounted = true;
@@ -185,10 +205,10 @@ export function BreatheNow({ settings, chime, setup, journey }: Props) {
               paused={paused}
             />
             <h1
-              className={`breath-phase${paused || showPhasePrompt(phase.step) ? "" : " quiet-phase"}`}
+              className={`breath-phase${isClosingPrompt ? " closing-phase" : ""}${promptVisible ? "" : " quiet-phase"}`}
               aria-live="polite"
             >
-              {paused ? "session paused" : phase.name}
+              {promptText}
             </h1>
           </>
         )}

@@ -24,7 +24,7 @@ test("a hidden breathing session falls silent and resumes from the same phase", 
   await expect(
     page.getByRole("heading", { name: "get comfortable" }),
   ).toBeVisible();
-  await page.clock.fastForward(3200);
+  await page.clock.fastForward(3700);
   await expect(
     page.getByRole("heading", { name: "inhale", exact: true }),
   ).toBeVisible();

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { type Pace, phaseAt, phaseSeconds } from "./session";
+import { type Pace, phaseAt } from "./session";
 import "./circle.css";
 
 function Trace({
@@ -46,9 +46,8 @@ export function CirclePulse({
   pace: Pace;
   paused: boolean;
 }) {
-  const { index, step, progress } = phaseAt(elapsed, pace);
-  const sec = phaseSeconds(pace);
-  const at = progress * sec * 1000;
+  const { index, step, durationMs, elapsedMs: at } = phaseAt(elapsed, pace);
+  const sec = durationMs / 1000;
   const ready = index === -1;
   // The pulse and both half-circle traces share the phase clock. Restarting
   // a phase uses its actual elapsed offset, including after a hidden-tab pause.
