@@ -90,6 +90,12 @@
   display: grid;
   place-items: center;
 }
+.sit-done .sit-ring {
+  width: min(200px, 50vw, 28dvh);
+}
+.sit-done .sit-time {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+}
 .sit-ring:disabled {
   cursor: default;
 }
