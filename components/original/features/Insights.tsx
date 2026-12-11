@@ -125,7 +125,11 @@ export function Insights({
 
   // Totals are complete once the oldest open entry predates the window, or
   // there is nothing older. Otherwise say plainly what they cover.
-  const partial = journal.more && oldest !== undefined && oldest >= data.from;
+  // Offline, only the recent entries cached on this device are open and no
+  // further page can be fetched, so treat that cache the same way.
+  const offline = journal.mode === "private" && journal.status === "offline";
+  const partial =
+    (journal.more || offline) && oldest !== undefined && oldest >= data.from;
   const lead = (data.days[0].date.getDay() + 6) % 7;
   const loading = journal.loading && journal.entries.length === 0;
   const moodLabel =
@@ -158,13 +162,15 @@ export function Insights({
           {partial && (
             <p className="insight-lead" role="note">
               from your latest {journal.entries.length} entries.{" "}
-              <button
-                type="button"
-                className="original-plain-button insight-more"
-                onClick={journal.loadMore}
-              >
-                open older entries
-              </button>
+              {journal.more && (
+                <button
+                  type="button"
+                  className="original-plain-button insight-more"
+                  onClick={journal.loadMore}
+                >
+                  open older entries
+                </button>
+              )}
             </p>
           )}
           <dl className="insight-stats">
