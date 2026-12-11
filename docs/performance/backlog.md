@@ -25,12 +25,12 @@ Lab only: Chrome for Testing 158 on a Linux cloud host, production `next build` 
 | --- | --- | --- | --- | --- | --- |
 | P1 | Mobile node/listener growth during page turns | +6,562 nodes, +966 listeners after 60 turns (mobile only) | Memory, long sessions | Low | open |
 | P2 | Hydration gap on throttled mobile demo (FCP 752 → interactive 2,340 ms) | demo.cold `ready` | Startup latency | Medium | open |
-| P3 | Both home tile videos preload in full on load; Clouds.mp4 carries an unused 192 kbps audio track | 0.9–2.6 MB in the first 3 s on desktop | Bandwidth, battery | Low | open |
+| P3 | Both home tile videos preload in full on load; Clouds.mp4 carries an unused 192 kbps audio track | 0.9–2.6 MB in the first 3 s on desktop | Bandwidth, battery | Low | in review |
 | P4 | Page-turn and chime audio created lazily on first input | first sound p90 1.2 s on mobile | Perceived feedback latency | Low | open |
 | P5 | Light/dim theme flashes black on every full load (preference read after hydration) | code: `Layout` reads `localStorage` in an effect | Flicker | Low | open |
 | P6 | Demo route ships the Convex client and private session code | `/demo` chunk list includes convex 1.51 client | JS bytes, parse time | Low | open |
 | P7 | Code-split rarely first-used screens (breathing, reflections, entry reader, preferences) with idle/intent prefetch | 129 KB journal chunk loaded on boot | Startup JS | Medium | open |
-| P8 | `gong.wav` is 2.4 MB PCM; every other recording is compressed | ffprobe | Bandwidth, offline cache size | Low (transparent transcode) | open |
+| P8 | `gong.wav` is 2.4 MB PCM; every other recording is compressed | ffprobe | Bandwidth, offline cache size | Low (transparent transcode) | in review |
 | P9 | Hash navigation renders one task later than the input (hashchange hop) | turn p90 115 ms mobile | Input-to-feedback latency | Medium | open |
 | P10 | Private journal shows "Opening your journal…" until WebSocket auth + `users.me` round trips complete | code path `PrivateSession` | Startup latency for real users | Medium-high | open (needs local backend to measure) |
 | P11 | Journal context value and preferences context recreated each render, re-rendering every consumer | code | CPU per interaction | Low | open |
