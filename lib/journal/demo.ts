@@ -138,8 +138,51 @@ const scenes: ReadonlyArray<[topic: string, feeling: string, second: string]> =
     ],
   ];
 
+// Free writing and a quiet sit, so the shelf pages have something to show.
+function shelfEntries(now: Date, timeZone: string): JournalEntry[] {
+  const at = (days: number, hour: number) => {
+    const date = new Date(now);
+    date.setDate(date.getDate() - days);
+    date.setHours(hour, 40, 0, 0);
+    return date.getTime();
+  };
+  const note = at(2, 22);
+  const sit = at(3, 7);
+  return [
+    {
+      entryId: "demo-note-1",
+      version: 1,
+      updatedAt: note,
+      occurredAt: note,
+      timeZone,
+      kind: "note",
+      title: "",
+      body: "Couldn't sleep, so I wrote instead. The radiator ticks like a slow clock. I keep thinking about how little of today I'll remember, and how that's fine. Tomorrow: fewer tabs, more windows.",
+      answers: [],
+    },
+    {
+      entryId: "demo-sit-1",
+      version: 1,
+      updatedAt: sit,
+      occurredAt: sit,
+      timeZone,
+      kind: "meditation",
+      title: "",
+      body: "",
+      answers: [],
+      durationSeconds: 600,
+    },
+  ];
+}
+
 export function demoEntries(now: Date): JournalEntry[] {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return [...guidedEntries(now, timeZone), ...shelfEntries(now, timeZone)].sort(
+    (a, b) => b.occurredAt - a.occurredAt,
+  );
+}
+
+function guidedEntries(now: Date, timeZone: string): JournalEntry[] {
   return memories.map(([days, kind, title, body, mood], i) => {
     const date = new Date(now);
     date.setDate(date.getDate() - Math.max(1, days));

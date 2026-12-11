@@ -4,6 +4,8 @@ import type { JournalEntry } from "@/convex/model";
 import type { Journal } from "@/hooks/journal/context";
 import Moon from "./icons/Entry/Moon";
 import Sun from "./icons/Entry/Sun";
+import Pen from "./icons/Entry/Pen";
+import Timer from "./icons/Entry/Timer";
 import Windmill from "./icons/Entry/Windmill";
 import Feeling0 from "./icons/Moods/Feeling0";
 import Feeling1 from "./icons/Moods/Feeling1";
@@ -35,6 +37,10 @@ function EntryIcon({ entry }: { entry: JournalEntry }) {
       return <Moon />;
     case "breathing":
       return <Windmill />;
+    case "meditation":
+      return <Timer />;
+    case "note":
+      return <Pen />;
     case "mood": {
       const Face = faces[(entry.mood ?? 3) - 1] ?? Feeling2;
       return <Face sm />;
@@ -45,13 +51,19 @@ function EntryIcon({ entry }: { entry: JournalEntry }) {
 function Entry({ entry }: { entry: JournalEntry }) {
   const isBreathing = entry.kind === "breathing";
   const isMood = entry.kind === "mood";
+  const isStill = entry.kind === "meditation";
   const feeling = entry.reflection?.description[0];
   const type = isBreathing
     ? "breathing"
     : isMood
       ? "mood check-in"
-      : "reflection";
-  const subtitle = isBreathing
+      : isStill
+        ? "meditation"
+        : entry.kind === "note"
+          ? "journal"
+          : "reflection";
+  const subtitle =
+    isBreathing || isStill || entry.kind === "note"
     ? ""
     : isMood
       ? feeling
@@ -61,7 +73,9 @@ function Entry({ entry }: { entry: JournalEntry }) {
   const breaths = isBreathing ? breathCount(entry) : 0;
   const description = isBreathing
     ? `${breaths} ${breaths === 1 ? "breath" : "breaths"} in ${durationText(entry.durationSeconds ?? 0)}`
-    : entry.answers[0]?.response || entry.body;
+    : isStill
+      ? `you sat for ${durationText(entry.durationSeconds ?? 0)}`
+      : entry.answers[0]?.response || entry.body;
 
   return (
     <a href={`#${entryHash(entry.entryId)}`} className="entry">
@@ -107,7 +121,11 @@ export function Journey({
   journal,
   go,
   now,
+  onPageUp,
+  onPageDown,
 }: {
+  onPageUp?: () => void;
+  onPageDown?: () => void;
   journal: Journal;
   go: (page: string) => void;
   now: Date;
@@ -124,6 +142,10 @@ export function Journey({
     <PageWrapper
       onPageLeft={() => go("mood")}
       onPageRight={() => go("home")}
+      onPageUp={onPageUp}
+      onPageDown={onPageDown}
+      hideUp
+      downLabel="turn down to write, sit and insights"
       scrollLayout={{
         label: "journal entries",
         header: (
@@ -201,6 +223,9 @@ export function Journey({
             </a>
             <a className="auth-link call" href="#breathe">
               breathe+
+            </a>
+            <a className="auth-link call" href="#write">
+              write+
             </a>
           </div>
         </>

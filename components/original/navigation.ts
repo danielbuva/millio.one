@@ -1,4 +1,4 @@
-export type PageDirection = "left" | "right";
+export type PageDirection = "left" | "right" | "up" | "down";
 
 const reservedTarget = [
   "input",
@@ -16,8 +16,8 @@ const reservedTarget = [
   "[role=dialog]",
 ].join(",");
 
-export function pageDirection(event: KeyboardEvent): PageDirection | null {
-  if (
+function ignored(event: KeyboardEvent) {
+  return (
     event.defaultPrevented ||
     event.isComposing ||
     event.repeat ||
@@ -26,9 +26,11 @@ export function pageDirection(event: KeyboardEvent): PageDirection | null {
     event.metaKey ||
     event.shiftKey ||
     (event.target instanceof Element && event.target.closest(reservedTarget))
-  ) {
-    return null;
-  }
+  );
+}
+
+export function pageDirection(event: KeyboardEvent): PageDirection | null {
+  if (ignored(event)) return null;
   switch (event.key) {
     case "ArrowLeft":
       return "left";
@@ -38,4 +40,17 @@ export function pageDirection(event: KeyboardEvent): PageDirection | null {
     default:
       return null;
   }
+}
+
+// Up and Down turn the page vertically, unless a scroll pane has focus and
+// the reader is using the keys to scroll it.
+export function verticalDirection(event: KeyboardEvent): PageDirection | null {
+  if (
+    ignored(event) ||
+    (event.target instanceof Element && event.target.closest(".book-scroll"))
+  )
+    return null;
+  if (event.key === "ArrowUp") return "up";
+  if (event.key === "ArrowDown") return "down";
+  return null;
 }

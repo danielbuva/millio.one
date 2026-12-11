@@ -6,6 +6,10 @@ import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
 import { Breathe } from "./breathe/Breathe";
+import { Insights } from "./features/Insights";
+import { shelfLevel, shelfNeighbour, slideBetween } from "./features/shelf";
+import { Sit } from "./features/Sit";
+import { Write } from "./features/Write";
 import { EntryReader } from "./EntryReader";
 import UserMenu from "./icons/UserMenu";
 import { JournalHome, MoodOverview } from "./JournalHome";
@@ -23,7 +27,7 @@ const reflectionPages = {
   "mood/check-in": "mood",
 } as const;
 
-type ReflectionKind = Exclude<EntryKind, "breathing">;
+type ReflectionKind = Extract<EntryKind, "daily" | "nightly" | "mood">;
 function reflectionFor(page: string): ReflectionKind | undefined {
   if (
     page === "morning/check-in" ||
@@ -65,6 +69,9 @@ export function JournalBook() {
   const [now, setNow] = useState<Date | null>(null);
   const [pace, setPace] = useState<number>();
   const [page, setPage] = useState("home");
+  const [slide, setSlide] = useState<"up" | "down" | null>(null);
+  // The journal page to return to when the shelf wraps around.
+  const journalPage = useRef("home");
   const activeDraft = useRef<DraftWriter | null>(null);
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
@@ -112,6 +119,9 @@ export function JournalBook() {
       ) {
         profileOrigin.current = acceptedPage;
       }
+      if (shelfLevel(acceptedPage) === 0 && shelfLevel(nextPage) !== 0)
+        journalPage.current = acceptedPage;
+      setSlide(slideBetween(acceptedPage, nextPage));
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
       setPage(nextPage);
@@ -142,7 +152,7 @@ export function JournalBook() {
     return () => focusEntry(null);
   }, [focusEntry, entryId]);
   useEffect(() => {
-    setMoodsVisible(page === "mood");
+    setMoodsVisible(page === "mood" || page === "insights");
     return () => setMoodsVisible(false);
   }, [setMoodsVisible, page]);
   useEffect(() => {
@@ -164,10 +174,43 @@ export function JournalBook() {
   const kind = reflectionFor(page);
   const edit = page.startsWith("edit/") ? (draft ?? historical) : undefined;
 
+  const vertical = (from: string) => ({
+    onPageUp: () => go(shelfNeighbour(from, "up", journalPage.current)),
+    onPageDown: () => go(shelfNeighbour(from, "down", journalPage.current)),
+  });
+
   function screen() {
+    if (page === "write") {
+      const { onPageUp, onPageDown } = vertical("write");
+      return (
+        <Write
+          key="write"
+          registerWriter={registerWriter}
+          onUp={onPageUp}
+          onDown={onPageDown}
+        />
+      );
+    }
+    if (page === "sit") {
+      const { onPageUp, onPageDown } = vertical("sit");
+      return <Sit onUp={onPageUp} onDown={onPageDown} />;
+    }
+    if (page === "insights") {
+      const { onPageUp, onPageDown } = vertical("insights");
+      return journal.loading && journal.entries.length === 0 ? (
+        <LoadingPage />
+      ) : (
+        <Insights
+          onUp={onPageUp}
+          onDown={onPageDown}
+          now={now ?? new Date()}
+        />
+      );
+    }
     if (page === "home") {
       return (
         <JournalHome
+          {...vertical("home")}
           name={demo ? undefined : owner?.displayName}
           now={now}
           go={go}
@@ -179,6 +222,7 @@ export function JournalBook() {
     if (page === "mood") {
       return (
         <MoodOverview
+          {...vertical("mood")}
           average={journal.lifetimeMood?.mean ?? null}
           loading={journal.lifetimeMood === undefined}
           go={go}
@@ -186,7 +230,14 @@ export function JournalBook() {
       );
     }
     if (page === "journey")
-      return <Journey journal={journal} go={go} now={now ?? new Date(0)} />;
+      return (
+        <Journey
+          {...vertical("journey")}
+          journal={journal}
+          go={go}
+          now={now ?? new Date(0)}
+        />
+      );
     if (page === "you")
       return (
         <You
@@ -236,7 +287,18 @@ export function JournalBook() {
         />
       );
     }
-    if (edit && edit.kind !== "breathing") {
+    if (edit?.kind === "note") {
+      return (
+        <Write
+          key={edit.entryId}
+          entry={edit}
+          registerWriter={registerWriter}
+          onExit={() => go(edit.version ? entryHash(edit.entryId) : "write")}
+          onSaved={() => go(entryHash(edit.entryId))}
+        />
+      );
+    }
+    if (edit && (edit.kind === "daily" || edit.kind === "nightly" || edit.kind === "mood")) {
       return (
         <Reflection
           key={edit.entryId}
@@ -260,6 +322,7 @@ export function JournalBook() {
             setPace(newPace);
             go("breathe");
           }}
+          onSitAgain={() => go("sit")}
         />
       );
     }
@@ -291,7 +354,16 @@ export function JournalBook() {
   return (
     <div className="journal-book">
       {showPerson && <UserMenu href="#you" />}
-      {screen()}
+      {shelfLevel(page) === null ? (
+        screen()
+      ) : (
+        <div
+          key={page}
+          className={`vertical-page${slide ? ` slide-${slide}` : ""}`}
+        >
+          {screen()}
+        </div>
+      )}
       {page !== "breathe/now" && (
         <div className="original-sync">
           <SyncNotice journal={journal} />

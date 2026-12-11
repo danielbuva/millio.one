@@ -49,6 +49,8 @@ const ritualNames = {
   nightly: "evening",
   mood: "mood",
   breathing: "breathe",
+  note: "write",
+  meditation: "sit",
 } as const;
 export function ritualName(entry: JournalEntry) {
   return ritualNames[entry.kind];
@@ -72,6 +74,7 @@ export function durationText(seconds: number) {
 }
 
 export function entryTags(entry: JournalEntry) {
+  if (entry.kind === "note" || entry.kind === "meditation") return [];
   const detail = entry.reflection;
   const ratings =
     entry.kind === "daily"

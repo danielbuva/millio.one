@@ -10,7 +10,12 @@ import {
 } from "react";
 import ArrowLeft from "./icons/ArrowLeft";
 import ArrowRight from "./icons/ArrowRight";
-import { pageDirection, type PageDirection } from "./navigation";
+import ArrowVertical from "./icons/ArrowVertical";
+import {
+  pageDirection,
+  type PageDirection,
+  verticalDirection,
+} from "./navigation";
 import { useBookScroll } from "./use-book-scroll";
 import "@/styles/original/layout.css";
 
@@ -162,6 +167,13 @@ interface PageWrapperProps {
   onPageRight?: () => void | Promise<void>;
   leftLabel?: string;
   rightLabel?: string;
+  /** Vertical pages: the features stacked above and below the journal. */
+  onPageUp?: () => void;
+  onPageDown?: () => void;
+  upLabel?: string;
+  downLabel?: string;
+  hideUp?: boolean;
+  disabledVertical?: boolean;
 }
 
 export function PageWrapper({
@@ -176,6 +188,12 @@ export function PageWrapper({
   onPageRight,
   leftLabel = "turn page left",
   rightLabel = "turn page right",
+  onPageUp,
+  onPageDown,
+  upLabel = "turn page up",
+  downLabel = "turn page down",
+  hideUp,
+  disabledVertical,
 }: PageWrapperProps) {
   const { playTurn, direction, animate } = useMillioPreferences();
   const turning = useRef(false);
@@ -185,11 +203,22 @@ export function PageWrapper({
   );
   const leftBlocked = !onPageLeft || disabledLeft || hideLeft;
   const rightBlocked = !onPageRight || disabledRight || hideRight;
+  const blocked: Record<PageDirection, boolean> = {
+    left: Boolean(leftBlocked),
+    right: Boolean(rightBlocked),
+    up: !onPageUp || Boolean(disabledVertical),
+    down: !onPageDown || Boolean(disabledVertical),
+  };
+  const actions = {
+    left: onPageLeft,
+    right: onPageRight,
+    up: onPageUp,
+    down: onPageDown,
+  };
 
   function turn(side: PageDirection) {
-    if (turning.current || (side === "left" ? leftBlocked : rightBlocked))
-      return;
-    const action = side === "left" ? onPageLeft : onPageRight;
+    if (turning.current || blocked[side]) return;
+    const action = actions[side];
     setTurnError(false);
     animate(side);
     playTurn();
@@ -204,8 +233,8 @@ export function PageWrapper({
 
   useEffect(() => {
     function fromKeyboard(event: KeyboardEvent) {
-      const side = pageDirection(event);
-      if (side && !(side === "left" ? leftBlocked : rightBlocked)) {
+      const side = pageDirection(event) ?? verticalDirection(event);
+      if (side && !blocked[side]) {
         event.preventDefault();
         turn(side);
       }
@@ -213,6 +242,25 @@ export function PageWrapper({
     document.addEventListener("keydown", fromKeyboard);
     return () => document.removeEventListener("keydown", fromKeyboard);
   });
+
+  function verticalArrow(side: "up" | "down") {
+    const handler = side === "up" ? onPageUp : onPageDown;
+    if (!handler || (side === "up" && hideUp)) return null;
+    return (
+      <button
+        type="button"
+        className={`page-arrow-vertical ${side}-arrow${direction === side ? ` page-turn-${side}` : ""}`}
+        data-page-turn={side}
+        aria-label={side === "up" ? upLabel : downLabel}
+        disabled={blocked[side]}
+        onClick={() => turn(side)}
+      >
+        <ArrowVertical up={side === "up"} />
+      </button>
+    );
+  }
+  const up = verticalArrow("up");
+  const down = verticalArrow("down");
 
   return (
     <div
@@ -236,6 +284,7 @@ export function PageWrapper({
               className="book-header"
               inert={Boolean(scrollLayout.overlay)}
             >
+              {up}
               {scrollLayout.header}
             </header>
             <section
@@ -250,11 +299,16 @@ export function PageWrapper({
             </section>
             <div className="book-footer" inert={Boolean(scrollLayout.overlay)}>
               {scrollLayout.footer}
+              {down}
             </div>
             {scrollLayout.overlay}
           </>
         ) : (
-          children
+          <>
+            {up}
+            {children}
+            {down}
+          </>
         )}
         {turnError && (
           <p className="turn-error" role="alert">

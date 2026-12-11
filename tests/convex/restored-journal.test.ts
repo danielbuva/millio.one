@@ -101,7 +101,7 @@ it("reuses the 2023 catalogs and round-trips every ritual's native controls thro
     expect(originPrompt(topic, 1)).toBeTruthy();
   }
   const entries = demoEntries(new Date("2026-12-01T15:00:00Z"));
-  expect(new Set(entries.map((e) => e.kind)).size).toBe(4);
+  expect(new Set(entries.map((e) => e.kind)).size).toBe(6);
   for (const entry of entries) {
     const content = contentOf(entry);
     expect(() => checkContent(content)).not.toThrow();
@@ -109,7 +109,8 @@ it("reuses the 2023 catalogs and round-trips every ritual's native controls thro
       type: "put",
       entry: content,
     });
-    if (entry.kind !== "breathing") expect(entry.reflection).toBeDefined();
+    if (["daily", "nightly", "mood"].includes(entry.kind))
+      expect(entry.reflection).toBeDefined();
   }
   expect(() =>
     checkContent({

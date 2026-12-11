@@ -37,7 +37,7 @@ function validList(value: unknown): value is JournalEntry[] {
         validZone(e.timeZone) &&
         typeof e.title === "string" &&
         typeof e.body === "string" &&
-        ["mood", "daily", "nightly", "breathing"].includes(String(e.kind)) &&
+        ["mood", "daily", "nightly", "breathing", "note", "meditation"].includes(String(e.kind)) &&
         (e.mood === undefined ||
           (typeof e.mood === "number" &&
             Number.isInteger(e.mood) &&
