@@ -39,123 +39,8 @@ interface Props {
 }
 
 export function Sit({ onUp, onDown, initialMinutes }: Props) {
-  const journal = useJournal();
-  const { muted } = useMillioPreferences();
-  const chime = useChime(muted);
-  const [minutes, setMinutes] = useState(initialMinutes ?? 5);
+  // Keep countdown renders below PageWrapper and its keyboard listener.
   const [phase, setPhase] = useState<Phase>("ready");
-  // Elapsed time is measured from the wall clock so a throttled background
-  // tab still finishes on time.
-  const startedAt = useRef(0);
-  const banked = useRef(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [outcome, setOutcome] = useState<"saving" | "saved" | "error">(
-    "saving",
-  );
-  const result = useRef<JournalEntry | null>(null);
-  const total = minutes * 60_000;
-  const finishing = useRef((_spent: number) => {});
-  useEffect(() => {
-    finishing.current = finish;
-  });
-
-  useEffect(() => {
-    if (initialMinutes === undefined) setMinutes(readMinutes());
-  }, [initialMinutes]);
-
-  useEffect(() => {
-    if (phase !== "running") return;
-    function tick() {
-      const now = banked.current + Date.now() - startedAt.current;
-      setElapsed(Math.min(now, total));
-      if (now >= total) finishing.current(total);
-    }
-    const timer = setInterval(tick, 250);
-    document.addEventListener("visibilitychange", tick);
-    let lock: WakeLock | null = null;
-    const wake = (
-      navigator as Navigator & {
-        wakeLock?: { request(type: "screen"): Promise<WakeLock> };
-      }
-    ).wakeLock;
-    wake
-      ?.request("screen")
-      .then((l) => {
-        lock = l;
-      })
-      .catch(() => {});
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-      lock?.release().catch(() => {});
-    };
-  }, [phase, total]);
-
-  function choose(value: number) {
-    setMinutes(value);
-    try {
-      localStorage.setItem(storageKey, String(value));
-    } catch {
-      /* Still usable in this tab. */
-    }
-  }
-
-  function toggle() {
-    if (phase === "done") return;
-    if (phase === "running") {
-      banked.current += Date.now() - startedAt.current;
-      setPhase("paused");
-      return;
-    }
-    // Prime audio within the gesture so the closing bell can sound on phones.
-    if (phase === "ready") chime.play("bowl", 0.5, true);
-    startedAt.current = Date.now();
-    setPhase("running");
-  }
-
-  function save(entry: JournalEntry) {
-    setOutcome("saving");
-    journal.save(entry).then(
-      () => setOutcome("saved"),
-      () => setOutcome("error"),
-    );
-  }
-
-  function finish(spent: number) {
-    setPhase("done");
-    setElapsed(spent);
-    if (spent >= total) chime.play("bowl", 0.5);
-    const durationSeconds = Math.floor(spent / 1000);
-    if (durationSeconds < 1) {
-      setOutcome("saved");
-      return;
-    }
-    const completedAt = Date.now();
-    const entry: JournalEntry = {
-      entryId: crypto.randomUUID(),
-      version: 0,
-      updatedAt: completedAt,
-      occurredAt: completedAt,
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      kind: "meditation",
-      title: "",
-      body: "",
-      answers: [],
-      durationSeconds,
-    };
-    result.current = entry;
-    save(entry);
-  }
-
-  function reset() {
-    banked.current = 0;
-    result.current = null;
-    setElapsed(0);
-    setPhase("ready");
-  }
-
-  const remaining = total - elapsed;
-  const progress = Math.min(1, elapsed / total);
   const running = phase === "running";
 
   return (
@@ -183,114 +68,305 @@ export function Sit({ onUp, onDown, initialMinutes }: Props) {
         footer: <FeatureNav page="sit" />,
       }}
     >
-      <div className={`sit sit-${phase}`}>
-        {phase === "ready" && (
-          <fieldset className="sit-minutes">
-            <legend className="reflections">MINUTES</legend>
-            {sitMinutes.map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={minutes === value}
-                className={minutes === value ? "sit-chosen" : undefined}
-                onClick={() => choose(value)}
-              >
-                {value}
-              </button>
-            ))}
-          </fieldset>
-        )}
-        <button
-          type="button"
-          className="sit-ring"
-          onClick={toggle}
-          disabled={phase === "done"}
-          aria-label={
-            phase === "ready"
-              ? `begin sitting for ${minutes} minute${minutes === 1 ? "" : "s"}`
-              : running
-                ? "pause"
-                : phase === "paused"
-                  ? "resume"
-                  : "session complete"
+      <SitTimer
+        phase={phase}
+        setPhase={setPhase}
+        initialMinutes={initialMinutes}
+      />
+    </PageWrapper>
+  );
+}
+
+function SitTimer({
+  phase,
+  setPhase,
+  initialMinutes,
+}: {
+  phase: Phase;
+  setPhase: (phase: Phase) => void;
+  initialMinutes?: number;
+}) {
+  const journal = useJournal();
+  const { muted } = useMillioPreferences();
+  const chime = useChime(muted);
+  const [minutes, setMinutes] = useState(initialMinutes ?? 5);
+  // Resuming moves the deadline forward by just the unspent time.
+  const deadline = useRef<number | null>(null);
+  const banked = useRef(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [outcome, setOutcome] = useState<"saving" | "saved" | "error">(
+    "saving",
+  );
+  const result = useRef<JournalEntry | null>(null);
+  const total = minutes * 60_000;
+  const finishing = useRef(finish);
+  useEffect(() => {
+    finishing.current = finish;
+  });
+
+  useEffect(() => {
+    if (initialMinutes === undefined) setMinutes(readMinutes());
+  }, [initialMinutes]);
+
+  useEffect(() => () => finishing.current(true), []);
+
+  useEffect(() => {
+    if (phase !== "running") return;
+    let lock: WakeLock | null = null;
+    let revision = 0;
+
+    function tick() {
+      const end = deadline.current;
+      if (end === null) return;
+      const left = end - Date.now();
+      if (left <= 0) finishing.current();
+      else setElapsed(Math.max(banked.current, total - left));
+    }
+
+    function release() {
+      revision++;
+      lock?.release().catch(() => {});
+      lock = null;
+    }
+
+    function visibilityChanged() {
+      release();
+      tick();
+      if (document.hidden || deadline.current === null) return;
+      const request = revision;
+      navigator.wakeLock
+        ?.request("screen")
+        .then((sentinel) => {
+          if (
+            request !== revision ||
+            deadline.current === null ||
+            document.hidden
+          ) {
+            return sentinel.release();
           }
-        >
-          <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <circle className="sit-track" cx="50" cy="50" r={radius} />
-            <circle
-              className="sit-progress"
-              cx="50"
-              cy="50"
-              r={radius}
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * progress}
-              transform="rotate(-90 50 50)"
-            />
-          </svg>
-          <span className="sit-time" aria-hidden={running}>
-            {phase === "done" ? clock(elapsed) : clock(remaining)}
-          </span>
-          <span className="sit-cue">
-            {phase === "ready"
-              ? "begin"
-              : running
-                ? ""
-                : phase === "paused"
-                  ? "resume"
-                  : ""}
-          </span>
-        </button>
-        <div className="sit-after" role="status">
-          {phase === "paused" && (
+          lock = sentinel;
+        })
+        .catch(() => {});
+    }
+
+    visibilityChanged();
+    const timer = setInterval(tick, 250);
+    document.addEventListener("visibilitychange", visibilityChanged);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", visibilityChanged);
+      release();
+    };
+  }, [phase, total]);
+
+  function choose(value: number) {
+    setMinutes(value);
+    try {
+      localStorage.setItem(storageKey, String(value));
+    } catch {
+      /* Still usable in this tab. */
+    }
+  }
+
+  function toggle() {
+    if (phase === "done") return;
+    if (phase === "running") {
+      const now = Date.now();
+      if (deadline.current === null) return;
+      if (now >= deadline.current) return finish();
+      banked.current = Math.max(
+        banked.current,
+        total - (deadline.current - now),
+      );
+      deadline.current = null;
+      setElapsed(banked.current);
+      setPhase("paused");
+      return;
+    }
+    // Prime audio within the gesture so the closing bell can sound on phones.
+    if (phase === "ready") chime.play("bowl", 0.5, true);
+    deadline.current = Date.now() + total - banked.current;
+    setPhase("running");
+  }
+
+  function save(entry: JournalEntry) {
+    setOutcome("saving");
+    journal.save(entry).then(
+      () => setOutcome("saved"),
+      () => setOutcome("error"),
+    );
+  }
+
+  function finish(leaving = false) {
+    const end = deadline.current;
+    if (end === null && banked.current === 0 && leaving) return;
+    const now = Date.now();
+    const completedAt = end === null ? now : Math.min(now, end);
+    const spent =
+      end === null
+        ? banked.current
+        : Math.max(banked.current, total - (end - completedAt));
+    // Consume the session before saving so unmount cannot save it twice.
+    deadline.current = null;
+    banked.current = 0;
+    const durationSeconds = Math.floor(spent / 1000);
+    if (!leaving) {
+      setPhase("done");
+      setElapsed(spent);
+      if (spent >= total && !document.hidden) chime.play("bowl", 0.5);
+      if (durationSeconds < 1) setOutcome("saved");
+    }
+    if (durationSeconds < 1) return;
+    const entry: JournalEntry = {
+      entryId: crypto.randomUUID(),
+      version: 0,
+      updatedAt: completedAt,
+      occurredAt: completedAt,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      kind: "meditation",
+      title: "",
+      body: "",
+      answers: [],
+      durationSeconds,
+    };
+    if (leaving) {
+      void journal.save(entry).catch(() => {});
+      return;
+    }
+    result.current = entry;
+    save(entry);
+  }
+
+  function reset() {
+    banked.current = 0;
+    result.current = null;
+    setElapsed(0);
+    setPhase("ready");
+  }
+
+  const remaining = total - elapsed;
+  const minutesLeft = Math.ceil(remaining / 60_000);
+  const timeLeft = `${minutesLeft} minute${minutesLeft === 1 ? "" : "s"} left`;
+  const progress = Math.min(1, elapsed / total);
+  const running = phase === "running";
+
+  return (
+    <div className={`sit sit-${phase}`}>
+      {phase === "ready" && (
+        <fieldset className="sit-minutes">
+          <legend className="reflections">MINUTES</legend>
+          {sitMinutes.map((value) => (
             <button
               type="button"
-              className="original-plain-button"
-              onClick={() => finish(elapsed)}
+              key={value}
+              aria-pressed={minutes === value}
+              className={minutes === value ? "sit-chosen" : undefined}
+              onClick={() => choose(value)}
             >
-              end session
+              {value}
             </button>
-          )}
-          {phase === "done" && (
-            <>
+          ))}
+        </fieldset>
+      )}
+      <span
+        role="timer"
+        aria-live="polite"
+        aria-atomic="true"
+        className="millio-sr-only"
+      >
+        {running || phase === "paused" ? timeLeft : ""}
+      </span>
+      <button
+        type="button"
+        className="sit-ring"
+        onClick={toggle}
+        disabled={phase === "done"}
+        aria-label={
+          phase === "ready"
+            ? `begin sitting for ${minutes} minute${minutes === 1 ? "" : "s"}`
+            : running
+              ? `pause, ${timeLeft}`
+              : phase === "paused"
+                ? `resume, ${timeLeft}`
+                : "session complete"
+        }
+      >
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle className="sit-track" cx="50" cy="50" r={radius} />
+          <circle
+            className="sit-progress"
+            cx="50"
+            cy="50"
+            r={radius}
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * progress}
+            transform="rotate(-90 50 50)"
+          />
+        </svg>
+        <span className="sit-time" aria-hidden={running}>
+          {phase === "done" ? clock(elapsed) : clock(remaining)}
+        </span>
+        <span className="sit-cue">
+          {phase === "ready"
+            ? "begin"
+            : running
+              ? ""
+              : phase === "paused"
+                ? "resume"
+                : ""}
+        </span>
+      </button>
+      <div className="sit-after" role="status">
+        {phase === "paused" && (
+          <button
+            type="button"
+            className="original-plain-button"
+            onClick={() => finish()}
+          >
+            end session
+          </button>
+        )}
+        {phase === "done" && (
+          <>
+            <p>
+              {elapsed >= 1000
+                ? `you sat for ${durationText(Math.floor(elapsed / 1000))}.`
+                : "nothing to keep this time."}
+            </p>
+            {outcome === "saving" && <p>keeping it in your journey…</p>}
+            {outcome === "error" && result.current && (
               <p>
-                {elapsed >= 1000
-                  ? `you sat for ${durationText(Math.floor(elapsed / 1000))}.`
-                  : "nothing to keep this time."}
-              </p>
-              {outcome === "saving" && <p>keeping it in your journey…</p>}
-              {outcome === "error" && result.current && (
-                <p>
-                  this session couldn’t be saved.{" "}
-                  <button
-                    type="button"
-                    className="original-plain-button"
-                    onClick={() => result.current && save(result.current)}
-                  >
-                    try again
-                  </button>
-                </p>
-              )}
-              <div className="sit-actions">
+                this session couldn’t be saved.{" "}
                 <button
                   type="button"
-                  className="auth-link call"
-                  onClick={reset}
+                  className="original-plain-button"
+                  onClick={() => result.current && save(result.current)}
                 >
-                  sit again
+                  try again
                 </button>
-                {outcome === "saved" && result.current && (
-                  <a
-                    className="auth-link call"
-                    href={`#${entryHash(result.current.entryId)}`}
-                  >
-                    see entry
-                  </a>
-                )}
-              </div>
-            </>
-          )}
-        </div>
+              </p>
+            )}
+            <div className="sit-actions">
+              <button
+                type="button"
+                className="auth-link call"
+                disabled={outcome !== "saved"}
+                onClick={reset}
+              >
+                sit again
+              </button>
+              {outcome === "saved" && result.current && (
+                <a
+                  className="auth-link call"
+                  href={`#${entryHash(result.current.entryId)}`}
+                >
+                  see entry
+                </a>
+              )}
+            </div>
+          </>
+        )}
       </div>
-    </PageWrapper>
+    </div>
   );
 }
