@@ -231,6 +231,10 @@ button.page-arrow-vertical:disabled {
   }
 }
 @media (max-width: 754px) {
+  /* Keep sync notices clear of the bottom navigation and the shelf arrow. */
+  .journal-book:has(.down-arrow) .original-sync {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 100px);
+  }
   button.page-arrow-vertical svg {
     height: 34px;
   }

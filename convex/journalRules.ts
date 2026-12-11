@@ -56,6 +56,11 @@ export function checkContent(entry: EntryContent) {
       entry.paceSeconds !== phaseSeconds(entry.breathsPerMinute))
   )
     invalid();
+  if (
+    entry.kind === "note" &&
+    (!entry.body.trim() || entry.answers.length > 0 || entry.reflection)
+  )
+    invalid();
   if (entry.kind === "meditation") {
     if (
       !Number.isSafeInteger(entry.durationSeconds) ||
