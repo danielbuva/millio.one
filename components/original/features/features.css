@@ -1,0 +1,330 @@
+/* Shelf pages reuse the journal's type, dividers and tags. Only what is new
+   to them lives here. Monochrome throughout: ink, muted and line tokens. */
+
+.free-write {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 240px;
+  padding-inline: 4px;
+}
+.free-write textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 220px;
+  resize: none;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  text-align: left;
+  padding: 0;
+}
+.free-write textarea::placeholder {
+  color: var(--muted);
+}
+.free-write textarea:focus-visible {
+  outline: none;
+}
+.free-write-hint,
+.free-write-status {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 8px 0 0;
+  min-height: 1.4em;
+}
+.free-write-status a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.free-write .over-limit {
+  color: #f4212e;
+}
+
+.sit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 16px;
+}
+.sit-minutes {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.sit-minutes legend {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.sit-minutes button {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sit-minutes button.sit-chosen {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+.sit-ring {
+  position: relative;
+  width: min(300px, 70vw, 42dvh);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.sit-ring:disabled {
+  cursor: default;
+}
+.sit-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sit-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sit-progress {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.sit-ready .sit-progress {
+  transition: none;
+}
+.sit-time {
+  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  grid-area: 1 / 1;
+}
+.sit-cue {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin-bottom: 26%;
+  color: var(--muted);
+}
+.sit-running .sit-time {
+  animation: sit-breathe 8s ease-in-out infinite;
+}
+@keyframes sit-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+.sit-after {
+  min-height: 48px;
+  color: var(--muted);
+}
+.sit-after p {
+  margin: 0 0 8px;
+}
+.sit-actions {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.sit-actions button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 0 4px 24px;
+}
+.insights section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.insights h2.reflections {
+  font-size: 1rem;
+  font-weight: 400;
+  margin: 0 0 20px;
+}
+.insight-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.insight-stats > div {
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  padding: 18px 8px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+.insight-stats dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.insight-stats dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+}
+.insight-stats dd span {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.insight-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 28px);
+  gap: 10px;
+  justify-content: center;
+}
+.insight-weekday {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.insight-day {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.insight-day-on {
+  background: var(--muted);
+  border-color: var(--muted);
+}
+.insight-day-full {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.insight-lead {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.insight-lead a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.insight-mood-frame {
+  width: min(525px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.insight-axis {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.insight-mood {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.insight-grid {
+  stroke: var(--line);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 4;
+}
+.insight-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.insight-dot {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.insight-ratings {
+  width: min(420px, 100%);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.insight-ratings > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.insight-ratings dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.insight-pips {
+  display: flex;
+  gap: 6px;
+}
+.insight-pip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.insight-pip-on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.insight-tags {
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.insight-words {
+  color: var(--muted);
+}
+
+@media (max-width: 754px) {
+  .insight-stats dd {
+    font-size: 1.5rem;
+  }
+  .insight-stats > div {
+    padding: 14px 4px;
+  }
+  .insight-calendar {
+    grid-template-columns: repeat(7, 24px);
+    gap: 8px;
+  }
+  .insight-day {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sit-running .sit-time {
+    animation: none;
+  }
+  .sit-progress {
+    transition: none;
+  }
+}

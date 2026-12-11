@@ -5,6 +5,8 @@ export const entryKind = v.union(
   v.literal("nightly"),
   v.literal("mood"),
   v.literal("breathing"),
+  v.literal("note"),
+  v.literal("meditation"),
 );
 export const reflectionDetails = v.object({
   origin: v.array(v.string()),

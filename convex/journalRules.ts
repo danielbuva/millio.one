@@ -56,7 +56,17 @@ export function checkContent(entry: EntryContent) {
       entry.paceSeconds !== phaseSeconds(entry.breathsPerMinute))
   )
     invalid();
-  if (entry.kind === "breathing") {
+  if (entry.kind === "meditation") {
+    if (
+      !Number.isSafeInteger(entry.durationSeconds) ||
+      !entry.durationSeconds ||
+      entry.durationSeconds < 1 ||
+      entry.durationSeconds > 24 * 60 * 60 ||
+      entry.paceSeconds !== undefined ||
+      entry.answers.length > 0
+    )
+      invalid();
+  } else if (entry.kind === "breathing") {
     if (
       !Number.isSafeInteger(entry.durationSeconds) ||
       !entry.durationSeconds ||

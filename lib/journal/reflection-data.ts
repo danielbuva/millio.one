@@ -120,6 +120,8 @@ export function completeReflection(
         details.originPromptVersion === undefined
       );
     case "breathing":
+    case "note":
+    case "meditation":
       return false;
   }
 }
@@ -149,13 +151,13 @@ export function archivedDetails(
   }
   if (!record(parsed) || !record(parsed.row)) return {};
   const row = parsed.row;
-  const tables = {
+  const tables: Partial<Record<EntryContent["kind"], string>> = {
     daily: "DayCheckIns",
     nightly: "NightCheckIns",
     mood: "Moods",
     breathing: "Breathes",
   };
-  if (parsed.sourceTable !== tables[kind]) return {};
+  if (!tables[kind] || parsed.sourceTable !== tables[kind]) return {};
   if (kind === "breathing")
     return integer(row.pace, 3, 5) ? { breathsPerMinute: row.pace } : {};
   const origin = archivedSelections(parsed.origins);

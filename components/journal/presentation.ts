@@ -5,11 +5,20 @@ export const kindNames: Record<EntryKind, string> = {
   nightly: "Nightly reflection",
   mood: "Mood check-in",
   breathing: "Breathing",
+  note: "Journal page",
+  meditation: "Meditation",
 };
 
 export const moodNames = ["Very low", "Low", "Neutral", "Good", "Excellent"];
-export const kinds = ["daily", "nightly", "mood", "breathing"] as const;
-export const prompts: Record<Exclude<EntryKind, "breathing">, string[]> = {
+export const kinds = [
+  "daily",
+  "nightly",
+  "mood",
+  "breathing",
+  "note",
+  "meditation",
+] as const;
+export const prompts: Record<"daily" | "nightly" | "mood", string[]> = {
   daily: [
     "What deserves your attention today?",
     "What are you grateful for this morning?",
@@ -36,7 +45,7 @@ export function newEntry(kind: EntryKind): JournalEntry {
     title: "",
     body: "",
     answers:
-      kind === "breathing"
+      kind === "breathing" || kind === "note" || kind === "meditation"
         ? []
         : prompts[kind].map((prompt) => ({ prompt, response: "" })),
   };
@@ -55,7 +64,7 @@ export function firstLine(entry: JournalEntry) {
   return (
     entry.body.trim() ||
     entry.answers.find((answer) => answer.response.trim())?.response ||
-    (entry.kind === "breathing"
+    (entry.kind === "breathing" || entry.kind === "meditation"
       ? formatSession(entry.durationSeconds ?? 0)
       : kindNames[entry.kind])
   );

@@ -90,6 +90,11 @@ function EntryBody({ entry }: { entry: JournalEntry }) {
           <Value label="number of breaths">{breathCount(entry)}</Value>
         </>
       )}
+      {entry.kind === "meditation" && (
+        <Value label="you sat for">
+          {durationText(entry.durationSeconds ?? 0)}
+        </Value>
+      )}
       {!detail && entry.title && (
         <Value label={entry.title}>{entry.body}</Value>
       )}
@@ -118,7 +123,9 @@ export function EntryReader({
   now,
   go,
   onBreatheAgain,
+  onSitAgain,
 }: {
+  onSitAgain: () => void;
   entry: JournalEntry;
   journal: Journal;
   now: Date;
@@ -137,7 +144,11 @@ export function EntryReader({
   const title =
     entry.kind === "mood"
       ? (entry.reflection?.description[0] ?? "mood")
-      : ritualName(entry);
+      : entry.kind === "note"
+        ? "journal"
+        : entry.kind === "meditation"
+          ? "meditation"
+          : ritualName(entry);
   const index = journal.entries.findIndex(
     (item) => item.entryId === entry.entryId,
   );
@@ -222,6 +233,14 @@ export function EntryReader({
                   onClick={() => onBreatheAgain(entry.breathsPerMinute)}
                 >
                   breathe again
+                </button>
+              ) : entry.kind === "meditation" ? (
+                <button
+                  type="button"
+                  className="nav-link original-plain-button"
+                  onClick={onSitAgain}
+                >
+                  sit again
                 </button>
               ) : (
                 <a className="nav-link" href={`#${editHash(entry.entryId)}`}>

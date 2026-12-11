@@ -88,7 +88,11 @@ export function JournalHome({
   hasNightly,
   go,
   now,
+  onPageUp,
+  onPageDown,
 }: {
+  onPageUp?: () => void;
+  onPageDown?: () => void;
   name?: string;
   hasDaily: boolean;
   hasNightly: boolean;
@@ -106,6 +110,10 @@ export function JournalHome({
     <PageWrapper
       onPageLeft={() => go("journey")}
       onPageRight={() => go("mood")}
+      onPageUp={onPageUp}
+      onPageDown={onPageDown}
+      hideUp
+      downLabel="turn down to write, sit and insights"
       scrollLayout={{
         label: "daily reflections",
         footer: <JournalNav page="home" />,
@@ -140,7 +148,11 @@ export function MoodOverview({
   average,
   loading,
   go,
+  onPageUp,
+  onPageDown,
 }: {
+  onPageUp?: () => void;
+  onPageDown?: () => void;
   average: number | null;
   loading: boolean;
   go: (page: string) => void;
@@ -155,6 +167,10 @@ export function MoodOverview({
     <PageWrapper
       onPageLeft={() => go("home")}
       onPageRight={() => go("journey")}
+      onPageUp={onPageUp}
+      onPageDown={onPageDown}
+      hideUp
+      downLabel="turn down to write, sit and insights"
       scrollLayout={{
         label: "mood reflections",
         footer: <JournalNav page="mood" />,

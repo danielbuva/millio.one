@@ -173,3 +173,79 @@ body:has(.book-page-contained) {
 .user-menu > svg {
   width: var(--user-icon-width);
 }
+
+/* Vertical page turns: features stacked above and below the journal. */
+button.page-arrow-vertical {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: 64px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+button.page-arrow-vertical svg {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+button.page-arrow-vertical:disabled {
+  color: var(--line);
+  cursor: not-allowed;
+}
+.page-turn-up {
+  transform: translateY(-8px);
+}
+.page-turn-down {
+  transform: translateY(8px);
+}
+.book-header > button.up-arrow {
+  margin-top: 4px;
+}
+
+.vertical-page {
+  width: 100%;
+}
+.vertical-page.slide-down {
+  animation: page-slide-down 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.vertical-page.slide-up {
+  animation: page-slide-up 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes page-slide-down {
+  from {
+    transform: translateY(14vh);
+    opacity: 0;
+  }
+}
+@keyframes page-slide-up {
+  from {
+    transform: translateY(-14vh);
+    opacity: 0;
+  }
+}
+@media (max-width: 754px) {
+  button.page-arrow-vertical svg {
+    height: 34px;
+  }
+  button.page-arrow-vertical {
+    min-height: 40px;
+    padding: 2px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.page-arrow-vertical {
+    transition: none;
+    transform: none;
+  }
+  .vertical-page.slide-down,
+  .vertical-page.slide-up {
+    animation: none;
+  }
+}
