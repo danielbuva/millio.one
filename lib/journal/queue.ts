@@ -89,22 +89,38 @@ export function updateDraft(
   };
 }
 
-// Only remove the editor's own draft or an identical draft explicitly restored
-// from another tab. An independent in-progress edit remains recoverable.
+export function matchesSavedDraft(draft: JournalEntry, saved: JournalEntry) {
+  if (
+    draft.entryId !== saved.entryId ||
+    draft.version !== saved.version ||
+    draft.updatedAt !== saved.updatedAt
+  )
+    return false;
+
+  // Reflection commits omit the draft's resume page.
+  const content = contentOf(draft);
+  if (content.reflection && saved.reflection?.page === undefined)
+    content.reflection = { ...content.reflection, page: undefined };
+  return JSON.stringify(content) === JSON.stringify(contentOf(saved));
+}
+
+// A save can finish after this writer has resumed editing the same entry.
+// Other tabs still require an exact match with the restored draft.
 export function dropDraft(
   state: LocalState,
   writer: string,
   entry: JournalEntry,
   restored = entry,
+  type: "put" | "delete" = "put",
 ): LocalState {
   return {
     ...state,
-    drafts: state.drafts.filter(
-      (d) =>
-        d.entry.entryId !== entry.entryId ||
-        (d.writer !== writer &&
-          JSON.stringify(d.entry) !== JSON.stringify(restored)),
-    ),
+    drafts: state.drafts.filter((d) => {
+      if (d.entry.entryId !== entry.entryId) return true;
+      if (d.writer !== writer)
+        return JSON.stringify(d.entry) !== JSON.stringify(restored);
+      return type === "put" && !matchesSavedDraft(d.entry, entry);
+    }),
   };
 }
 
@@ -126,7 +142,13 @@ export function enqueue(
   op: PendingWrite,
   restored?: JournalEntry,
 ): LocalState {
-  const next = dropDraft(state, writer, op.mine, restored);
+  const next = dropDraft(
+    state,
+    writer,
+    op.mine,
+    restored,
+    op.request.change.type,
+  );
   const blocked = next.queue.find(
     (x) => x.request.entryId === op.request.entryId && x.conflict !== undefined,
   );
