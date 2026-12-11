@@ -177,9 +177,8 @@ function shelfEntries(now: Date, timeZone: string): JournalEntry[] {
 
 export function demoEntries(now: Date): JournalEntry[] {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return [...guidedEntries(now, timeZone), ...shelfEntries(now, timeZone)].sort(
-    (a, b) => b.occurredAt - a.occurredAt,
-  );
+  // The guided entries keep their original order; the journal sorts by date.
+  return [...guidedEntries(now, timeZone), ...shelfEntries(now, timeZone)];
 }
 
 function guidedEntries(now: Date, timeZone: string): JournalEntry[] {
