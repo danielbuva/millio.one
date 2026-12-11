@@ -30,6 +30,14 @@ test("the public demo shell restores offline, completes a ritual and keeps priva
     page.getByText("Written at the overlook.", { exact: true }),
   ).toBeVisible();
   const saved = page.url();
+  // No visit to these screens was needed before going offline.
+  await page.getByRole("link", { name: "you", exact: true }).click();
+  await page.getByRole("link", { name: "preferences" }).click();
+  await expect(
+    page.getByRole("heading", { name: "preferences." }),
+  ).toBeVisible();
+  await page.goto("/demo#breathe");
+  await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
   await page.goto("/journal");
   await expect(page.getByRole("heading", { name: /offline/i })).toBeVisible();
   await page.goto(saved);
