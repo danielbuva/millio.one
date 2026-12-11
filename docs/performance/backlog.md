@@ -23,7 +23,7 @@ Lab only: Chrome for Testing 158 on a Linux cloud host, production `next build` 
 
 | # | Opportunity | Evidence | Impact | Risk | Status |
 | --- | --- | --- | --- | --- | --- |
-| P1 | Mobile node/listener growth during page turns | +6,562 nodes, +966 listeners after 60 turns (mobile only) | Memory, long sessions | Low | open |
+| P1 | Mobile node/listener growth during page turns | +6,562 nodes, +966 listeners after 60 turns (mobile only) | Memory, long sessions | Low | in review |
 | P2 | Hydration gap on throttled mobile demo (FCP 752 → interactive 2,340 ms) | demo.cold `ready` | Startup latency | Medium | open |
 | P3 | Both home tile videos preload in full on load; Clouds.mp4 carries an unused 192 kbps audio track | 0.9–2.6 MB in the first 3 s on desktop | Bandwidth, battery | Low | open |
 | P4 | Page-turn and chime audio created lazily on first input | first sound p90 1.2 s on mobile | Perceived feedback latency | Low | open |
