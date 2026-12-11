@@ -36,13 +36,22 @@ function ReflectionTile({
   const video = useRef<HTMLVideoElement>(null);
   const [motion, setMotion] = useState(false);
   useEffect(() => {
+    const tile = video.current;
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     function update() {
       setMotion(!query.matches);
     }
     update();
     query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    return () => {
+      query.removeEventListener("change", update);
+      // Pending media loads can keep the entire detached home page alive.
+      // Leave mounted videos alone when React replays effects in development.
+      if (tile && !tile.isConnected) {
+        tile.removeAttribute("src");
+        tile.load();
+      }
+    };
   }, []);
 
   return (

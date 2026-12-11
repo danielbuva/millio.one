@@ -7,6 +7,48 @@ declare global {
   }
 }
 
+test("leaving home releases both tile videos and returning restores motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/demo");
+  const tiles = page.locator("video.tile-video[autoplay]");
+  await expect(tiles).toHaveCount(2);
+  const original = await page.evaluateHandle(() =>
+    Array.from(document.querySelectorAll<HTMLVideoElement>("video.tile-video")),
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".nav-link-active")).toHaveText("mood");
+  await expect
+    .poll(() =>
+      original.evaluate((videos) =>
+        videos.every(
+          (video) =>
+            !video.isConnected && video.networkState === video.NETWORK_EMPTY,
+        ),
+      ),
+    )
+    .toBe(true);
+  await original.dispose();
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.first()).toHaveAttribute("src", /Clouds\.mp4$/);
+  await expect(tiles.last()).toHaveAttribute("src", /Sparkles\.mp4$/);
+  for (const tile of await tiles.all()) {
+    // Some CI browsers ship without H.264 support.
+    if (
+      await tile.evaluate((v: HTMLVideoElement) =>
+        v.canPlayType('video/mp4; codecs="avc1.42E01E"'),
+      )
+    ) {
+      await expect
+        .poll(() => tile.evaluate((v: HTMLVideoElement) => v.currentTime))
+        .toBeGreaterThan(0);
+    }
+  }
+});
+
 test("each physical page arrow retains its sound, direction and circular destination", async ({
   page,
 }) => {
