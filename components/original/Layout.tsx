@@ -74,10 +74,13 @@ export function Layout({ children }: { children: ReactNode }) {
   const movement = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const stored = readPreference("theme");
-    if (stored === "light" || stored === "black" || stored === "dim")
+    const { dataset } = document.documentElement;
+    const stored = dataset.theme ?? readPreference("theme");
+    if (stored === "light" || stored === "dim") {
+      dataset.theme = stored;
       setTheme(stored);
-    const color = Number(readPreference("color"));
+    }
+    const color = Number(dataset.color ?? readPreference("color"));
     if (Number.isInteger(color) && colors[color]) setAccent(color);
     setMuted(readPreference("millio-muted") === "true");
     const clips = audio.current;
@@ -124,11 +127,14 @@ export function Layout({ children }: { children: ReactNode }) {
           writePreference("millio-muted", String(value));
         },
         setTheme(value) {
+          if (value === "black") delete document.documentElement.dataset.theme;
+          else document.documentElement.dataset.theme = value;
           setTheme(value);
           writePreference("theme", value);
         },
         setAccent(value) {
           if (!colors[value]) return;
+          document.documentElement.dataset.color = String(value);
           setAccent(value);
           writePreference("color", String(value));
         },

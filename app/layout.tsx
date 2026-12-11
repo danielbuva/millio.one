@@ -41,11 +41,23 @@ export const viewport: Viewport = {
   ],
 };
 
+// Run synchronously before the journal is parsed, even on a static demo load.
+const initialTheme = `try {
+  const { dataset } = document.documentElement;
+  const theme = localStorage.getItem("theme");
+  const color = localStorage.getItem("color");
+  if (theme === "light" || theme === "dim") dataset.theme = theme;
+  if (/^[0-6]$/.test(color)) dataset.color = color;
+} catch {}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <head>
+        <script id="millio-theme">{initialTheme}</script>
+      </head>
       <body>
         <Layout>{children}</Layout>
         <RegisterWorker />

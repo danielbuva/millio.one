@@ -43,6 +43,7 @@ textarea::-webkit-scrollbar {
 }
 
 .millio-theme {
+  background-color: var(--paper);
   margin: 0;
   padding: 0;
   text-align: center;
@@ -82,31 +83,31 @@ button {
   transition: border-color 0.25s;
 }
 
-#light {
+html[data-theme="light"] {
   color-scheme: light;
   background-color: #ffffff;
 }
 
 
 
-#light .icon {
+html[data-theme="light"] .icon {
   fill: #0f1419;
 }
 
-#light .icon-stroke {
+html[data-theme="light"] .icon-stroke {
   stroke: #0f1419;
 }
 
-#light .menu {
+html[data-theme="light"] .menu {
   box-shadow: rgba(101, 119, 134, 0.2) 0px 0px 15px,
     rgba(101, 119, 134, 0.15) 0px 0px 3px 1px;
 }
 
-#light .menu-item:hover {
+html[data-theme="light"] .menu-item:hover {
   background-color: #f3f3f7;
 }
 
-#dim {
+html[data-theme="dim"] {
   color-scheme: dark;
   background-color: #15202b;
   color: #f7f9f9;
@@ -114,24 +115,24 @@ button {
 
 
 
-#dim .icon {
+html[data-theme="dim"] .icon {
   fill: #f7f9f9;
 }
 
-#dim .icon-stroke {
+html[data-theme="dim"] .icon-stroke {
   stroke: #f7f9f9;
 }
 
-#dim .menu {
+html[data-theme="dim"] .menu {
   box-shadow: rgba(136, 153, 166, 0.2) 0px 0px 15px,
     rgba(136, 153, 166, 0.15) 0px 0px 3px 1px;
 }
 
-#dim .menu-item:hover {
+html[data-theme="dim"] .menu-item:hover {
   background-color: #1e2732;
 }
 
-#black {
+html:not([data-theme]) #black {
   color-scheme: dark;
   background-color: #000;
   color: #d2d2d2;
@@ -139,20 +140,20 @@ button {
 
 
 
-#black .icon {
+html:not([data-theme]) #black .icon {
   fill: #e7e9ea;
 }
 
-#black .icon-stroke {
+html:not([data-theme]) #black .icon-stroke {
   stroke: #e7e9ea;
 }
 
-#black .menu {
+html:not([data-theme]) #black .menu {
   box-shadow: rgba(255, 255, 255, 0.2) 0px 0px 15px,
     rgba(255, 255, 255, 0.15) 0px 0px 3px 1px;
 }
 
-#black .menu-item:hover {
+html:not([data-theme]) #black .menu-item:hover {
   background-color: #181818;
 }
 
@@ -164,15 +165,15 @@ button {
   border-radius: 100%;
 }
 
-#light #goalie:hover {
+html[data-theme="light"] #goalie:hover {
   background-color: #f3f3f7;
 }
 
-#dim #goalie:hover {
+html[data-theme="dim"] #goalie:hover {
   background-color: #2c3640;
 }
 
-#black #goalie:hover {
+html:not([data-theme]) #black #goalie:hover {
   background-color: #181818;
 }
 
