@@ -7,13 +7,36 @@ export function editHash(entryId: string) {
   return `edit/${encodeURIComponent(entryId)}`;
 }
 
+// A journey page can format the same zone dozens of times. Reuse only
+// the most recent formatter of each kind, never the dates or entry text.
+function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
+  let zone: string | undefined;
+  let last: Intl.DateTimeFormat | undefined;
+  return (timeZone?: string) => {
+    if (timeZone === undefined) return new Intl.DateTimeFormat(locale, options);
+    if (!last || zone !== timeZone) {
+      last = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+      zone = timeZone;
+    }
+    return last;
+  };
+}
+
+const day = formatter("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const weekday = formatter("en-US", { weekday: "long" });
+const monthDay = formatter("en-US", { month: "long", day: "numeric" });
+const time = formatter("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
 export function dayKey(date: number | Date, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone,
-  }).format(date);
+  return day(timeZone).format(date);
 }
 
 export function dateText(occurredAt: number, timeZone: string, now: Date) {
@@ -23,25 +46,12 @@ export function dateText(occurredAt: number, timeZone: string, now: Date) {
   let relative: string;
   if (key === dayKey(now, timeZone)) relative = "today";
   else if (key === dayKey(yesterday, timeZone)) relative = "yesterday";
-  else
-    relative = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone })
-      .format(occurredAt)
-      .toLowerCase();
-  const date = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone,
-  }).format(occurredAt);
-  return { relative, date };
+  else relative = weekday(timeZone).format(occurredAt).toLowerCase();
+  return { relative, date: monthDay(timeZone).format(occurredAt) };
 }
 
 export function timeText(entry: JournalEntry) {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: entry.timeZone,
-  }).format(entry.occurredAt);
+  return time(entry.timeZone).format(entry.occurredAt);
 }
 
 const ritualNames = {

@@ -46,19 +46,6 @@ export function preloadScreens() {
   return Promise.all([reflection(), breathing(), reader(), profile()] as const);
 }
 
-export function afterPaint(work: () => void) {
-  let idle: number | undefined;
-  let frame = requestAnimationFrame(() => {
-    if (typeof window.requestIdleCallback === "function")
-      idle = requestIdleCallback(work);
-    else frame = requestAnimationFrame(work);
-  });
-  return () => {
-    cancelAnimationFrame(frame);
-    if (idle !== undefined) cancelIdleCallback(idle);
-  };
-}
-
 // Capture pointerenter (which doesn't bubble) on the book, including SVG links.
 export function watchIntent(book: HTMLElement) {
   function destination({ target }: Event) {

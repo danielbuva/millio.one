@@ -2,6 +2,7 @@
 import { lazy, startTransition, useEffect, useRef, useState } from "react";
 import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
+import { afterPaint } from "../after-paint";
 import { PageWrapper } from "@/components/original/Layout";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useDraft } from "@/components/journal/use-draft";
@@ -44,7 +45,9 @@ export function Reflection({
 }: Props) {
   const journal = useJournal();
   useEffect(() => {
-    void preloadDetails().catch(() => {});
+    return afterPaint(() => {
+      void preloadDetails().catch(() => {});
+    });
   }, []);
   const [entry, setEntry] = useState(() => initReflection(kind, restored));
   const { original, writer, status } = useDraft(restored ?? entry, journal);

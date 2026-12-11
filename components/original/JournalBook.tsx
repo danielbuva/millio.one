@@ -11,6 +11,7 @@ import { useOwnerProfile } from "@/components/auth/owner-profile";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
+import { afterPaint } from "./after-paint";
 import UserMenu from "./icons/UserMenu";
 import { JournalHome, MoodOverview } from "./JournalHome";
 import { Journey } from "./Journey";
@@ -23,7 +24,6 @@ import {
   Preferences,
   Reflection,
   You,
-  afterPaint,
   preloadScreen,
   preloadScreens,
   watchIntent,
