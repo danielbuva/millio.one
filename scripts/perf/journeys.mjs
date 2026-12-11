@@ -6,7 +6,7 @@
 // Every sample uses a fresh browser context. "mobile" emulates a Pixel 7 with
 // 4x CPU slowdown, 150 ms latency, 1.6 Mbps down and 0.75 Mbps up. These are
 // simulated lab conditions on one host, not physical-device or field data.
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium, devices } from "@playwright/test";
 
@@ -428,8 +428,11 @@ function summarize(samples) {
   );
 }
 
+const executablePath =
+  process.env.CHROMIUM_PATH ||
+  (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium",
+  executablePath,
   args: ["--autoplay-policy=no-user-gesture-required"],
 });
 const report = { date: new Date().toISOString(), browser: browser.version(), runs, base, results: {} };
