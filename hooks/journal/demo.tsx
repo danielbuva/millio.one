@@ -6,7 +6,7 @@ import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
 import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
 import { checkContent } from "@/convex/journalRules";
-import { contentOf, matches } from "@/lib/journal/queue";
+import { contentOf, matches, matchesSavedDraft } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
 
 const key = "millio.demo.tab.v1";
@@ -146,7 +146,9 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
           version: entry.version + 1,
           updatedAt: Date.now(),
         }),
-        drafts: withoutDraft(entry.entryId),
+        drafts: current.current.drafts.filter(
+          (d) => !matchesSavedDraft(d, entry),
+        ),
       });
     },
     async remove(entry) {

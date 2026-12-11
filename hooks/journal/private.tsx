@@ -166,7 +166,7 @@ function PrivateSession({
       if (!live.current) throw new Error("Reopen your journal to continue.");
       await device.update((current) =>
         result.status === "saved"
-          ? dropDraft(current, device.writer, entry, restored)
+          ? dropDraft(current, device.writer, entry, restored, type)
           : acknowledge(
               enqueue(current, device.writer, op, restored),
               op.request.operationId,
