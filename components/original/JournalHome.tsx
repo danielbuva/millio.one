@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import CircleArrow from "./icons/CircleArrow";
 import { NavBar, PageWrapper } from "./Layout";
 import "@/styles/original/tiles.css";
@@ -34,23 +34,52 @@ function ReflectionTile({
   available: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [motion, setMotion] = useState(false);
   useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const element = video.current;
+    if (!element) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
     function update() {
-      setMotion(!query.matches);
+      if (!element) return;
+      if (!visible || document.hidden || reduced.matches) {
+        element.pause();
+        if (reduced.matches && element.hasAttribute("src")) {
+          // Restore the poster when motion is disabled during playback.
+          element.removeAttribute("src");
+          element.load();
+        }
+        return;
+      }
+      if (!element.hasAttribute("src")) {
+        element.src = morning ? "/original/Clouds.mp4" : "/original/Sparkles.mp4";
+      }
+      element.playbackRate = element.closest("a:hover") ? 6 : 1;
+      // Muted playback can still be denied or interrupted by a page turn.
+      void element.play().catch(() => {});
     }
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+      element.pause();
+    };
+  }, [morning]);
 
   return (
     <a
       className="check-in-tile"
       href={morning ? "#morning/check-in" : "#evening/check-in"}
       onMouseEnter={() => {
-        if (video.current && motion) video.current.playbackRate = 6;
+        if (video.current?.src) video.current.playbackRate = 6;
       }}
       onMouseLeave={() => {
         if (video.current) video.current.playbackRate = 1;
@@ -67,12 +96,10 @@ function ReflectionTile({
       <div className="video-container">
         <video
           ref={video}
-          autoPlay={motion}
           playsInline
           muted
           loop
-          preload={motion ? "auto" : "none"}
-          src={morning ? "/original/Clouds.mp4" : "/original/Sparkles.mp4"}
+          preload="none"
           tabIndex={-1}
           poster={morning ? "/original/Clouds.jpg" : "/original/Sparkles.jpg"}
           className="tile-video"
