@@ -1,6 +1,6 @@
 /* The service worker caches the public demo and explicitly named static assets.
    Private journals use their existing owner-scoped opt-in IndexedDB storage. */
-const CACHE = "millio-public-shell-v2";
+const CACHE = "millio-public-shell-v3";
 const FALLBACK = "/pwa/offline.html";
 const STARTUP_MEDIA = [
   "Mood.png",
@@ -19,7 +19,7 @@ const PLAYBACK_MEDIA = [
   "bowl.mp3",
   "chime.mp3",
   "wind.mp3",
-  "gong.wav",
+  "gong.mp3",
 ];
 const PUBLIC_MEDIA = new Set(
   [...STARTUP_MEDIA, ...PLAYBACK_MEDIA].map((name) => `/original/${name}`),

@@ -51,9 +51,7 @@ export const totalMs = ({ minutes }: BreathSettings) =>
 export const canRecord = (elapsedMs: number) => elapsedMs >= 20000;
 
 export function soundFile(chime: Chime) {
-  return chime === "none"
-    ? null
-    : `/original/${chime}.${chime === "gong" ? "wav" : "mp3"}`;
+  return chime === "none" ? null : `/original/${chime}.mp3`;
 }
 
 export function initialSettings(pace?: number): BreathSettings {
