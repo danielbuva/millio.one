@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useOwnerProfile } from "@/components/auth/private-session";
+import { useOwnerProfile } from "@/components/auth/owner-profile";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";

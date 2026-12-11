@@ -3,7 +3,7 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvex, useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
-import { useOwnerProfile } from "./private-session";
+import { useOwnerProfile } from "./owner-profile";
 import { LogoutChoices } from "@/components/original/public/LogoutChoices";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";

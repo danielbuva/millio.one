@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { JournalEntry } from "@/convex/model";
-import { useJournal } from "@/hooks/journal/provider";
+import { useJournal } from "@/hooks/journal/context";
 import { PageWrapper } from "@/components/original/Layout";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useDraft } from "@/components/journal/use-draft";

@@ -5,7 +5,7 @@ import type { EntryKind, JournalEntry } from "@/convex/model";
 import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
 import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
-import { checkContent } from "@/convex/journalRules";
+import { validContent } from "@/lib/journal/content";
 import { contentOf, matches } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
 
@@ -132,7 +132,7 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
       setLimit(24);
     },
     async save(entry) {
-      checkContent(contentOf(entry));
+      if (!validContent(contentOf(entry))) throw new Error("INVALID_ENTRY");
       const prior = current.current.entries.find(
         (e) => e.entryId === entry.entryId,
       );
