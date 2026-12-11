@@ -12,6 +12,7 @@ import ArrowLeft from "./icons/ArrowLeft";
 import ArrowRight from "./icons/ArrowRight";
 import { pageDirection, type PageDirection } from "./navigation";
 import { useBookScroll } from "./use-book-scroll";
+import { usePageTurn } from "./use-page-turn";
 import "@/styles/original/layout.css";
 
 type Theme = "black" | "dim" | "light";
@@ -40,9 +41,6 @@ const PreferencesContext = createContext<Preferences>({
   animate() {},
 });
 const colors = ["red", "orange", "yellow", "green", "blue", "purple", "pink"];
-const recordings = [1, 2, 3, 4].map(
-  (number) => `/original/PageTurn${number}.mp3`,
-);
 
 function readPreference(key: string) {
   try {
@@ -67,10 +65,10 @@ export function useMillioPreferences() {
 export function Layout({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("black");
   const [accent, setAccent] = useState(0);
-  const [muted, setMuted] = useState(false);
+  // Keep all speculative audio off until we have read this device’s preference.
+  const [muted, setMuted] = useState(true);
   const [direction, setDirection] = useState<PageDirection | null>(null);
-  const audio = useRef(new Map<number, HTMLAudioElement>());
-  const playing = useRef<HTMLAudioElement | null>(null);
+  const { playTurn, stopTurn } = usePageTurn(muted);
   const movement = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -83,28 +81,10 @@ export function Layout({ children }: { children: ReactNode }) {
     const color = Number(dataset.color ?? readPreference("color"));
     if (Number.isInteger(color) && colors[color]) setAccent(color);
     setMuted(readPreference("millio-muted") === "true");
-    const clips = audio.current;
     return () => {
       if (movement.current !== null) clearTimeout(movement.current);
-      for (const clip of clips.values()) clip.pause();
-      clips.clear();
     };
   }, []);
-
-  function playTurn() {
-    if (muted) return;
-    const index = Math.floor(Math.random() * recordings.length);
-    let clip = audio.current.get(index);
-    if (!clip) {
-      clip = new Audio(recordings[index]);
-      clip.volume = 0.3;
-      audio.current.set(index, clip);
-    }
-    playing.current?.pause();
-    clip.currentTime = 0;
-    playing.current = clip;
-    clip.play().catch(() => {});
-  }
 
   function animate(next: PageDirection) {
     if (movement.current !== null) clearTimeout(movement.current);
@@ -122,7 +102,7 @@ export function Layout({ children }: { children: ReactNode }) {
         direction,
         animate,
         setMuted(value) {
-          if (value) playing.current?.pause();
+          if (value) stopTurn();
           setMuted(value);
           writePreference("millio-muted", String(value));
         },

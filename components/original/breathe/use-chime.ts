@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { savingData } from "../use-page-turn";
 import { type Chime, soundFile } from "./session";
 
-export function useChime(muted: boolean) {
+export function useChime(muted: boolean, selected: Chime, volume: number) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const revision = useRef(0);
   function stop() {
@@ -11,14 +12,27 @@ export function useChime(muted: boolean) {
     el.pause();
     el.currentTime = 0;
   }
-  useEffect(
-    () => () => {
-      audio.current?.pause();
-    },
-    [],
-  );
+  // Warm just the selected recording while the breathing screen is mounted.
+  // A preview may have already created it in the selection gesture.
   useEffect(() => {
-    if (muted) audio.current?.pause();
+    const src = soundFile(selected);
+    if (muted || !src || volume === 0 || document.hidden || savingData())
+      return;
+    if (audio.current?.getAttribute("src") !== src) {
+      audio.current = new Audio(src);
+      audio.current.preload = "auto";
+    }
+  }, [muted, selected, volume]);
+
+  useEffect(() => {
+    if (muted) return;
+    return () => {
+      ++revision.current;
+      audio.current?.pause();
+      audio.current?.removeAttribute("src");
+      audio.current?.load();
+      audio.current = null;
+    };
   }, [muted]);
 
   function play(chime: Chime, volume: number, prime = false) {

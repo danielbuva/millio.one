@@ -12,13 +12,14 @@ test("each physical page arrow retains its sound, direction and circular destina
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
+    // Exercise the media element fallback even when the browser supports Web Audio.
+    Object.defineProperty(window, "AudioContext", { value: undefined });
     window.recordedPageTurns = [];
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       const match = /PageTurn[1-4]\.mp3/i.exec(this.src);
       if (match) {
         window.recordedPageTurns.push({ file: match[0], volume: this.volume });
-        return Promise.resolve();
       }
       return play.call(this);
     };

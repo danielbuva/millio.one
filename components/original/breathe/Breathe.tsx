@@ -27,7 +27,7 @@ export function Breathe({
 }: Props) {
   const [settings, setSettings] = useState(() => initialSettings(initialPace));
   const { muted } = useMillioPreferences();
-  const chime = useChime(muted);
+  const chime = useChime(muted, settings.chime, settings.volume);
   const [configured, setConfigured] = useState(false);
   useEffect(() => {
     if (!activeOnMount || configured) return;
