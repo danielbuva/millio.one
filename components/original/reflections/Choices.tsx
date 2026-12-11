@@ -1,17 +1,13 @@
 import { useEffect, useRef } from "react";
-import {
-  descriptionGroups,
-  originOptions,
-} from "@/lib/journal/classic-catalog";
+import { descriptionGroups } from "@/lib/journal/classic-catalog";
 import {
   dateTag,
-  listWords,
   rating,
   scaleQuestions,
   type ScaleField,
   type ReflectionEntry,
 } from "./ritual";
-import { levelIcons, feelingIcons, originIcons } from "./icons";
+import { levelIcons, feelingIcons } from "./icons";
 
 const moodLabels = ["terrible", "bad", "neutral", "good", "excellent"];
 export function Scale({
@@ -103,46 +99,6 @@ export function Descriptions({
             ))}
           </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-export function Origins({
-  entry,
-  toggle,
-}: {
-  entry: ReflectionEntry;
-  toggle: (value: string) => void;
-}) {
-  const { description, origin } = entry.reflection;
-  const question =
-    entry.kind === "daily"
-      ? "what's today's main focus?"
-      : entry.kind === "nightly"
-        ? "which of these might be influencing your feelings?"
-        : `what's going on, what's making you feel ${listWords(description)}?`;
-  return (
-    <div id="origin">
-      <h1>{question}</h1>
-      <p className="select-up-to d">select up to three</p>
-      <div id="origin-options">
-        {originOptions.map((name) => {
-          const Icon = originIcons[name];
-          return (
-            <button
-              type="button"
-              className="origin-option"
-              key={name}
-              aria-pressed={origin.includes(name)}
-              aria-disabled={origin.length === 3 && !origin.includes(name)}
-              onClick={() => toggle(name)}
-            >
-              {Icon && <Icon active={origin.includes(name)} />}
-              <span className="origin-name">{name}</span>
-            </button>
-          );
-        })}
       </div>
     </div>
   );

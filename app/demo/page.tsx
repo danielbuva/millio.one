@@ -1,4 +1,3 @@
-import { PrepareDemo } from "@/components/auth/prepare-demo";
 import { JournalBook } from "@/components/original/JournalBook";
 import { DemoJournalProvider } from "@/hooks/journal/demo";
 import "@/styles/auth.css";
@@ -12,7 +11,6 @@ export const metadata = {
 export default function DemoPage() {
   return (
     <DemoJournalProvider>
-      <PrepareDemo />
       <JournalBook />
     </DemoJournalProvider>
   );

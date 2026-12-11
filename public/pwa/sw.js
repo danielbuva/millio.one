@@ -107,7 +107,7 @@ function isBuildAsset(url) {
   );
 }
 
-async function storeDemo() {
+async function storeDemo(assets) {
   const cache = await caches.open(CACHE);
   const shell = await fetch("/demo", {
     credentials: "omit",
@@ -128,6 +128,16 @@ async function storeDemo() {
       self.location.origin,
     );
     if (isBuildAsset(url)) paths.add(url.href);
+  }
+  // Do not publish a newly deployed shell with a previous tab's lazy chunks.
+  const loaded = new Set(assets);
+  for (const path of paths) {
+    if (new URL(path).pathname.endsWith(".js") && !loaded.has(path)) return;
+  }
+  for (const path of loaded) {
+    const url = new URL(path);
+    if (isBuildAsset(url) && url.pathname.startsWith("/_next/static/chunks/"))
+      paths.add(url.href);
   }
   // Install all startup files before replacing the working offline shell.
   await Promise.all(
@@ -152,11 +162,13 @@ async function storeDemo() {
 
 self.addEventListener("message", (event) => {
   if (
-    (event.data === "prepare-demo" || event.data?.type === "prepare-demo") &&
+    event.data?.type === "prepare-demo" &&
+    Array.isArray(event.data.assets) &&
     event.source &&
-    new URL(event.source.url).origin === self.location.origin
+    new URL(event.source.url).origin === self.location.origin &&
+    new URL(event.source.url).pathname === "/demo"
   ) {
-    event.waitUntil(storeDemo().catch(() => undefined));
+    event.waitUntil(storeDemo(event.data.assets).catch(() => undefined));
   }
 });
 

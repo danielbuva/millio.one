@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { lazy, startTransition, useEffect, useRef, useState } from "react";
 import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
 import { PageWrapper } from "@/components/original/Layout";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useDraft } from "@/components/journal/use-draft";
-import { Descriptions, Origins, Scale } from "./Choices";
-import { BreatheOffer, Completion, ResponsePage, WritePage } from "./Pages";
+import { Descriptions, Scale } from "./Choices";
+import { BreatheOffer, Completion, WritePage } from "./Pages";
 import {
   chooseItem,
   initReflection,
@@ -16,6 +16,16 @@ import {
   type ReflectionKind,
 } from "./ritual";
 import "./reflections.css";
+
+// The original illustrations and response catalog aren't used on the rating
+// page. Fetch them while the reader considers the first question.
+export const preloadDetails = () => import("./ReflectionDetails");
+const Origins = lazy(async () => ({
+  default: (await preloadDetails()).Origins,
+}));
+const ResponsePage = lazy(async () => ({
+  default: (await preloadDetails()).ResponsePage,
+}));
 
 interface Props {
   kind: ReflectionKind;
@@ -33,6 +43,9 @@ export function Reflection({
   onComplete,
 }: Props) {
   const journal = useJournal();
+  useEffect(() => {
+    void preloadDetails().catch(() => {});
+  }, []);
   const [entry, setEntry] = useState(() => initReflection(kind, restored));
   const { original, writer, status } = useDraft(restored ?? entry, journal);
   useEffect(() => registerWriter(writer), [registerWriter, writer]);
@@ -90,7 +103,7 @@ export function Reflection({
     // Earlier pages remain recoverable edits of that same entry.
     if (at < order.indexOf("complete")) change(entry, at);
     window.scrollTo(0, 0);
-    setIndex(at);
+    startTransition(() => setIndex(at));
   }
   async function back() {
     if (index > 0) {

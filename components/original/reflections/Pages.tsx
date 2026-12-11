@@ -1,28 +1,6 @@
 import { useEffect, useState } from "react";
 import YesNo from "@/components/original/icons/YesNo";
-import catalog from "./mood-responses.json";
 import type { ReflectionEntry } from "./ritual";
-
-const responses: Readonly<
-  Record<string, { heading: string; paragraphs: string[] }>
-> = catalog;
-export function ResponsePage({ description }: { description: string[] }) {
-  const response = responses[description.at(-1) ?? ""];
-  if (!response)
-    return (
-      <div>
-        <h1>{description.at(-1)}</h1>
-      </div>
-    );
-  return (
-    <div>
-      <h1>{response.heading}</h1>
-      {response.paragraphs.map((text) => (
-        <p key={text}>{text}</p>
-      ))}
-    </div>
-  );
-}
 
 export function WritePage({
   entry,
@@ -114,7 +92,7 @@ export function BreatheOffer({
   accept: () => void;
 }) {
   return (
-    <div className="breathe-question">
+    <div className="breathe-question" data-preload="breathe">
       <h1 className="question-header">
         would you like to do a breathing exercise?
       </h1>

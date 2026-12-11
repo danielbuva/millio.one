@@ -1,19 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useOwnerProfile } from "@/components/auth/owner-profile";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
-import { Breathe } from "./breathe/Breathe";
-import { EntryReader } from "./EntryReader";
 import UserMenu from "./icons/UserMenu";
 import { JournalHome, MoodOverview } from "./JournalHome";
 import { Journey } from "./Journey";
 import { entryHash } from "./journey-data";
 import { NavBar, PageWrapper } from "./Layout";
-import { ConfirmLogout, Preferences, You } from "./public/You";
-import { Reflection } from "./reflections/Reflection";
+import {
+  Breathe,
+  EntryReader,
+  ConfirmLogout,
+  Preferences,
+  Reflection,
+  You,
+  afterPaint,
+  preloadScreen,
+  preloadScreens,
+  watchIntent,
+} from "./screens";
+import { prepareDemo } from "@/components/auth/prepare-demo";
 import { SyncNotice } from "@/components/journal/SyncNotice";
 import "@/styles/original/book.css";
 
@@ -65,6 +80,22 @@ export function JournalBook() {
   const [now, setNow] = useState<Date | null>(null);
   const [pace, setPace] = useState<number>();
   const [page, setPage] = useState("home");
+  const book = useRef<HTMLDivElement>(null);
+  const [turnFailed, setTurnFailed] = useState(false);
+  useEffect(() => {
+    if (book.current) return watchIntent(book.current);
+  }, []);
+  useEffect(() => {
+    return afterPaint(() => {
+      preloadScreens()
+        .then(([reflection]) => {
+          if (demo) return prepareDemo(reflection.preloadDetails);
+        })
+        .catch(() => {
+          // Speculative requests may fail offline. Navigation handles real failures.
+        });
+    });
+  }, [demo]);
   const activeDraft = useRef<DraftWriter | null>(null);
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
@@ -76,15 +107,31 @@ export function JournalBook() {
     };
   }, []);
   useEffect(() => {
-    let acceptedUrl = window.location.href;
+    let acceptedUrl = window.location.href.split("#")[0];
     let acceptedPage = getPage();
     let request = 0;
-    setPage(acceptedPage);
 
     async function acceptPage() {
       const navigation = ++request;
       const targetUrl = window.location.href;
       const nextPage = getPage();
+      const loading = preloadScreen(nextPage);
+      if (loading) {
+        // The URL may have changed again while the old screen was interactive.
+        // Flush only after the download so edits during the wait are included.
+        try {
+          await loading;
+        } catch {
+          if (request !== navigation || window.location.href !== targetUrl)
+            return;
+          window.history.replaceState(window.history.state, "", acceptedUrl);
+          setTurnFailed(true);
+          return;
+        }
+        if (request !== navigation || window.location.href !== targetUrl)
+          return;
+      }
+      setTurnFailed(false);
       const writer = activeDraft.current;
       // Keep the editor mounted even when browser history changes the URL
       // before an asynchronous IndexedDB write has completed.
@@ -114,8 +161,11 @@ export function JournalBook() {
       }
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
-      setPage(nextPage);
+      // React.lazy can still suspend on its first render of a warm module.
+      if (loading) startTransition(() => setPage(nextPage));
+      else setPage(nextPage);
     }
+    void acceptPage();
     window.addEventListener("hashchange", acceptPage);
     return () => {
       request++;
@@ -289,12 +339,17 @@ export function JournalBook() {
     page !== "logout" &&
     page !== "preferences";
   return (
-    <div className="journal-book">
+    <div className="journal-book" ref={book}>
       {showPerson && <UserMenu href="#you" />}
       {screen()}
-      {page !== "breathe/now" && (
+      {(turnFailed || page !== "breathe/now") && (
         <div className="original-sync">
-          <SyncNotice journal={journal} />
+          {turnFailed && (
+            <p className="j-notice" role="alert">
+              that page couldn’t turn. try again.
+            </p>
+          )}
+          {page !== "breathe/now" && <SyncNotice journal={journal} />}
         </div>
       )}
     </div>
