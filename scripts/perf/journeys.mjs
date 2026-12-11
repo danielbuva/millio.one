@@ -104,12 +104,13 @@ function instrument() {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       const from = m.lastInput;
+      const result = start.apply(this, args);
       if (from !== null) {
         const ctx = this.context;
         const output = (ctx.outputLatency || 0) * 1000 + (ctx.baseLatency || 0) * 1000;
         m.sounds.push({ kind: "webaudio", latency: performance.now() - from + output });
       }
-      return start.apply(this, args);
+      return result;
     };
   }
 }
@@ -258,6 +259,53 @@ const headingIs = (text) =>
   `[...document.querySelectorAll('h1')].some(h => h.textContent.trim().startsWith(${JSON.stringify(text)}))`;
 const overviewIs = (name) =>
   `document.querySelector('.nav-link-active')?.textContent === ${JSON.stringify(name)}`;
+
+// Same first input and arrow sequence as demo.journey. Wait for each start so
+// a later turn can't cancel a cold clip or inherit its "playing" listener.
+// No muted breathing primer or timed phase cues in this input latency metric.
+async function soundsJourney(browser, profile) {
+  const { context, page } = await open(browser, profile);
+  try {
+    await page.goto(`${base}/demo`);
+    await hydratedAt(page, ".home-date");
+    await page.waitForTimeout(1500);
+    for (let i = 0; i < 18; i++) {
+      const side = i % 6 < 3 ? "right" : "left";
+      await page.locator(`button.${side}-arrow:visible`).click();
+      await page.waitForFunction((n) => window.__perf.sounds.length >= n, i + 1);
+      await page.waitForTimeout(250);
+    }
+    return await page.evaluate(() => {
+      const sounds = window.__perf.sounds.map(({ kind, latency }) => ({
+        kind, latency: Math.round(latency),
+      }));
+      if (sounds.length !== 18) throw new Error("Expected one sound per turn");
+      return { first: sounds[0].latency, sounds };
+    });
+  } finally {
+    await context.close();
+  }
+}
+
+// Isolate the first painted server markup from React hydration. Count incorrect
+// backgrounds per load (0 or 1), independent of how quickly scripts arrive.
+async function themeJourney(browser, profile, theme, expected) {
+  const { context, page } = await open(browser, profile);
+  try {
+    await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+    await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+    await page.goto(`${base}/demo`);
+    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
+    return await page.evaluate((color) => {
+      const incorrect = ["html", ".millio-theme", "#base"].some(
+        (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor !== color,
+      );
+      return { incorrect: Number(incorrect) };
+    }, expected);
+  } finally {
+    await context.close();
+  }
+}
 
 async function demoJourney(browser, profile) {
   const { context, page, cdp } = await open(browser, profile);
@@ -455,6 +503,9 @@ try {
     await repeat("landing.cold", () => coldLoad(browser, profile, "/", null));
     await repeat("demo.cold", () => coldLoad(browser, profile, "/demo", ".home-date"));
     await repeat("demo.warm", () => warmLoad(browser, profile, "/demo", ".home-date"));
+    await repeat("sounds", () => soundsJourney(browser, profile));
+    await repeat("theme.light", () => themeJourney(browser, profile, "light", "rgb(255, 255, 255)"));
+    await repeat("theme.dim", () => themeJourney(browser, profile, "dim", "rgb(21, 32, 43)"));
     await repeat("demo.journey", () => demoJourney(browser, profile));
     await repeat("demo.typing", () => typingJourney(browser, profile));
     await repeat("landing.signin", () => landingToSignIn(browser, profile));
