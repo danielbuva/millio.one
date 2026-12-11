@@ -123,6 +123,9 @@ export function Insights({
     }
   }, [journal.more, journal.loading, journal.loadMore, oldest, data.from]);
 
+  // Totals are complete once the oldest open entry predates the window, or
+  // there is nothing older. Otherwise say plainly what they cover.
+  const partial = journal.more && oldest !== undefined && oldest >= data.from;
   const lead = (data.days[0].date.getDay() + 6) % 7;
   const loading = journal.loading && journal.entries.length === 0;
   const moodLabel =
@@ -152,6 +155,18 @@ export function Insights({
         <p role="status">opening your journal…</p>
       ) : (
         <div className="insights">
+          {partial && (
+            <p className="insight-lead" role="note">
+              from your latest {journal.entries.length} entries.{" "}
+              <button
+                type="button"
+                className="original-plain-button insight-more"
+                onClick={journal.loadMore}
+              >
+                open older entries
+              </button>
+            </p>
+          )}
           <dl className="insight-stats">
             <div>
               <dt>days you showed up</dt>
@@ -212,7 +227,8 @@ export function Insights({
               <>
                 <p className="insight-lead">
                   mostly {moodLabel}, {data.moodAverage?.toFixed(1)} on average
-                  across {data.moods.length} check-in
+                  across {journal.moodsTruncated ? "your latest " : ""}
+                  {data.moods.length} check-in
                   {data.moods.length === 1 ? "" : "s"}.
                 </p>
                 <div className="insight-mood-frame">

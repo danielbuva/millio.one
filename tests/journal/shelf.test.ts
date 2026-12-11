@@ -46,6 +46,14 @@ describe("new entry kinds", () => {
       }),
     ).not.toThrow();
   });
+  it("rejects a blank or structured free page", () => {
+    expect(() => checkContent({ ...base, body: "  \n " })).toThrow(
+      "INVALID_ENTRY",
+    );
+    expect(() =>
+      checkContent({ ...base, answers: [{ prompt: "p", response: "r" }] }),
+    ).toThrow("INVALID_ENTRY");
+  });
   it("rejects a sit without a duration or with a breathing pace", () => {
     expect(() => checkContent({ ...base, kind: "meditation" })).toThrow(
       "INVALID_ENTRY",

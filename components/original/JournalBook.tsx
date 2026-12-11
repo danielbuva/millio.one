@@ -49,6 +49,25 @@ function go(next: string) {
   if (getPage() !== next) window.location.hash = next;
 }
 
+// Remember which journal page the shelf returns to across reloads and
+// browser history within this tab.
+const originKey = "millio-shelf-origin";
+function readOrigin() {
+  try {
+    const value = sessionStorage.getItem(originKey);
+    return value && shelfLevel(value) === 0 ? value : "home";
+  } catch {
+    return "home";
+  }
+}
+function storeOrigin(page: string) {
+  try {
+    sessionStorage.setItem(originKey, page);
+  } catch {
+    /* Still remembered for this page view. */
+  }
+}
+
 function entryIdFromPage(page: string) {
   if (!page.startsWith("entry/") && !page.startsWith("edit/")) return null;
   try {
@@ -86,6 +105,8 @@ export function JournalBook() {
     let acceptedUrl = window.location.href;
     let acceptedPage = getPage();
     let request = 0;
+    journalPage.current = readOrigin();
+    if (shelfLevel(acceptedPage) === 0) journalPage.current = acceptedPage;
     setPage(acceptedPage);
 
     async function acceptPage() {
@@ -119,8 +140,13 @@ export function JournalBook() {
       ) {
         profileOrigin.current = acceptedPage;
       }
-      if (shelfLevel(acceptedPage) === 0 && shelfLevel(nextPage) !== 0)
+      if (shelfLevel(nextPage) === 0) {
+        journalPage.current = nextPage;
+        storeOrigin(nextPage);
+      } else if (shelfLevel(acceptedPage) === 0) {
         journalPage.current = acceptedPage;
+        storeOrigin(acceptedPage);
+      }
       setSlide(slideBetween(acceptedPage, nextPage));
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
@@ -159,8 +185,18 @@ export function JournalBook() {
     if (previousPage.current !== page) {
       previousPage.current = page;
       window.scrollTo(0, 0);
+      // After a vertical turn, a long shelf page takes keyboard focus so the
+      // arrow keys scroll it. Short pages keep focus on the document, where
+      // Up and Down continue to turn.
+      if (slide) {
+        const pane = document.querySelector<HTMLElement>(
+          ".vertical-page .book-scroll",
+        );
+        if (pane && pane.scrollHeight > pane.clientHeight + 4)
+          pane.focus({ preventScroll: true });
+      }
     }
-  }, [page]);
+  }, [page, slide]);
 
   const historical =
     entryId === null
@@ -182,7 +218,13 @@ export function JournalBook() {
   function screen() {
     if (page === "write") {
       const { onPageUp, onPageDown } = vertical("write");
-      return (
+      const unfinished = journal.drafts.some(
+        (entry) => entry.kind === "note" && entry.version === 0,
+      );
+      // Wait for stored drafts so a reload reopens the unfinished page.
+      return journal.loading && !unfinished ? (
+        <LoadingPage />
+      ) : (
         <Write
           key="write"
           registerWriter={registerWriter}
@@ -200,11 +242,7 @@ export function JournalBook() {
       return journal.loading && journal.entries.length === 0 ? (
         <LoadingPage />
       ) : (
-        <Insights
-          onUp={onPageUp}
-          onDown={onPageDown}
-          now={now ?? new Date()}
-        />
+        <Insights onUp={onPageUp} onDown={onPageDown} now={now ?? new Date()} />
       );
     }
     if (page === "home") {
@@ -298,7 +336,10 @@ export function JournalBook() {
         />
       );
     }
-    if (edit && (edit.kind === "daily" || edit.kind === "nightly" || edit.kind === "mood")) {
+    if (
+      edit &&
+      (edit.kind === "daily" || edit.kind === "nightly" || edit.kind === "mood")
+    ) {
       return (
         <Reflection
           key={edit.entryId}

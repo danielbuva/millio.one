@@ -71,9 +71,19 @@ export function Write({
     if (busyRef.current) return;
     const next = { ...entry, body };
     setEntry(next);
-    writer.change(next);
     setError("");
     setKept(null);
+    if (!body.trim() && next.version === 0) {
+      // An emptied new page is not worth keeping as a draft. Let any write in
+      // flight land first, then drop it so it never lingers as unfinished.
+      writer.complete();
+      writer
+        .flush()
+        .then(() => journal.discardDraft(next.entryId))
+        .catch(() => {});
+      return;
+    }
+    writer.change(next);
   }
 
   async function keep() {
@@ -138,9 +148,13 @@ export function Write({
         footer: editing ? (
           <NavBar
             middle={
-              <a className="nav-link" href={`#${entryHash(entry.entryId)}`}>
+              <button
+                type="button"
+                className="nav-link original-plain-button"
+                onClick={() => leave(onExit)}
+              >
                 go back
-              </a>
+              </button>
             }
           />
         ) : (

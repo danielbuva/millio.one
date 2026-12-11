@@ -64,12 +64,12 @@ function Entry({ entry }: { entry: JournalEntry }) {
           : "reflection";
   const subtitle =
     isBreathing || isStill || entry.kind === "note"
-    ? ""
-    : isMood
-      ? feeling
-        ? `you felt ${feeling}`
-        : ""
-      : ritualName(entry);
+      ? ""
+      : isMood
+        ? feeling
+          ? `you felt ${feeling}`
+          : ""
+        : ritualName(entry);
   const breaths = isBreathing ? breathCount(entry) : 0;
   const description = isBreathing
     ? `${breaths} ${breaths === 1 ? "breath" : "breaths"} in ${durationText(entry.durationSeconds ?? 0)}`
