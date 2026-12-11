@@ -106,7 +106,11 @@ export function Reflection({
     // Earlier pages remain recoverable edits of that same entry.
     if (at < order.indexOf("complete")) change(entry, at);
     window.scrollTo(0, 0);
-    startTransition(() => setIndex(at));
+    // Only the detail pages can suspend. Switch between writing prompts
+    // synchronously so the next keystroke can't edit the previous answer.
+    if (order[at] === "origin" || order[at] === "response")
+      startTransition(() => setIndex(at));
+    else setIndex(at);
   }
   async function back() {
     if (index > 0) {
