@@ -1,0 +1,125 @@
+import { expect, type Page, test } from "@playwright/test";
+import { choice, forward } from "./ritual";
+
+test.use({ reducedMotion: "reduce" });
+
+const vertical = (page: Page, direction: "up" | "down") =>
+  page.locator(`button[data-page-turn="${direction}"]`);
+
+async function expectPage(page: Page, screen: string) {
+  await expect(page).toHaveURL(new RegExp(`#${screen}$`));
+  const name =
+    screen === "home" ? /good (morning|afternoon|evening)/i : `${screen}.`;
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+}
+
+test("vertical arrows turn through the shelf and wrap back home", async ({
+  page,
+}) => {
+  await page.goto("/demo#home");
+  await expectPage(page, "home");
+  for (const screen of ["write", "sit", "insights", "home"]) {
+    await vertical(page, "down").click();
+    await expectPage(page, screen);
+  }
+  await vertical(page, "down").click();
+  await expectPage(page, "write");
+  await vertical(page, "up").click();
+  await expectPage(page, "home");
+});
+
+test("arrow keys turn the shelf from the body and stay in the writing area while typing", async ({
+  page,
+}) => {
+  await page.goto("/demo#home");
+  await expectPage(page, "home");
+
+  async function press(key: "ArrowDown" | "ArrowUp", screen: string) {
+    await page.locator("body").click({ position: { x: 2, y: 2 } });
+    await page.keyboard.press(key);
+    await expectPage(page, screen);
+  }
+
+  await press("ArrowDown", "write");
+  const writing = page.getByRole("textbox", { name: "write freely" });
+  const text = "The light changed.\nThe rain stopped.";
+  await writing.fill(text);
+  for (const key of ["ArrowUp", "ArrowDown"]) {
+    await writing.press(key);
+    await expectPage(page, "write");
+    await expect(writing).toBeFocused();
+    await expect(writing).toHaveValue(text);
+  }
+  for (const screen of ["sit", "insights", "home"]) {
+    await press("ArrowDown", screen);
+  }
+  for (const screen of ["insights", "sit", "write", "home"]) {
+    await press("ArrowUp", screen);
+  }
+});
+
+test("turning right keeps a page and journey edits survive a reload", async ({
+  page,
+}) => {
+  await page.goto("/demo#journey");
+  await expectPage(page, "journey");
+  await vertical(page, "down").click();
+  await expectPage(page, "write");
+  const writing = page.getByRole("textbox", { name: "write freely" });
+  const original = "A wren landed on the fence.";
+  const edited = "Two wrens landed on the fence.";
+  await writing.fill(original);
+  await forward(page);
+  await expect(page.getByText(/page kept\./)).toBeVisible();
+  await expect(writing).toHaveValue("");
+
+  await vertical(page, "up").click();
+  await expectPage(page, "journey");
+  await page.getByRole("link").filter({ hasText: original }).click();
+  await expect(page.getByText(original, { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "edit", exact: true }).click();
+  await expect(writing).toHaveValue(original);
+  await writing.fill(edited);
+  await forward(page);
+  await expect(page.getByText(edited, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(edited, { exact: true })).toBeVisible();
+});
+
+test("a one-minute sit finishes automatically and appears in the journey", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/demo#sit");
+  await choice(page, "1").click();
+  await choice(page, "begin sitting for 1 minute").click();
+  await expect(choice(page, "pause")).toBeVisible();
+  await page.clock.fastForward(60_000);
+  await expect(
+    page.getByText("you sat for 1 minute.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "see entry" })).toBeVisible();
+  await page.goto("/demo#journey");
+  await expectPage(page, "journey");
+  await expect(
+    page.getByRole("link", { name: /meditation.*you sat for 1 minute$/ }),
+  ).toBeVisible();
+});
+
+test("insights shows 30-day statistics and the demo mood chart", async ({
+  page,
+}) => {
+  await page.goto("/demo#insights");
+  await expectPage(page, "insights");
+  const stats = page.locator(".insight-stats");
+  await expect(stats).toBeVisible();
+  await expect(stats.getByRole("term")).toHaveText([
+    "days you showed up",
+    "entries",
+    "minutes of stillness",
+  ]);
+  await expect(stats.getByRole("definition")).toHaveText(["14/30", "17", "12"]);
+  const chart = page.getByRole("img", { name: "mood over the last 30 days" });
+  await expect(chart).toBeVisible();
+  await expect(chart.locator("circle")).toHaveCount(8);
+});
