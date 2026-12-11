@@ -93,7 +93,7 @@ test("a one-minute sit finishes automatically and appears in the journey", async
   await page.goto("/demo#sit");
   await choice(page, "1").click();
   await choice(page, "begin sitting for 1 minute").click();
-  await expect(choice(page, "pause")).toBeVisible();
+  await expect(choice(page, "pause, 1 minute left")).toBeVisible();
   await page.clock.fastForward(60_000);
   await expect(
     page.getByText("you sat for 1 minute.", { exact: true }),
@@ -122,4 +122,23 @@ test("insights shows 30-day statistics and the demo mood chart", async ({
   const chart = page.getByRole("img", { name: "mood over the last 30 days" });
   await expect(chart).toBeVisible();
   await expect(chart.locator("circle")).toHaveCount(8);
+});
+
+test("leaving a running sit through insights keeps the partial session in journey", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/demo#sit");
+  await choice(page, "3").click();
+  await choice(page, "begin sitting for 3 minutes").click();
+  await expect(choice(page, "pause, 3 minutes left")).toBeVisible();
+  await page.clock.fastForward(75_000);
+  await expect(page.getByRole("timer")).toHaveText("2 minutes left");
+  await page.getByRole("link", { name: "insights" }).click();
+  await expectPage(page, "insights");
+  await page.goto("/demo#journey");
+  await expectPage(page, "journey");
+  await expect(
+    page.getByRole("link", { name: /meditation.*you sat for 1 minute, 1[5-9] seconds$/ }),
+  ).toHaveCount(1);
 });
