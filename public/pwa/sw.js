@@ -50,17 +50,41 @@ async function warmMedia(cache, path) {
   await storeMedia(cache, path, response);
 }
 
-async function mediaResponse(request, path) {
+// A complete 0-end range already contains the whole file. Reuse that stream
+// for offline playback, without racing the player with a second download.
+function completeRecording(response) {
+  if (response.status === 200) return response.clone();
+  if (response.status !== 206 || response.redirected) return;
+  const match = /^bytes 0-(\d+)\/(\d+)$/i.exec(
+    response.headers.get("Content-Range") ?? "",
+  );
+  if (!match || Number(match[1]) + 1 !== Number(match[2])) return;
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Range");
+  return new Response(response.clone().body, { headers });
+}
+
+async function mediaResponse(event, path) {
+  const { request } = event;
   const cache = await caches.open(CACHE);
   const cached = await cache.match(path);
   if (!cached) {
-    const response = await fetch(request);
+    const playback = PLAYBACK_MEDIA.includes(path.slice("/original/".length));
+    // These public recordings have no account-specific variants. Leave
+    // arbitrary partial ranges to the player, including Safari's 0-1 probe.
+    const response = await fetch(
+      playback ? new Request(request, { credentials: "omit" }) : request,
+    );
     if (
-      (AMBIENT_MEDIA.includes(path) ||
-        TURN_MEDIA.includes(path.slice("/original/".length))) &&
-      request.credentials === "omit"
+      playback ||
+      (request.credentials === "omit" &&
+        (AMBIENT_MEDIA.includes(path) ||
+          TURN_MEDIA.includes(path.slice("/original/".length))))
     ) {
-      await storeMedia(cache, path, response.clone()).catch(() => undefined);
+      const copy = completeRecording(response);
+      if (copy) {
+        event.waitUntil(storeMedia(cache, path, copy).catch(() => undefined));
+      }
     }
     return response;
   }
@@ -141,12 +165,19 @@ async function storeDemo(assets) {
     return;
   const html = await shell.clone().text();
   const paths = new Set();
-  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  const legacy = new Set();
+  for (const match of html.matchAll(
+    /<(?:link|script)\b[^>]*?\s(?:src|href)="([^"]+)"[^>]*>/gi,
+  )) {
     const url = new URL(
       match[1].replaceAll("&amp;", "&"),
       self.location.origin,
     );
-    if (isBuildAsset(url)) paths.add(url.href);
+    if (!isBuildAsset(url)) continue;
+    // The hydrated journal is a module-capable client. Avoid fetching the
+    // legacy polyfill the browser deliberately skipped, even via assets.
+    if (/\snomodule\b/i.test(match[0])) legacy.add(url.href);
+    else paths.add(url.href);
   }
   // Do not publish a newly deployed shell with a previous tab's lazy chunks.
   const loaded = new Set(assets);
@@ -154,6 +185,7 @@ async function storeDemo(assets) {
     if (new URL(path).pathname.endsWith(".js") && !loaded.has(path)) return;
   }
   for (const path of loaded) {
+    if (legacy.has(path)) continue;
     const url = new URL(path);
     if (isBuildAsset(url) && url.pathname.startsWith("/_next/static/chunks/"))
       paths.add(url.href);
@@ -207,15 +239,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (!url.search && PUBLIC_MEDIA.has(url.pathname)) {
-    event.respondWith(mediaResponse(request, url.pathname));
-    if (PLAYBACK_MEDIA.some((name) => url.pathname === `/original/${name}`)) {
-      event.waitUntil(
-        caches
-          .open(CACHE)
-          .then((cache) => warmMedia(cache, url.pathname))
-          .catch(() => undefined),
-      );
-    }
+    event.respondWith(mediaResponse(event, url.pathname));
     return;
   }
   if (isBuildAsset(url)) {

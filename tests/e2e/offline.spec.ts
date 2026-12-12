@@ -71,3 +71,66 @@ test("the public demo shell restores offline, completes a ritual and keeps priva
   ).toEqual([]);
   expect(paths.filter((path) => path.startsWith("/art/"))).toEqual([]);
 });
+
+test("the offline installer skips legacy JS and reuses a full media range", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Uses Chromium worker request events.");
+  const workerRequests: string[] = [];
+  context.on("request", (request) => {
+    if (request.serviceWorker() && request.url().endsWith("/original/gong.mp3"))
+      workerRequests.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/demo");
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        Boolean(
+          navigator.serviceWorker.controller && (await caches.match("/demo")),
+        ),
+      ),
+    )
+    .toBe(true);
+  const legacy = await page.evaluate(async () => {
+    const omitted = document.querySelectorAll<HTMLScriptElement>(
+      "script[nomodule][src]",
+    );
+    return Promise.all(
+      [...omitted].map(async (script) => !!(await caches.match(script.src))),
+    );
+  });
+  expect(legacy).not.toContain(true);
+  const path = "/original/gong.mp3";
+  const play = (range: string) =>
+    page.evaluate(
+      async ({ path, range }) => {
+        const response = await fetch(path, { headers: { Range: range } });
+        const buffer = new Uint8Array(await response.arrayBuffer());
+        return {
+          status: response.status,
+          length: buffer.length,
+          first: [...buffer.slice(0, 9)],
+        };
+      },
+      { path, range },
+    );
+  const original = await play("bytes=0-");
+  expect(original.status).toBe(206);
+  await expect
+    .poll(() =>
+      page.evaluate(async (name) => (await caches.match(name))?.status, path),
+    )
+    .toBe(200);
+  expect(workerRequests).toEqual([path]);
+  await context.setOffline(true);
+  expect(await play("bytes=0-8")).toEqual({
+    status: 206,
+    length: 9,
+    first: original.first,
+  });
+  expect((await play("bytes=-12")).length).toBe(12);
+  expect((await play(`bytes=${original.length}-`)).status).toBe(416);
+  await context.setOffline(false);
+});
