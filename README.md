@@ -19,6 +19,12 @@ pnpm dev
 
 Open [the local landing page](http://localhost:3000). The eye appears first, then the right arrow fades in and opens sign-in. Choose “demo user” there or go [directly to the demo](http://localhost:3000/demo). Use the page arrows or the Left and Right keys when focus is outside an interactive control. The bottom links move between home, mood and journey.
 
+From any of those three pages, use the down arrow to open **write**, **sit**, and **insights** in order. One more turn returns to the page you left. The up arrow reverses the sequence. Up and Down also work on the keyboard, leaving the cursor and scrolling alone when you’re typing or reading a long page.
+
+- **Write** saves a draft as you type. Turn right to keep the page, then open it in journey to read or edit it.
+- **Sit** offers a timer from 1 to 20 minutes. Pause to finish early or let the closing bowl sound when time runs out. The journal keeps the time you sat.
+- **Insights** summarizes the past 30 days, including mood check-ins, writing and time spent breathing or sitting. The page flags incomplete history when only recent entries are available.
+
 For local private accounts, run `pnpm backend:local` in one terminal and `pnpm dev --hostname 127.0.0.1 --port 4317` in another. The local Convex instance accepts synthetic email addresses through an internal mailbox. [Local sign-in and deployment setup](docs/operations.md)
 
 ## How it works
@@ -49,4 +55,4 @@ pnpm exec playwright install chromium webkit
 pnpm test:e2e
 ```
 
-The browser suite exercises original page navigation, sound preferences, gated steps, writing and recovery, historical entries, paced breathing and privacy boundaries. The local signed-in suite also exercises two accounts and offline synchronization. See the [verification report](docs/evidence/README.md) and [2023 reference reproduction](docs/legacy/baseline.md).
+The browser suite exercises horizontal and vertical page turns, sound preferences, guided reflections, free writing and recovery, timed sits, insights, paced breathing and privacy boundaries. The local signed-in suite also exercises two accounts and offline synchronization. See the [verification report](docs/evidence/README.md) and [2023 reference reproduction](docs/legacy/baseline.md).

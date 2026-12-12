@@ -4,6 +4,10 @@
 
 The restored preview includes the original page-turn layout and sounds, guided morning and evening reflections, mood check-ins and the four-phase breathing session. These share the same screens with the authenticated application. Preview entries are synthetic and stay in the browser tab. Authenticated synchronization, storage recovery, cross-device conflict handling, export, deletion and restore have separate synthetic verification on a real local Convex backend.
 
+## Vertical pages
+
+The demo and private journal share free writing, a sitting timer and 30-day insights. Turning down from home, mood or journey opens the same three pages and returns to the starting point. Notes and sitting sessions appear in journey alongside the guided entries. The [performance notes](performance/techniques.md) cover startup, playback and page turns.
+
 ## Portfolio release
 
 Review the public preview and share it with the browser comparison and passing GitHub checks. The existing local restore drill is the recovery evidence for this release. Separate staging, another hosted restore rehearsal and a legacy import are optional. Browser emulation covers mobile acceptance. Physical-device checks would extend that coverage.

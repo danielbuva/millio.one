@@ -4,6 +4,22 @@ Each entry records the technique, the measurement before and after, trade-offs a
 
 ## Adopted
 
+### Vertical pages and the combined journal (2026-12-11)
+
+The three vertical pages ship with the journal. Deferring them made the first turn compete with other idle downloads. The `demo.shelf` journey turns down from journey through write, sit and insights and checks that the last turn returns to journey. It measures the first frame after the destination appears, before the slide animation finishes. The entry and mood probes also wait for the destination content, since the URL can change while the previous page is still visible.
+
+Five fresh Chromium contexts per profile on the same Mac, production demo, service workers blocked. Values are median / p90 in milliseconds. With five samples p90 equals the slowest run. Reproduce with `node scripts/perf/journeys.mjs --runs 5 --only demo.cold,demo.shelf` against a production server on port 4317.
+
+| Measurement | Desktop deferred → bundled | Throttled mobile deferred → bundled |
+| --- | --- | --- |
+| Home ready | 82/129 → 74/142 | 1623/1649 → 1664/1758 |
+| Journey to write | 49/65 → 48/237 | 922/937 → 74/93 |
+| Write to sit | 32/33 → 32/33 | 39/61 → 37/51 |
+| Sit to insights | 33/35 → 32/33 | 70/95 → 60/66 |
+| Insights to journey | 33/34 → 33/33 | 38/97 → 36/40 |
+
+The mobile first turn saved 848 ms at a cost of 41 ms in median startup. Desktop had one 237 ms first turn. Cold JavaScript transfer through the observation window fell from 168,306 to 163,163 bytes. Against the earlier 213,518-byte pre-shelf baseline that is a 23.6% reduction, short of the 25% target. The mobile ready time improved 24.4% against that baseline. Desktop transfer including visible video remained high at a median of 2,550,418 bytes. These are lab comparisons of the integration builds, before the final adjustment to the timer's storage notice. The individual experiments below used the earlier journal without the vertical pages.
+
 ### P2, P6, P7 · Demo startup and journal turns (2026-12-11)
 
 The static Pages Router demo shares the journal UI with the authenticated App Router route. Only the private layout supplies Convex controls. The demo build manifest and its referenced chunks contained no Convex client or private session code. Idle and intent imports warm four screen groups. The previous page stays mounted during downloads and draft saves. Later reflection artwork and responses load during the ritual or offline installation.
@@ -27,7 +43,7 @@ Crossing routers loads a new document. The harness blocks service workers, so it
 
 Raw samples on the Mac are in `~/millio-perf/baseline-mac.json` and `~/millio-perf/scratch/p6-p7-p2/` (`after-final.json`, `base-repeat.json`, `final-desktop-repeat.json`, `frames-final/`).
 
-### P3 and P8 · Home videos and gong (in review, 2026-12-11)
+### P3 and P8 · Home videos and gong (2026-12-11)
 
 Attach muted sources on intersection, pause when hidden and restore the original posters for reduced motion. Copy Clouds without AAC and move its index to the front (2,669,246 → 1,741,549 bytes). All 1,125 frame hashes and desktop/Pixel 7 screenshots at 0 and 2 seconds matched. The 256 kbps MP3 gong cut 2,399,162 → 437,281 bytes. Chromium and WebKit decoded both versions to 13.6 s with a one-sample onset difference. Lossy audio, no listening panel or physical iOS test.
 

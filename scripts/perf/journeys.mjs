@@ -170,7 +170,7 @@ async function hydratedAt(page, selector) {
   await page.waitForFunction(
     (sel) => {
       const el = document.querySelector(sel);
-      return el && el.textContent && el.textContent.trim().length > 0;
+      return Boolean(el?.textContent?.trim());
     },
     selector,
     { timeout: 30_000 },
@@ -205,22 +205,23 @@ async function warmLoad(browser, profile, path, readySelector) {
   }
 }
 
-// Paint after an input: waits two animation frames after the DOM satisfies
-// the condition, which approximates the frame that presents the change.
-async function measureTurn(page, action, condition) {
+// Approximate the paint after an input once the destination has rendered.
+async function measureTurn(page, condition) {
   const result = await page.evaluate(
     ({ condition }) =>
       new Promise((resolve) => {
-        const begin = performance.now();
         window.__perf.lastInput = null;
         const check = new Function(`return (${condition})`);
-        let settled = false;
+        function cleanup() {
+          observer.disconnect();
+          clearTimeout(timeout);
+          window.removeEventListener("hashchange", finish);
+        }
         // Approximates the next paint after the DOM change: one animation frame,
         // then a task, as used by web-vitals style next-paint probes.
         function finish() {
-          if (settled) return;
-          settled = true;
-          observer.disconnect();
+          if (!check()) return;
+          cleanup();
           requestAnimationFrame(() =>
             setTimeout(() => {
               const from = window.__perf.lastInput;
@@ -228,21 +229,13 @@ async function measureTurn(page, action, condition) {
             }, 0),
           );
         }
-        const observer = new MutationObserver(() => {
-          if (check()) finish();
-        });
-        function poll() {
-          observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
-          window.addEventListener("hashchange", () => check() && finish());
-          setTimeout(() => {
-            if (!settled) {
-              settled = true;
-              observer.disconnect();
-              resolve(null);
-            }
-          }, 15000);
-        }
-        setTimeout(poll, 0);
+        const observer = new MutationObserver(finish);
+        observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+        window.addEventListener("hashchange", finish);
+        const timeout = setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, 15000);
       }),
     { condition },
   ).catch(() => null);
@@ -250,7 +243,7 @@ async function measureTurn(page, action, condition) {
 }
 
 async function interaction(page, act, condition) {
-  const done = measureTurn(page, null, condition);
+  const done = measureTurn(page, condition);
   await act();
   return done;
 }
@@ -340,7 +333,7 @@ async function demoJourney(browser, profile) {
     const openEntry = await interaction(
       page,
       () => page.locator("a.entry").first().click(),
-      `location.hash.startsWith('#entry/') && document.querySelector('.journal-book h1')`,
+      `location.hash.startsWith('#entry/') && document.querySelector('.entry-detail-body')`,
     );
     await page.waitForTimeout(300);
     await page.goto(`${base}/demo#mood`);
@@ -349,7 +342,7 @@ async function demoJourney(browser, profile) {
     const startMood = await interaction(
       page,
       () => page.locator('a[href="#mood/check-in"]').first().click(),
-      `location.hash === '#mood/check-in' && !document.querySelector('.original-wait')`,
+      headingIs("how are you feeling?"),
     );
     await page.waitForTimeout(300);
     await page.goto(`${base}/demo#breathe`);
@@ -397,6 +390,27 @@ async function demoJourney(browser, profile) {
       nodesGrowth: domAfter.nodes - domBefore.nodes,
       listenersGrowth: domAfter.jsEventListeners - domBefore.jsEventListeners,
     };
+  } finally {
+    await context.close();
+  }
+}
+
+// Exercise a full vertical loop from the journey, including the return page.
+async function shelfJourney(browser, profile) {
+  const { context, page } = await open(browser, profile);
+  try {
+    await page.goto(`${base}/demo#journey`);
+    await page.waitForFunction(overviewIs("journey"));
+    const turns = {};
+    for (const name of ["write", "sit", "insights", "journey"]) {
+      turns[name] = await interaction(
+        page,
+        () => page.locator('button[data-page-turn="down"]').click(),
+        overviewIs(name),
+      );
+      if (turns[name] === null) throw new Error(`Could not measure turn to ${name}`);
+    }
+    return turns;
   } finally {
     await context.close();
   }
@@ -507,6 +521,7 @@ try {
     await repeat("theme.light", () => themeJourney(browser, profile, "light", "rgb(255, 255, 255)"));
     await repeat("theme.dim", () => themeJourney(browser, profile, "dim", "rgb(21, 32, 43)"));
     await repeat("demo.journey", () => demoJourney(browser, profile));
+    await repeat("demo.shelf", () => shelfJourney(browser, profile));
     await repeat("demo.typing", () => typingJourney(browser, profile));
     await repeat("landing.signin", () => landingToSignIn(browser, profile));
     report.results[name] = r;

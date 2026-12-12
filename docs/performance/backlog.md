@@ -21,16 +21,18 @@ Lab only: Chrome for Testing 158 on a Linux cloud host, production `next build` 
 
 ## Opportunities
 
+P1–P8 are integrated with the vertical journal. Two targets remain open. The combined demo reduced JavaScript transfer by 23.6% against a 25% target, and the visible videos still exceed the desktop transfer budget. See the [combined measurements](techniques.md) for timings and trade-offs.
+
 | # | Opportunity | Evidence | Impact | Risk | Status |
 | --- | --- | --- | --- | --- | --- |
-| P1 | Mobile node/listener growth during page turns | +6,562 nodes, +966 listeners after 60 turns (mobile only) | Memory, long sessions | Low | in review |
-| P2 | Hydration gap on throttled mobile demo (FCP 752 → interactive 2,340 ms) | demo.cold `ready` | Startup latency | Medium | in review |
-| P3 | Both home tile videos preload in full on load; Clouds.mp4 carries an unused 192 kbps audio track | 0.9–2.6 MB in the first 3 s on desktop | Bandwidth, battery | Low | in review |
-| P4 | Page-turn and chime audio created lazily on first input | first sound p90 1.2 s on mobile | Perceived feedback latency | Low | in review |
-| P5 | Light/dim theme flashes black on every full load (preference read after hydration) | code: `Layout` reads `localStorage` in an effect | Flicker | Low | in review |
-| P6 | Demo route ships the Convex client and private session code | `/demo` chunk list includes convex 1.51 client | JS bytes, parse time | Low | in review |
-| P7 | Code-split rarely first-used screens (breathing, reflections, entry reader, preferences) with idle/intent prefetch | 129 KB journal chunk loaded on boot | Startup JS | Medium | in review |
-| P8 | `gong.wav` is 2.4 MB PCM; every other recording is compressed | ffprobe | Bandwidth, offline cache size | Low (transparent transcode) | in review |
+| P1 | Mobile node/listener growth during page turns | +6,562 nodes, +966 listeners after 60 turns (mobile only) | Memory, long sessions | Low | adopted |
+| P2 | Hydration gap on throttled mobile demo (FCP 752 → interactive 2,340 ms) | demo.cold `ready` | Startup latency | Medium | adopted |
+| P3 | Both home tile videos preload in full on load; Clouds.mp4 carries an unused 192 kbps audio track | 0.9–2.6 MB in the first 3 s on desktop | Bandwidth, battery | Low | adopted |
+| P4 | Page-turn and chime audio created lazily on first input | first sound p90 1.2 s on mobile | Perceived feedback latency | Low | adopted |
+| P5 | Light/dim theme flashes black on every full load (preference read after hydration) | code: `Layout` reads `localStorage` in an effect | Flicker | Low | adopted |
+| P6 | Demo route ships the Convex client and private session code | `/demo` chunk list includes convex 1.51 client | JS bytes, parse time | Low | adopted |
+| P7 | Code-split rarely first-used screens (breathing, reflections, entry reader, preferences) with idle/intent prefetch | 129 KB journal chunk loaded on boot | Startup JS | Medium | adopted |
+| P8 | `gong.wav` is 2.4 MB PCM; every other recording is compressed | ffprobe | Bandwidth, offline cache size | Low (transparent transcode) | adopted |
 | P9 | Hash navigation renders one task later than the input (hashchange hop) | turn p90 115 ms mobile | Input-to-feedback latency | Medium | open |
 | P10 | Private journal shows "Opening your journal…" until WebSocket auth + `users.me` round trips complete | code path `PrivateSession` | Startup latency for real users | Medium-high | open (needs local backend to measure) |
 | P11 | Journal context value and preferences context recreated each render, re-rendering every consumer | code | CPU per interaction | Low | open |
