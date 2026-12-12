@@ -1,6 +1,6 @@
 # Performance backlog
 
-Living list for the end-to-end performance initiative. Status: `open`, `assigned`, `in review`, `adopted`, `rejected`, `blocked`. Every adopted change needs a before/after run of `scripts/perf/journeys.mjs` (or a narrower reproducible measurement) recorded in [techniques.md](techniques.md).
+Record adopted work with a before/after run of `scripts/perf/journeys.mjs` or a narrower reproducible measurement. See [earlier techniques](techniques.md) and the [expanded preview measurements](preview.md).
 
 ## Baseline (2026-12-11, `83602fc`)
 
@@ -21,7 +21,7 @@ Lab only: Chrome for Testing 158 on a Linux cloud host, production `next build` 
 
 ## Opportunities
 
-P1–P8 are integrated with the vertical journal. Two targets remain open. The combined demo reduced JavaScript transfer by 23.6% against a 25% target, and the visible videos still exceed the desktop transfer budget. See the [combined measurements](techniques.md) for timings and trade-offs.
+P1–P8 describe the earlier, smaller journal. Keep the original cold video and JavaScript goals open. The current build budget covers initial HTML references and excludes delayed imports. Compare whole-journey bytes separately.
 
 | # | Opportunity | Evidence | Impact | Risk | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -33,8 +33,14 @@ P1–P8 are integrated with the vertical journal. Two targets remain open. The c
 | P6 | Demo route ships the Convex client and private session code | `/demo` chunk list includes convex 1.51 client | JS bytes, parse time | Low | adopted |
 | P7 | Code-split rarely first-used screens (breathing, reflections, entry reader, preferences) with idle/intent prefetch | 129 KB journal chunk loaded on boot | Startup JS | Medium | adopted |
 | P8 | `gong.wav` is 2.4 MB PCM; every other recording is compressed | ffprobe | Bandwidth, offline cache size | Low (transparent transcode) | adopted |
-| P9 | Hash navigation renders one task later than the input (hashchange hop) | turn p90 115 ms mobile | Input-to-feedback latency | Medium | open |
-| P10 | Private journal shows "Opening your journal…" until WebSocket auth + `users.me` round trips complete | code path `PrivateSession` | Startup latency for real users | Medium-high | open (needs local backend to measure) |
-| P11 | Journal context value and preferences context recreated each render, re-rendering every consumer | code | CPU per interaction | Low | open |
-| P12 | Demo draft saves serialize the entire demo state to sessionStorage on each debounced keystroke | code | Typing latency | Low | open |
-| P13 | Performance budgets and an automated regression check in CI | none exist | Prevent regressions | Low | open |
+| P9 | Keep native hash history, limit render work and cancel obsolete transitions | Interrupted turns, Back and writing tests | Input latency | Medium | adopted |
+| P10 | Keep server validation before private display | Returning-user timing varies across local browsers | Account isolation | High | blocked on hosted measurements |
+| P11 | Stabilize the keyboard listener, reuse rows and narrow clock updates | No listener churn during typing or label work on narrowing searches | CPU, idle wakeups | Low | adopted |
+| P12 | Separate draft autosaves from history | 487,379 → 3,632 characters per save in the archive journey | Typing, storage | Low | adopted |
+| P13 | Guard initial JS and CSS, request counts and rendering work | Build ceilings and behavioral tests | Regressions | Low | adopted |
+| P14 | Load private collections on demand and skip unchanged device writes | Two unrelated subscriptions removed from home, six cache writes reduced to one in the unchanged-page case | Network, device I/O | Medium | adopted |
+| P15 | Reuse public recordings across visits and move the evening video index | Two fewer startup seeks, identical frames | Network, playback | Medium | adopted |
+| P16 | Split archive and retrospective code further | More requests, later mobile first paint, missed CSS budget | Cold start | Medium | rejected |
+| P17 | Investigate long-tail turns and video buffering on physical phones | Synthetic timings vary, especially under concurrent load | Latency, energy | Medium | open |
+| P18 | Compare cold media payload and full idle JS with a production CDN | Public warm-cache win leaves both visible films on a first visit | Delivery cost | Medium | blocked on authorized environment |
+| P19 | Profile hosted query reads, export contention and cache writes per active journal | Local tests count work without measuring backend bills | Operating cost | Medium | blocked on authorized environment |

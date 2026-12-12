@@ -8,7 +8,7 @@ The restored preview includes the original page-turn layout and sounds, guided m
 
 The demo and private journal share free writing, a sitting timer and 30-day insights. The date on home opens write. On mood, the average score opens insights and the sit button opens the timer. Both write and sit offer optional nature recordings. Journey includes a calendar, search, bookmarks, memories, letters and an illustrated annual review. See [the preview guide](../README.md#run-it) and [performance notes](performance/techniques.md).
 
-Before releasing signed-in changes, deploy the matching Convex functions and schema for bookmarks and letters. Check scheduled letter opening, export and deletion with synthetic accounts on the intended deployment.
+Before releasing signed-in changes, deploy the matching Convex functions and schema for bookmarks, letters and export revisions. The client needs the single-bookmark query and consistent export pagination. Check scheduled letter opening, concurrent edits during export and deletion with synthetic accounts on the intended deployment.
 
 ## Portfolio release
 

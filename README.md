@@ -54,8 +54,9 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+node scripts/perf/budget.mjs
 pnpm exec playwright install chromium webkit
 pnpm test:e2e
 ```
 
-The browser suite exercises swipes and page turns, sound preferences and playback, guided reflections, free writing and recovery, timed sits, insights, paced breathing, Journey tools, letter opening and privacy boundaries. The local signed-in suite also exercises two accounts and offline synchronization. See the [verification report](docs/evidence/README.md) and [2023 reference reproduction](docs/legacy/baseline.md).
+The browser suite exercises swipes and page turns, sound preferences and playback, guided reflections, free writing and recovery, timed sits, insights, paced breathing, Journey tools, letter opening and privacy boundaries. The local signed-in suite also exercises two accounts and offline synchronization. See the [verification report](docs/evidence/README.md), [performance results and reproduction steps](docs/performance/preview.md) and [2023 reference reproduction](docs/legacy/baseline.md).

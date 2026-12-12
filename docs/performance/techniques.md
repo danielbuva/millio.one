@@ -2,6 +2,8 @@
 
 Each entry records the technique, the measurement before and after, trade-offs and verification limits. Lab measurements come from `scripts/perf/journeys.mjs` unless noted.
 
+The [full journal follow-up](preview.md) covers the expanded preview, including the archive, offline media, private subscriptions, export and automated budgets. The earlier results below use different builds.
+
 ## Adopted
 
 ### Vertical pages and the combined journal (2026-12-11)
@@ -93,4 +95,4 @@ The new `sounds` journey waits 1.5 s after the home date renders, then waits for
 
 ## Rejected
 
-_None yet._
+See the [follow-up experiments](preview.md#experiments-and-decisions) for the extra code split, rendering shortcuts and other approaches that did not earn their cost.
