@@ -71,7 +71,7 @@ it("recovers each original chime file and handles silent sessions", () => {
   expect(chimes.map(soundFile)).toEqual([
     null,
     "/original/bell.mp3",
-    "/original/gong.wav",
+    "/original/gong.mp3",
     "/original/bowl.mp3",
     "/original/chime.mp3",
     "/original/wind.mp3",

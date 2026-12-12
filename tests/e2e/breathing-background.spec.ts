@@ -9,7 +9,7 @@ test("a hidden breathing session falls silent and resumes from the same phase", 
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       // Count requests to the original recording without replacing playback.
-      if (!this.muted && this.src.endsWith("/original/gong.wav")) {
+      if (!this.muted && this.src.endsWith("/original/gong.mp3")) {
         const marker = document.documentElement.dataset;
         marker.gongCues = String(Number(marker.gongCues ?? 0) + 1);
       }
