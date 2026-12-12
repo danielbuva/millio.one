@@ -26,6 +26,7 @@ import {
 } from "./journey-data";
 import "@/styles/original/journey.css";
 import "@/styles/original/entry.css";
+import "./features/archive.css";
 
 const faces = [Feeling0, Feeling1, Feeling2, Feeling3, Feeling4];
 
@@ -48,7 +49,7 @@ function EntryIcon({ entry }: { entry: JournalEntry }) {
   }
 }
 
-function Entry({ entry }: { entry: JournalEntry }) {
+export function Entry({ entry }: { entry: JournalEntry }) {
   const isBreathing = entry.kind === "breathing";
   const isMood = entry.kind === "mood";
   const isStill = entry.kind === "meditation";
@@ -138,18 +139,40 @@ export function Journey({
     <PageWrapper
       onPageLeft={() => go("mood")}
       onPageRight={() => go("home")}
+      onPageUp={() => go("calendar")}
+      hideVerticalArrows
       scrollLayout={{
         label: "journal entries",
         header: (
           <>
             <h1>journey.</h1>
-            <p className="write-your-first">: )</p>
+            <p className="write-your-first">
+              <a
+                className="journey-calendar"
+                href="#calendar"
+                aria-label="calendar"
+                title="calendar"
+              >
+                : )
+              </a>
+            </p>
             <div className="divider" />
           </>
         ),
         footer: <JournalNav page="journey" />,
       }}
     >
+      <nav className="journey-tools" aria-label="explore your journey">
+        <span>
+          <a href="#search">search</a>
+          <a href="#bookmarks">bookmarks</a>
+          <a href="#memories">memories</a>
+        </span>
+        <span>
+          <a href="#letters">letters</a>
+          <a href="#year">year in reflection</a>
+        </span>
+      </nav>
       {journal.drafts.length > 0 && (
         <details className="recover-drafts">
           <summary>unfinished pages</summary>

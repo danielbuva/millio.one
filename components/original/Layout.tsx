@@ -17,6 +17,7 @@ import {
   verticalDirection,
 } from "./navigation";
 import { useBookScroll } from "./use-book-scroll";
+import { usePageSwipe } from "./use-page-swipe";
 import { usePageTurn } from "./use-page-turn";
 import "@/styles/original/layout.css";
 
@@ -247,9 +248,17 @@ export function PageWrapper({
   }
   const up = verticalArrow("up");
   const down = verticalArrow("down");
+  const swipes = usePageSwipe(
+    scrollRef,
+    turn,
+    Boolean(onPageLeft && onPageRight),
+  );
+  const swipeable =
+    scrollLayout && !scrollLayout.overlay && (onPageUp || onPageDown);
 
   return (
     <div
+      {...(swipeable ? swipes : {})}
       className={`book-page${immersive ? " book-page-immersive" : ""}${scrollLayout ? " book-page-contained" : ""}`}
     >
       <button

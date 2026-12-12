@@ -107,3 +107,36 @@ it("queuing a completed reflection clears its draft with a resume page", () => {
     [],
   );
 });
+
+it("retains demo bookmarks and letters while editing, and drops bookmarks with their entries", async () => {
+  let stored = "";
+  vi.stubGlobal("sessionStorage", {
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  try {
+    renderToStaticMarkup(
+      <DemoJournalProvider>
+        <CaptureJournal />
+      </DemoJournalProvider>,
+    );
+    await journal.save(note);
+    await journal.setBookmark(note.entryId, true);
+    const opensAt = Date.now() + 60_000;
+    await journal.sendLetter("The trees grew.", opensAt);
+    await journal.save({ ...newer, version: 1 });
+    const saved = readDemoSession(stored);
+    expect(saved.bookmarks).toEqual([note.entryId]);
+    const letter = saved.letters?.[0];
+    if (!letter) throw new Error("Missing letter");
+    expect(letter).toMatchObject({ opensAt, body: "The trees grew." });
+    await journal.remove(note);
+    expect(readDemoSession(stored).bookmarks).toEqual([]);
+    expect(readDemoSession(stored).letters).toEqual([letter]);
+    await journal.removeLetter(letter.id);
+    expect(readDemoSession(stored).letters).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -21,12 +21,17 @@ export default function PrivacyPage() {
         messages. Millio sends no entries to AI services or advertisers.
       </p>
       <p>
-        Entries are readable by the service so it can synchronize and search
-        them. Hosting providers and authorized operators with database access
-        can technically read stored entries. Millio does not provide end-to-end
-        encryption.
+        The server keeps the text of a signed-in letter out of your journal
+        and exports until its opening date. Hosting providers and authorized
+        operators with database access can read stored entries and letters.
+        Millio does not provide end-to-end encryption.
       </p>
       <h2>On this device</h2>
+      <p>
+        Journey searches the entries loaded in your browser. The sample
+        journal stores everything in this tab, including the text of sealed
+        letters. Use sample text there.
+      </p>
       <p>
         Offline storage keeps a local copy of drafts and pending changes when
         you enable it. Anyone with access to the same unlocked browser profile

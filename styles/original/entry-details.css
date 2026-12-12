@@ -3,8 +3,34 @@
   overflow-wrap: anywhere;
 }
 
-.entry-detail-heading > h1 {
-  margin-top: 0;
+.entry-title {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.34rem;
+}
+
+.entry-title h1 {
+  grid-column: 2;
+  margin: 0;
+}
+
+.entry-bookmark {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+}
+
+.entry-bookmark:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--ink);
 }
 
 .entry-detail-body {

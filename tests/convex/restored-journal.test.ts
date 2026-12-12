@@ -381,3 +381,153 @@ it("backfills historical moods in bounded batches and reconciles writes on both 
     ),
   ).toBeNull();
 });
+
+it("keeps bookmarks private, idempotent, and tied to living entries", async () => {
+  const t = setup();
+  const { client: alice } = await signIn(t, "saved@example.invalid");
+  const { client: bob } = await signIn(t, "neighbour@example.invalid");
+  const owner = (await alice.query(api.users.me))?.id;
+  const neighbour = (await bob.query(api.users.me))?.id;
+  if (!owner || !neighbour) throw new Error("Missing owner");
+  const entryId = "a-page";
+  await alice.mutation(api.journal.write, put(entryId, 0, note));
+  const add = { expectedOwnerId: owner, entryId, saved: true };
+  const list = {
+    expectedOwnerId: owner,
+    paginationOpts: { numItems: 10, cursor: null },
+  };
+  await expect(bob.mutation(api.journal.setBookmark, add)).rejects.toThrow(
+    "OWNER_CHANGED",
+  );
+  await expect(
+    bob.mutation(api.journal.setBookmark, {
+      ...add,
+      expectedOwnerId: neighbour,
+    }),
+  ).rejects.toThrow("ENTRY_MISSING");
+  await alice.mutation(api.journal.setBookmark, add);
+  await alice.mutation(api.journal.setBookmark, add);
+  expect((await alice.query(api.journal.bookmarks, list)).page).toEqual([
+    entryId,
+  ]);
+  expect(
+    (
+      await bob.query(api.journal.bookmarks, {
+        ...list,
+        expectedOwnerId: neighbour,
+      })
+    ).page,
+  ).toEqual([]);
+  await alice.mutation(api.journal.setBookmark, { ...add, saved: false });
+  expect((await alice.query(api.journal.bookmarks, list)).page).toEqual([]);
+  await alice.mutation(api.journal.setBookmark, add);
+  await alice.mutation(api.journal.write, {
+    ...put(entryId, 1, note),
+    change: { type: "delete" },
+  });
+  expect((await alice.query(api.journal.bookmarks, list)).page).toEqual([]);
+});
+
+it("seals future letters on the server, releases on schedule and removes them on erasure", async () => {
+  const t = setup();
+  const { client: alice } = await signIn(t, "future@example.invalid");
+  const { client: bob } = await signIn(t, "other@example.invalid");
+  const owner = (await alice.query(api.users.me))?.id;
+  const neighbour = (await bob.query(api.users.me))?.id;
+  if (!owner || !neighbour) throw new Error("Missing owner");
+  vi.useFakeTimers();
+  const opensAt = Date.now() + 60000;
+  const payload = { expectedOwnerId: owner, body: "The trees grew.", opensAt };
+  const list = {
+    expectedOwnerId: owner,
+    paginationOpts: { numItems: 10, cursor: null },
+  };
+  for (const change of [
+    { opensAt: Date.now() },
+    { body: " " },
+    { body: "a".repeat(5001) },
+  ])
+    await expect(
+      alice.mutation(api.journal.sendLetter, { ...payload, ...change }),
+    ).rejects.toThrow("INVALID_LETTER");
+  await alice.mutation(api.journal.sendLetter, payload);
+  const [sealed] = (await alice.query(api.journal.letters, list)).page;
+  expect(sealed).toMatchObject({ opensAt });
+  expect(sealed).not.toHaveProperty("body");
+  await t.mutation(internal.journal.openLetter, { id: sealed.id });
+  await bob.mutation(api.journal.removeLetter, {
+    expectedOwnerId: neighbour,
+    id: sealed.id,
+  });
+  expect(
+    (
+      await bob.query(api.journal.letters, {
+        ...list,
+        expectedOwnerId: neighbour,
+      })
+    ).page,
+  ).toEqual([]);
+  await vi.advanceTimersByTimeAsync(59999);
+  expect((await alice.query(api.journal.letters, list)).page).toEqual([sealed]);
+  await vi.advanceTimersByTimeAsync(1);
+  await t.finishInProgressScheduledFunctions();
+  expect((await alice.query(api.journal.letters, list)).page).toEqual([
+    { ...sealed, body: payload.body },
+  ]);
+  await alice.mutation(api.journal.removeLetter, {
+    expectedOwnerId: owner,
+    id: sealed.id,
+  });
+  expect((await alice.query(api.journal.letters, list)).page).toEqual([]);
+  await alice.mutation(api.journal.sendLetter, {
+    ...payload,
+    opensAt: Date.now() + 60000,
+  });
+  await alice.mutation(api.journal.write, put("page", 0, note));
+  await alice.mutation(api.journal.setBookmark, {
+    expectedOwnerId: owner,
+    entryId: "page",
+    saved: true,
+  });
+  await alice.mutation(api.account.remove, {
+    expectedOwnerId: owner,
+    confirmation: "DELETE",
+  });
+  await t.mutation(internal.account.purge, { ownerId: owner });
+  await vi.advanceTimersByTimeAsync(60000);
+  await t.finishInProgressScheduledFunctions();
+  expect(await t.run((ctx) => ctx.db.query("letters").first())).toBeNull();
+  expect(await t.run((ctx) => ctx.db.query("bookmarks").first())).toBeNull();
+});
+
+it("repairs overdue letters after a restore and replays letter removals", async () => {
+  const t = setup();
+  const { client } = await signIn(t, "restored@example.invalid");
+  const ownerId = (await client.query(api.users.me))?.id;
+  if (!ownerId) throw new Error("Missing owner");
+  const insert = (opensAt: number) =>
+    t.run((ctx) =>
+      ctx.db.insert("letters", {
+        ownerId,
+        opensAt,
+        open: false,
+        body: "The trees grew.",
+      }),
+    );
+  const due = await insert(Date.now() - 1);
+  const sealed = await insert(Date.now() + 60000);
+  await client.mutation(api.journal.openOverdue, { expectedOwnerId: ownerId });
+  const rows = (
+    await client.query(api.journal.letters, {
+      expectedOwnerId: ownerId,
+      paginationOpts: { numItems: 10, cursor: null },
+    })
+  ).page;
+  expect(rows.find((row) => row.id === due)?.body).toBe("The trees grew.");
+  expect(rows.find((row) => row.id === sealed)).not.toHaveProperty("body");
+  const erasure = { ownerId, entryId: `letter:${due}`, removedAt: Date.now() };
+  await t.mutation(internal.account.replayEntryErasure, erasure);
+  await t.mutation(internal.account.replayEntryErasure, erasure);
+  expect(await t.run((ctx) => ctx.db.get("letters", due))).toBeNull();
+  expect(await t.run((ctx) => ctx.db.get("letters", sealed))).not.toBeNull();
+});

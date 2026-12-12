@@ -230,6 +230,72 @@ button.page-arrow-vertical:disabled {
     opacity: 0;
   }
 }
+
+/* Keep horizontal navigation in place, and slide both leaves of the book
+   on the same curve. Vertical turns include their contextual return arrow. */
+html[data-paper-motion="left"] {
+  --paper-x: -100%;
+}
+html[data-paper-motion="right"] {
+  --paper-x: 100%;
+}
+html[data-paper-motion="up"] {
+  --paper-y: -100%;
+}
+html[data-paper-motion="down"] {
+  --paper-y: 100%;
+}
+html:is([data-paper-motion="left"], [data-paper-motion="right"])
+  .journal-book
+  .book-header {
+  view-transition-name: millio-heading;
+}
+html:is([data-paper-motion="left"], [data-paper-motion="right"])
+  .journal-book
+  .book-scroll {
+  view-transition-name: millio-content;
+}
+html:is([data-paper-motion="up"], [data-paper-motion="down"])
+  .journal-book
+  .base-content {
+  view-transition-name: millio-content;
+}
+html[data-paper-motion] .vertical-page {
+  animation-duration: 0s;
+}
+html[data-paper-motion]::view-transition {
+  pointer-events: none;
+}
+html[data-paper-motion]::view-transition-old(root) {
+  display: none;
+}
+html[data-paper-motion]::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(millio-content),
+::view-transition-group(millio-heading) {
+  overflow: clip;
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-new(millio-content),
+::view-transition-new(millio-heading) {
+  animation: paper-enter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+::view-transition-old(millio-content),
+::view-transition-old(millio-heading) {
+  animation: paper-exit 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes paper-enter {
+  from {
+    translate: calc(-1 * var(--paper-x, 0%)) calc(-1 * var(--paper-y, 0%));
+  }
+}
+@keyframes paper-exit {
+  to {
+    translate: var(--paper-x, 0%) var(--paper-y, 0%);
+  }
+}
 @media (max-width: 754px) {
   /* Keep sync notices clear of the bottom navigation and the return arrow. */
   .journal-book:has(.down-arrow) .original-sync {

@@ -3,7 +3,12 @@ import {
   paginationResultValidator,
 } from "convex/server";
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import {
+  internalMutation,
+  mutation,
+  query,
+  type QueryCtx,
+} from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import {
   buildSearchText,
@@ -22,6 +27,9 @@ import {
 } from "./journalRules";
 import { updateTotal } from "./moodStats";
 import { requireOwner } from "./ownership";
+import { findBookmark } from "./erasureOps";
+import { internal } from "./_generated/api";
+import { validLetter } from "../lib/journal/letters";
 
 function findEntry(ctx: QueryCtx, ownerId: Id<"users">, entryId: string) {
   return ctx.db
@@ -288,6 +296,8 @@ export const write = mutation({
       }
     } else if (existing) {
       await ctx.db.delete("entries", existing._id);
+      const bookmark = await findBookmark(ctx, ownerId, args.entryId);
+      if (bookmark) await ctx.db.delete("bookmarks", bookmark._id);
       await ctx.db.insert("entryErasures", {
         ownerId,
         entryId: args.entryId,
@@ -309,5 +319,140 @@ export const write = mutation({
       version,
     });
     return { status: "saved", version };
+  },
+});
+
+export const bookmarks = query({
+  args: {
+    expectedOwnerId: v.string(),
+    paginationOpts: paginationOptsValidator,
+  },
+  returns: paginationResultValidator(v.string()),
+  handler: async (ctx, { expectedOwnerId, paginationOpts }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    const rows = await ctx.db
+      .query("bookmarks")
+      .withIndex("by_ownerId_and_entryId", (q) => q.eq("ownerId", ownerId))
+      .paginate(boundedPage(paginationOpts));
+    return { ...rows, page: rows.page.map((row) => row.entryId) };
+  },
+});
+
+export const setBookmark = mutation({
+  args: {
+    expectedOwnerId: v.string(),
+    entryId: v.string(),
+    saved: v.boolean(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { expectedOwnerId, entryId, saved }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    checkId(entryId);
+    const existing = await findBookmark(ctx, ownerId, entryId);
+    if (saved && !existing) {
+      if (!(await findEntry(ctx, ownerId, entryId)))
+        throw new ConvexError("ENTRY_MISSING");
+      await ctx.db.insert("bookmarks", { ownerId, entryId });
+    } else if (!saved && existing) {
+      await ctx.db.delete("bookmarks", existing._id);
+    }
+  },
+});
+
+export const letters = query({
+  args: {
+    expectedOwnerId: v.string(),
+    paginationOpts: paginationOptsValidator,
+  },
+  returns: paginationResultValidator(
+    v.object({
+      id: v.id("letters"),
+      createdAt: v.number(),
+      opensAt: v.number(),
+      body: v.optional(v.string()),
+    }),
+  ),
+  handler: async (ctx, { expectedOwnerId, paginationOpts }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    const rows = await ctx.db
+      .query("letters")
+      .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
+      .order("desc")
+      .paginate(boundedPage(paginationOpts));
+    return {
+      ...rows,
+      page: rows.page.map(({ _id, _creationTime, opensAt, open, body }) => ({
+        id: _id,
+        createdAt: _creationTime,
+        opensAt,
+        ...(open ? { body } : {}),
+      })),
+    };
+  },
+});
+
+export const sendLetter = mutation({
+  args: { expectedOwnerId: v.string(), body: v.string(), opensAt: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { expectedOwnerId, body, opensAt }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    if (!validLetter(body, opensAt, Date.now()))
+      throw new ConvexError("INVALID_LETTER");
+    const id = await ctx.db.insert("letters", {
+      ownerId,
+      body,
+      opensAt,
+      open: false,
+    });
+    // Only an opaque ID enters the scheduled job. Removing the letter or
+    // the account before its opening date leaves nothing for it to publish.
+    await ctx.scheduler.runAt(opensAt, internal.journal.openLetter, { id });
+  },
+});
+
+export const openLetter = internalMutation({
+  args: { id: v.id("letters") },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    const letter = await ctx.db.get("letters", id);
+    if (!letter || letter.open || Date.now() < letter.opensAt) return;
+    await ctx.db.patch("letters", id, { open: true });
+  },
+});
+
+// A restored backup may lack its scheduled jobs. Repair a bounded batch of
+// overdue letters on demand using the server's clock, never a client date.
+export const openOverdue = mutation({
+  args: { expectedOwnerId: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { expectedOwnerId }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    const now = Date.now();
+    const due = await ctx.db
+      .query("letters")
+      .withIndex("by_ownerId_and_open_and_opensAt", (q) =>
+        q.eq("ownerId", ownerId).eq("open", false).lte("opensAt", now),
+      )
+      .order("desc")
+      .take(24);
+    for (const letter of due)
+      await ctx.db.patch("letters", letter._id, { open: true });
+    return due.length === 24;
+  },
+});
+
+export const removeLetter = mutation({
+  args: { expectedOwnerId: v.string(), id: v.id("letters") },
+  returns: v.null(),
+  handler: async (ctx, { expectedOwnerId, id }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    const letter = await ctx.db.get("letters", id);
+    if (!letter || letter.ownerId !== ownerId) return;
+    await ctx.db.delete("letters", id);
+    await ctx.db.insert("entryErasures", {
+      ownerId,
+      entryId: `letter:${id}`,
+      removedAt: Date.now(),
+    });
   },
 });

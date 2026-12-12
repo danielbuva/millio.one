@@ -8,7 +8,7 @@ import {
 import { internalQuery } from "./_generated/server";
 import { boundedPage } from "./journalRules";
 import { updateTotal } from "./moodStats";
-import { eraseAccount } from "./erasureOps";
+import { eraseAccount, findBookmark } from "./erasureOps";
 import { requireOwner } from "./ownership";
 
 export const remove = mutation({
@@ -32,6 +32,17 @@ export const purge = internalMutation({
       .withIndex("by_ownerId_and_entryId", (q) => q.eq("ownerId", ownerId))
       .take(12);
     for (const entry of entries) await ctx.db.delete("entries", entry._id);
+    const letters = await ctx.db
+      .query("letters")
+      .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
+      .take(24);
+    for (const letter of letters) await ctx.db.delete("letters", letter._id);
+    const bookmarks = await ctx.db
+      .query("bookmarks")
+      .withIndex("by_ownerId_and_entryId", (q) => q.eq("ownerId", ownerId))
+      .take(100);
+    for (const bookmark of bookmarks)
+      await ctx.db.delete("bookmarks", bookmark._id);
     const receipts = await ctx.db
       .query("writeReceipts")
       .withIndex("by_ownerId_and_entryId", (q) => q.eq("ownerId", ownerId))
@@ -46,6 +57,8 @@ export const purge = internalMutation({
       await ctx.db.delete("entryErasures", erasure._id);
     if (
       entries.length === 12 ||
+      letters.length === 24 ||
+      bookmarks.length === 100 ||
       receipts.length === 100 ||
       erasures.length === 100
     ) {
@@ -126,6 +139,17 @@ export const replayEntryErasure = internalMutation({
       )
       .unique();
     if (!old) await ctx.db.insert("entryErasures", receipt);
+    // A colon cannot appear in an entry ID. Letter removals travel with the
+    // same backup erasure stream without carrying any writing.
+    if (entryId.startsWith("letter:")) {
+      const id = ctx.db.normalizeId("letters", entryId.slice("letter:".length));
+      const letter = id && (await ctx.db.get("letters", id));
+      if (letter && letter.ownerId === ownerId)
+        await ctx.db.delete("letters", letter._id);
+      return;
+    }
+    const bookmark = await findBookmark(ctx, ownerId, entryId);
+    if (bookmark) await ctx.db.delete("bookmarks", bookmark._id);
     const entry = await ctx.db
       .query("entries")
       .withIndex("by_ownerId_and_entryId", (q) =>

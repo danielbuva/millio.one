@@ -1,6 +1,6 @@
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 export async function eraseAccount(
   ctx: MutationCtx,
@@ -24,4 +24,17 @@ export async function eraseAccount(
     sessionIds: sessions.map((s) => s.sessionId),
   });
   await ctx.scheduler.runAfter(0, internal.account.purge, { ownerId });
+}
+
+export function findBookmark(
+  ctx: QueryCtx,
+  ownerId: Id<"users">,
+  entryId: string,
+) {
+  return ctx.db
+    .query("bookmarks")
+    .withIndex("by_ownerId_and_entryId", (q) =>
+      q.eq("ownerId", ownerId).eq("entryId", entryId),
+    )
+    .unique();
 }

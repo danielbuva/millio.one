@@ -87,16 +87,21 @@
   height: min(300px, 70vw, 42dvh);
   min-height: 150px;
   aspect-ratio: 1;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.sit-control {
+  position: absolute;
+  inset: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
-  cursor: pointer;
   display: grid;
   place-items: center;
 }
-.sit-ring:disabled {
+.sit-control:disabled {
   cursor: default;
 }
 .sit-ring svg {
@@ -379,5 +384,60 @@
   }
   .sit-progress {
     transition: none;
+  }
+}
+
+.ambient-control {
+  position: absolute;
+  top: 9px;
+  left: -72px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ambient-control select {
+  color: inherit;
+  background: var(--paper);
+  border: 0;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0;
+}
+.ambient-control:has(select):is(:hover, :focus-within) {
+  color: var(--ink);
+}
+.ambient-control [role="status"] {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font-size: 0.75rem;
+  max-width: 100%;
+}
+@media (max-width: 754px) {
+  .ambient-control {
+    left: calc(10px - clamp(36px, 10vw, 65px));
+  }
+}
+@media (max-width: 360px) {
+  .ambient-control svg {
+    display: none;
+  }
+}
+
+/* Leave the paper, cursor, word limit and save notices at full contrast. */
+@media (prefers-reduced-motion: no-preference) {
+  .journal-book:has(.free-write)
+    :is(.book-footer, .page-arrow, .user-menu, .ambient-control) {
+    transition:
+      opacity 0.18s ease,
+      transform 0.2s;
+  }
+  .journal-book:has(.free-write.writing textarea:focus)
+    :is(.book-footer, .page-arrow, .user-menu, .ambient-control) {
+    opacity: 0.16;
+    transition: opacity 0.65s ease;
   }
 }

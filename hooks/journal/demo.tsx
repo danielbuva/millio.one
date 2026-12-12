@@ -5,6 +5,7 @@ import type { EntryKind, JournalEntry } from "@/convex/model";
 import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
 import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
+import { validLetter } from "@/lib/journal/letters";
 import { validContent } from "@/lib/journal/content";
 import { contentOf, matches, matchesSavedDraft } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
@@ -67,6 +68,33 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
   const filtered = state.entries
     .filter((e) => matches(e, filter.text, filter.kind))
     .sort((a, b) => b.occurredAt - a.occurredAt);
+  // Keep the demo's sealed letters in this tab, and reveal them even if the
+  // journal stays open across the selected date.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const next = state.letters?.reduce(
+      (time, letter) =>
+        letter.opensAt > clock ? Math.min(time, letter.opensAt) : time,
+      Infinity,
+    );
+    if (next === undefined || next === Infinity) return;
+    const refresh = () => setClock(Date.now());
+    const timer = setTimeout(
+      refresh,
+      Math.min(next - Date.now(), 2_147_483_647),
+    );
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [state.letters, clock]);
+  const letters = (state.letters ?? []).map(
+    ({ id, createdAt, opensAt, body }) =>
+      clock < opensAt
+        ? { id, createdAt, opensAt }
+        : { id, createdAt, opensAt, body },
+  );
   const [today, setToday] = useState(() => dayWindow(new Date()));
   useEffect(() => {
     function refresh() {
@@ -86,6 +114,37 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
   );
   const journal: Journal = {
     mode: "demo",
+    bookmarks: state.bookmarks ?? [],
+    async setBookmark(entryId, saved) {
+      const before = current.current;
+      if (!before.entries.some((entry) => entry.entryId === entryId))
+        throw new Error("Reopen the entry to bookmark it.");
+      const ids = (before.bookmarks ?? []).filter((id) => id !== entryId);
+      change({ ...before, bookmarks: saved ? [entryId, ...ids] : ids });
+    },
+    letters,
+    keepsakesLoading: !ready,
+    moreLetters: false,
+    loadMoreLetters() {},
+    async sendLetter(body, opensAt) {
+      const createdAt = Date.now();
+      if (!validLetter(body, opensAt, createdAt))
+        throw new Error("Write a letter and choose a future date.");
+      const letter = { id: crypto.randomUUID(), createdAt, opensAt, body };
+      change({
+        ...current.current,
+        letters: [letter, ...(current.current.letters ?? [])],
+      });
+    },
+    async removeLetter(id) {
+      change({
+        ...current.current,
+        letters: current.current.letters?.filter((letter) => letter.id !== id),
+      });
+    },
+    async exportKeepsakes() {
+      return { bookmarks: state.bookmarks ?? [], letters };
+    },
     hasDailyToday: state.entries.some((e) => inWindow(e, "daily", today)),
     hasNightlyToday: state.entries.some((e) => inWindow(e, "nightly", today)),
     todayLoading: !ready,
@@ -141,6 +200,7 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
           "This entry changed. Keep your draft and reopen the latest version.",
         );
       change({
+        ...current.current,
         entries: replace(current.current.entries, {
           ...entry,
           version: entry.version + 1,
@@ -153,6 +213,10 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     },
     async remove(entry) {
       change({
+        ...current.current,
+        bookmarks: current.current.bookmarks?.filter(
+          (id) => id !== entry.entryId,
+        ),
         entries: current.current.entries.filter(
           (e) => e.entryId !== entry.entryId,
         ),

@@ -189,6 +189,22 @@ test("a signed-in writer can keep a page and a short sit and revisit both", asyn
     "innerText",
     text,
   );
+  const bookmark = page.getByRole("button", { name: "bookmark entry" });
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "go back" }).click();
+  await page.getByRole("link", { name: "letters", exact: true }).click();
+  await page.getByLabel(/letter to your future self/).fill("A third boat.");
+  await page.getByRole("button", { name: "seal letter" }).click();
+  await expect(page.getByText(/letter sealed until/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^opens /)).toBeVisible();
+  await expect(page.getByText("A third boat.")).toHaveCount(0);
+  await page.getByRole("button", { name: "return to journey" }).click();
+  await page.getByRole("link", { name: "bookmarks" }).click();
+  await expect(
+    page.getByRole("link").filter({ hasText: "A small boat." }),
+  ).toBeVisible();
   await page.goto("/account");
   await page.getByRole("button", { name: /Delete my account/ }).click();
   await page.getByLabel(/Type DELETE/).fill("DELETE");

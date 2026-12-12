@@ -83,7 +83,59 @@
   font-weight: inherit;
 }
 
+.home-welcome {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin: -16px 0 -6px;
+}
+
+.home-date a,
+.avg-mood,
+.journey-calendar {
+  position: relative;
+}
+
 .home-date a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.home-date a::after,
+.avg-mood::after,
+.journey-calendar::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  inset: calc(50% - 2px) auto auto calc(100% + 9px);
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.home-date a, .avg-mood, .journey-calendar)::after {
+    transition: translate 0.2s ease;
+  }
+
+  :is(.home-date a, .avg-mood, .journey-calendar):is(
+    :hover,
+    :focus-visible
+  )::after {
+    translate: 0 -3px;
+  }
+
+  .tiles .tile-img {
+    transition: transform 0.5s ease;
+    transform-origin: 50% 100%;
+  }
+  .tiles
+    a[href="#mood/check-in"]:is(:hover, :focus-visible, :active)
+    .tile-img {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+  .tiles a[href="#breathe"]:is(:hover, :focus-visible, :active) .tile-img {
+    transform: scale(1.045);
+  }
 }

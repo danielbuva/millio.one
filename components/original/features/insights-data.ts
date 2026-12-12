@@ -21,6 +21,7 @@ export interface Insights {
   influences: [string, number][];
   moods: MoodPoint[];
   moodAverage: number | null;
+  comparisons: MoodComparison[];
   from: number;
 }
 
@@ -30,12 +31,12 @@ function startOfDay(date: Date) {
   return copy;
 }
 
-function countWords(text: string) {
+export function countWords(text: string) {
   const trimmed = text.trim();
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-function top(counts: Map<string, number>, n: number) {
+export function top(counts: Map<string, number>, n: number) {
   return [...counts]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, n);
@@ -48,6 +49,83 @@ const ratingFields = [
   ["nightly", "stress", "stress"],
   ["nightly", "productive", "productivity"],
 ] as const;
+
+interface MoodComparison {
+  name: string;
+  kind: "rating" | "topic";
+  groups: { label: string; count: number; average: number }[];
+}
+
+function mean(values: number[]) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function compareMoods(entries: JournalEntry[]): MoodComparison[] {
+  const comparisons: MoodComparison[] = [];
+  function compare(
+    name: string,
+    kind: MoodComparison["kind"],
+    groups: [string, number[]][],
+  ) {
+    if (groups.some(([, scores]) => scores.length < 2)) return;
+    comparisons.push({
+      name,
+      kind,
+      groups: groups.map(([label, scores]) => ({
+        label,
+        count: scores.length,
+        average: mean(scores),
+      })),
+    });
+  }
+
+  // Each day contributes once to a rating comparison, even if the writer
+  // checked in several times. Never substitute an unpaired day or a zero.
+  const days = new Map<string, number[]>();
+  const tagged: { topics: string[]; score: number }[] = [];
+  const topics = new Set<string>();
+  for (const entry of entries) {
+    if (entry.kind !== "mood" || entry.mood === undefined) continue;
+    const key = dayKey(entry.occurredAt, entry.timeZone);
+    const scores = days.get(key) ?? [];
+    scores.push(entry.mood);
+    days.set(key, scores);
+    if (entry.reflection?.origin.length) {
+      tagged.push({ topics: entry.reflection.origin, score: entry.mood });
+      for (const topic of entry.reflection.origin) topics.add(topic);
+    }
+  }
+  for (const [kind, field, name] of ratingFields) {
+    const high: number[] = [];
+    const low: number[] = [];
+    const seen = new Set<string>();
+    for (const entry of entries) {
+      const value = entry.reflection?.[field];
+      if (entry.kind !== kind || value === undefined) continue;
+      const key = dayKey(entry.occurredAt, entry.timeZone);
+      const scores = days.get(key);
+      if (!scores || seen.has(key)) continue;
+      seen.add(key);
+      (value >= 3 ? high : low).push(mean(scores));
+    }
+    compare(name, "rating", [
+      ["rated 4–5", high],
+      ["rated 1–3", low],
+    ]);
+  }
+  for (const name of [...topics].sort()) {
+    const withTopic: number[] = [];
+    const without: number[] = [];
+    for (const entry of tagged) {
+      (entry.topics.includes(name) ? withTopic : without).push(entry.score);
+    }
+    compare(name, "topic", [
+      ["selected", withTopic],
+      ["other topics", without],
+    ]);
+  }
+  return comparisons;
+}
 
 // Everything is computed on the device from entries the journal already has
 // open, so this page adds no queries beyond the 30-day mood series.
@@ -115,6 +193,7 @@ export function summarize(
     ),
     feelings: top(feelings, 5),
     influences: top(influences, 5),
+    comparisons: compareMoods(recent),
     moods: inWindow,
     moodAverage: inWindow.length
       ? inWindow.reduce((sum, p) => sum + p.mood, 0) / inWindow.length

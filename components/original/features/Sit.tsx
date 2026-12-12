@@ -9,6 +9,7 @@ import { useChime } from "../breathe/use-chime";
 import { durationText, entryHash } from "../journey-data";
 import { PageWrapper, useMillioPreferences } from "../Layout";
 import { JournalNav } from "../JournalHome";
+import { AmbientSound } from "./AmbientSound";
 import "./features.css";
 
 export const sitMinutes = [1, 3, 5, 10, 15, 20] as const;
@@ -58,6 +59,7 @@ export function Sit({ onUp, initialMinutes, registerWriter }: Props) {
         label: "meditation timer",
         header: (
           <>
+            {phase !== "done" && <AmbientSound paused={phase === "paused"} />}
             <h1>sit.</h1>
             <p className="home-date">
               {phase === "done"
@@ -319,21 +321,7 @@ function SitTimer({
       >
         {running || phase === "paused" ? timeLeft : ""}
       </span>
-      <button
-        type="button"
-        className="sit-ring"
-        onClick={toggle}
-        disabled={phase === "done"}
-        aria-label={
-          phase === "ready"
-            ? `begin sitting for ${minutes} minute${minutes === 1 ? "" : "s"}`
-            : running
-              ? `pause, ${timeLeft}`
-              : phase === "paused"
-                ? `resume, ${timeLeft}`
-                : "session complete"
-        }
-      >
+      <div className="sit-ring">
         <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
           <circle className="sit-track" cx="50" cy="50" r={radius} />
           <circle
@@ -346,19 +334,35 @@ function SitTimer({
             transform="rotate(-90 50 50)"
           />
         </svg>
-        <span className="sit-time" aria-hidden={running}>
+        <span className="sit-time" aria-hidden="true">
           {phase === "done" ? clock(elapsed) : clock(remaining)}
         </span>
-        <span className="sit-cue">
-          {phase === "ready"
-            ? "begin"
-            : running
-              ? ""
-              : phase === "paused"
-                ? "resume"
-                : ""}
-        </span>
-      </button>
+        <button
+          type="button"
+          className="sit-control"
+          onClick={toggle}
+          disabled={phase === "done"}
+          aria-label={
+            phase === "ready"
+              ? `begin sitting for ${minutes} minute${minutes === 1 ? "" : "s"}`
+              : running
+                ? `pause, ${timeLeft}`
+                : phase === "paused"
+                  ? `resume, ${timeLeft}`
+                  : "session complete"
+          }
+        >
+          <span className="sit-cue">
+            {phase === "ready"
+              ? "begin"
+              : running
+                ? ""
+                : phase === "paused"
+                  ? "resume"
+                  : ""}
+          </span>
+        </button>
+      </div>
       <div className="sit-after" role="status">
         {phase === "paused" && (
           <button

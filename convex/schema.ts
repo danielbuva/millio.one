@@ -31,6 +31,18 @@ export default defineSchema({
       searchField: "searchText",
       filterFields: ["ownerId", "kind"],
     }),
+  bookmarks: defineTable({
+    ownerId: v.id("users"),
+    entryId: v.string(),
+  }).index("by_ownerId_and_entryId", ["ownerId", "entryId"]),
+  letters: defineTable({
+    ownerId: v.id("users"),
+    body: v.string(),
+    opensAt: v.number(),
+    open: v.boolean(),
+  })
+    .index("by_ownerId", ["ownerId"])
+    .index("by_ownerId_and_open_and_opensAt", ["ownerId", "open", "opensAt"]),
   writeReceipts: defineTable({
     ownerId: v.id("users"),
     operationId: v.string(),

@@ -52,7 +52,9 @@ function ReflectionTile({
         return;
       }
       if (!element.hasAttribute("src")) {
-        element.src = morning ? "/original/Clouds.mp4" : "/original/Sparkles.mp4";
+        element.src = morning
+          ? "/original/Clouds.mp4"
+          : "/original/Sparkles.mp4";
       }
       element.playbackRate = element.closest("a:hover") ? 6 : 1;
       // Muted playback can still be denied or interrupted by a page turn.
@@ -119,12 +121,14 @@ export function JournalHome({
   name,
   hasDaily,
   hasNightly,
+  lastEntryAt,
   go,
   now,
 }: {
   name?: string;
   hasDaily: boolean;
   hasNightly: boolean;
+  lastEntryAt?: number;
   go: (page: string) => void;
   now: Date | null;
 }) {
@@ -135,6 +139,17 @@ export function JournalHome({
       : hour < 17
         ? "good afternoon"
         : "good evening";
+  let welcome = "";
+  if (now && lastEntryAt) {
+    const away = now.getTime() - lastEntryAt;
+    if (hasNightly && now.getHours() >= 17) welcome = "rest well tonight.";
+    else if (hasDaily && now.getHours() >= 17)
+      welcome = "how did your morning plans turn out?";
+    else if (away >= 7 * 86_400_000) welcome = "it’s good to see you again.";
+    else if (away < 3_600_000) welcome = "welcome back.";
+    else if (now.getHours() < 12 && away < 86_400_000)
+      welcome = "a new day, a fresh page.";
+  }
   return (
     <PageWrapper
       onPageLeft={() => go("journey")}
@@ -150,9 +165,10 @@ export function JournalHome({
               {greeting}
               {name ? ` ${name}` : "."}
             </h1>
+            {welcome && <p className="home-welcome">{welcome}</p>}
             <p className="home-date">
               {now && (
-                <a href="#write">
+                <a href="#write" title="write freely">
                   {now.toLocaleDateString("en-US", {
                     weekday: "long",
                     month: "long",
@@ -204,7 +220,7 @@ export function MoodOverview({
         header: (
           <>
             <h1>{mood ? `${mood} mood.` : "mood."}</h1>
-            <a className="avg-mood" href="#insights">
+            <a className="avg-mood" href="#insights" title="open insights">
               {average === null ? (
                 <span>
                   {loading

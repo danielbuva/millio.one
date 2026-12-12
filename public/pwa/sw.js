@@ -19,11 +19,15 @@ const PLAYBACK_MEDIA = [
   "wind.mp3",
   "gong.mp3",
 ];
-const PUBLIC_MEDIA = new Set(
-  [...STARTUP_MEDIA, ...TURN_MEDIA, ...PLAYBACK_MEDIA].map(
+const AMBIENT_MEDIA = ["rain", "ocean", "forest", "fireplace"].map(
+  (name) => `/ambient/${name}.mp3`,
+);
+const PUBLIC_MEDIA = new Set([
+  ...AMBIENT_MEDIA,
+  ...[...STARTUP_MEDIA, ...TURN_MEDIA, ...PLAYBACK_MEDIA].map(
     (name) => `/original/${name}`,
   ),
-);
+]);
 
 async function storeMedia(cache, path, response) {
   if (
@@ -52,7 +56,8 @@ async function mediaResponse(request, path) {
   if (!cached) {
     const response = await fetch(request);
     if (
-      TURN_MEDIA.includes(path.slice("/original/".length)) &&
+      (AMBIENT_MEDIA.includes(path) ||
+        TURN_MEDIA.includes(path.slice("/original/".length))) &&
       request.credentials === "omit"
     ) {
       await storeMedia(cache, path, response.clone()).catch(() => undefined);

@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { DeviceCleanupResult } from "@/lib/journal/storage";
+import type { Letter } from "@/lib/journal/letters";
 import type { MoodPoint } from "@/lib/journal/moods";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 
@@ -18,6 +19,15 @@ export interface Journal {
   mode: "private" | "demo";
   entries: JournalEntry[];
   drafts: JournalEntry[];
+  bookmarks: string[];
+  setBookmark(entryId: string, saved: boolean): Promise<void>;
+  letters: Letter[];
+  keepsakesLoading: boolean;
+  moreLetters: boolean;
+  loadMoreLetters(): void;
+  sendLetter(body: string, opensAt: number): Promise<void>;
+  removeLetter(id: string): Promise<void>;
+  exportKeepsakes(): Promise<{ bookmarks: string[]; letters: Letter[] }>;
   hasDailyToday: boolean;
   hasNightlyToday: boolean;
   todayLoading: boolean;

@@ -17,6 +17,7 @@
 }
 
 .entry-date {
+  text-wrap: balance;
   margin-bottom: 8px;
   text-align: left;
   padding: 0 50px;

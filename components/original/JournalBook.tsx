@@ -12,8 +12,12 @@ import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
 import { afterPaint } from "./after-paint";
+import { Archive, type ArchiveView } from "./features/Archive";
 import { Insights } from "./features/Insights";
+import { Letters, type LetterDraft } from "./features/Letters";
+import { Retrospective, type ReviewSelection } from "./features/Retrospective";
 import { slideBetween } from "./navigation";
+import { turnJournalPage } from "./turn-journal-page";
 import { Sit } from "./features/Sit";
 import { Write } from "./features/Write";
 import UserMenu from "./icons/UserMenu";
@@ -112,6 +116,10 @@ export function JournalBook() {
   }, [demo]);
   type PageWriter = Pick<DraftWriter, "needsFlush" | "flush">;
   const activeWriter = useRef<PageWriter | null>(null);
+  const archiveView = useRef<ArchiveView | null>(null);
+  const [review, setReview] = useState<ReviewSelection>({ cursor: 0 });
+  const entryOrigin = useRef("journey");
+  const [letterDraft, setLetterDraft] = useState<LetterDraft | null>(null);
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
   const reflectionOrigin = useRef<string | null>(null);
@@ -174,7 +182,19 @@ export function JournalBook() {
       ) {
         profileOrigin.current = acceptedPage;
       }
-      const direction = slideBetween(acceptedPage, nextPage);
+      if (nextPage.startsWith("entry/") && !entryIdFromPage(acceptedPage)) {
+        entryOrigin.current = [
+          "calendar",
+          "search",
+          "bookmarks",
+          "memories",
+          "year",
+        ].includes(acceptedPage)
+          ? acceptedPage
+          : "journey";
+      }
+      const from = acceptedPage;
+      const direction = slideBetween(from, nextPage);
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
       // React.lazy can still suspend on its first render of a warm module.
@@ -183,7 +203,7 @@ export function JournalBook() {
         setPage(nextPage);
       }
       if (loading) startTransition(turn);
-      else turn();
+      else turnJournalPage(from, nextPage, turn);
     }
     void acceptPage();
     window.addEventListener("hashchange", acceptPage);
@@ -245,6 +265,42 @@ export function JournalBook() {
   const edit = page.startsWith("edit/") ? (draft ?? historical) : undefined;
 
   function screen() {
+    if (page === "calendar" || page === "search" || page === "bookmarks") {
+      return (
+        <Archive
+          key={page}
+          page={page}
+          now={now ?? new Date()}
+          viewRef={archiveView}
+          onBack={() => go("journey")}
+        />
+      );
+    }
+    if (page === "memories" || page === "year") {
+      return (
+        <Retrospective
+          page={page}
+          now={now ?? new Date()}
+          selection={review}
+          onSelect={setReview}
+          onBack={() => go("journey")}
+        />
+      );
+    }
+    if (page === "letters") {
+      return (
+        <Letters
+          now={now ?? new Date()}
+          draft={letterDraft}
+          onDraft={(next) =>
+            setLetterDraft((current) =>
+              next === null && current !== letterDraft ? current : next,
+            )
+          }
+          onBack={() => go("journey")}
+        />
+      );
+    }
     if (page === "write") {
       const unfinished = journal.drafts.some(
         (entry) => entry.kind === "note" && entry.version === 0,
@@ -278,6 +334,7 @@ export function JournalBook() {
           go={go}
           hasDaily={journal.hasDailyToday}
           hasNightly={journal.hasNightlyToday}
+          lastEntryAt={journal.entries[0]?.occurredAt}
         />
       );
     }
@@ -372,6 +429,7 @@ export function JournalBook() {
         <EntryReader
           key={historical.entryId}
           entry={historical}
+          returnPage={entryOrigin.current}
           journal={journal}
           go={go}
           now={now}

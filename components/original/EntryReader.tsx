@@ -119,6 +119,7 @@ function EntryBody({ entry }: { entry: JournalEntry }) {
 
 export function EntryReader({
   entry,
+  returnPage,
   journal,
   now,
   go,
@@ -127,6 +128,7 @@ export function EntryReader({
 }: {
   onSitAgain: () => void;
   entry: JournalEntry;
+  returnPage: string;
   journal: Journal;
   now: Date;
   go: (page: string) => void;
@@ -134,6 +136,9 @@ export function EntryReader({
 }) {
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [savingBookmark, setSavingBookmark] = useState(false);
+  const [bookmarkError, setBookmarkError] = useState("");
+  const bookmarked = journal.bookmarks.includes(entry.entryId);
   const [error, setError] = useState("");
   const deleteButton = useRef<HTMLButtonElement>(null);
   const confirmDialog = useRef<HTMLElement>(null);
@@ -171,10 +176,25 @@ export function EntryReader({
     setDeleting(true);
     try {
       await journal.remove(entry);
-      go("journey");
+      go(returnPage);
     } catch {
       setDeleting(false);
       setError("your entry couldn’t be deleted. try again.");
+    }
+  }
+
+  async function toggleBookmark() {
+    if (savingBookmark) return;
+    setSavingBookmark(true);
+    setBookmarkError("");
+    try {
+      await journal.setBookmark(entry.entryId, !bookmarked);
+    } catch {
+      setBookmarkError(
+        "couldn’t update your bookmarks. reconnect or check your storage and try again.",
+      );
+    } finally {
+      setSavingBookmark(false);
     }
   }
 
@@ -182,7 +202,7 @@ export function EntryReader({
     <PageWrapper
       onPageLeft={() => {
         if (confirm) dismiss();
-        else go(previous ? entryHash(previous.entryId) : "journey");
+        else go(previous ? entryHash(previous.entryId) : returnPage);
       }}
       onPageRight={next ? () => go(entryHash(next.entryId)) : undefined}
       disabledRight={confirm}
@@ -197,7 +217,32 @@ export function EntryReader({
                 : date}{" "}
               at {timeText(entry)}
             </p>
-            <h1>{title}.</h1>
+            <div className="entry-title">
+              <h1>{title}.</h1>
+              <button
+                type="button"
+                className="entry-bookmark"
+                onClick={toggleBookmark}
+                disabled={savingBookmark || journal.keepsakesLoading}
+                aria-pressed={bookmarked}
+                aria-label="bookmark entry"
+                title={bookmarked ? "remove bookmark" : "bookmark entry"}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="24"
+                  viewBox="0 0 18 24"
+                  stroke="currentColor"
+                  fill={bookmarked ? "currentColor" : "none"}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                >
+                  <path d="M2 2h14v20l-7-5-7 5z" />
+                </svg>
+              </button>
+            </div>
+            {bookmarkError && <p role="alert">{bookmarkError}</p>}
           </div>
         ),
         overlay: confirm ? (
@@ -250,7 +295,7 @@ export function EntryReader({
               )
             }
             middle={
-              <a className="nav-link" href="#journey">
+              <a className="nav-link" href={`#${returnPage}`}>
                 go back
               </a>
             }

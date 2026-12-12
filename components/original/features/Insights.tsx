@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useJournal } from "@/hooks/journal/context";
 import { PageWrapper } from "../Layout";
 import { JournalNav } from "../JournalHome";
 import { summarize, windowDays } from "./insights-data";
 import "./features.css";
+import "./retrospective.css";
 
 const moodNames = ["terrible", "bad", "neutral", "good", "excellent"];
 const weekdays = ["m", "t", "w", "t", "f", "s", "s"];
@@ -89,6 +90,71 @@ function MoodLine({
         </circle>
       ))}
     </svg>
+  );
+}
+
+function MoodContext({
+  comparisons,
+}: Pick<ReturnType<typeof summarize>, "comparisons">) {
+  const [selected, setSelected] = useState("");
+  const current =
+    comparisons.find((item) => item.name === selected) ?? comparisons[0];
+  const unit = current?.kind === "rating" ? "days" : "check-ins";
+  return (
+    <section aria-labelledby="mood-in-context">
+      <h2 className="reflections" id="mood-in-context">
+        MOOD IN CONTEXT
+      </h2>
+      {current ? (
+        <>
+          <label className="review-select">
+            compare mood by
+            <select
+              value={current.name}
+              onChange={(event) => setSelected(event.target.value)}
+            >
+              {comparisons.map(({ name }) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <dl className="mood-comparison" aria-live="polite">
+            {current.groups.map(({ label, count, average }) => (
+              <div key={label}>
+                <dt>
+                  {label}{" "}
+                  <span>
+                    · {count} {unit}
+                  </span>
+                </dt>
+                <dd>
+                  <Pips value={average} /> {average.toFixed(1)}/5
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : (
+        <p className="insight-lead">
+          check in on days you reflect. comparisons appear when each group has
+          at least two observations.
+        </p>
+      )}
+      <details className="review-method">
+        <summary>how comparisons work</summary>
+        <p>
+          for sleep and other ratings, we average mood check-ins on each day you
+          also recorded that rating. for topics, we compare check-ins that
+          include the topic with those that name only other topics.
+        </p>
+        <p>
+          each group needs at least two days or two check-ins in the last 30
+          days. these averages can’t tell you what caused a feeling.
+        </p>
+      </details>
+    </section>
   );
 }
 
@@ -259,6 +325,8 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
             )}
           </section>
 
+          <MoodContext comparisons={data.comparisons} />
+
           {data.ratings.length > 0 && (
             <section aria-labelledby="insight-ratings">
               <h2 id="insight-ratings" className="reflections">
@@ -297,7 +365,7 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
               )}
               {data.influences.length > 0 && (
                 <>
-                  <p className="insight-lead">most often because of</p>
+                  <p className="insight-lead">topics you chose most often</p>
                   <div className="tags insight-tags">
                     {data.influences.map(([name, count]) => (
                       <div className="tag" key={name}>
@@ -313,6 +381,10 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
           <p className="insight-words">
             {data.words.toLocaleString("en-US")} word
             {data.words === 1 ? "" : "s"} written in the last {windowDays} days.
+            <br />
+            <a className="review-link" href="#year">
+              year in reflection
+            </a>
           </p>
         </div>
       )}

@@ -8,6 +8,7 @@ import { useJournal } from "@/hooks/journal/context";
 import { entryHash } from "../journey-data";
 import { NavBar, PageWrapper } from "../Layout";
 import { JournalNav } from "../JournalHome";
+import { AmbientSound } from "./AmbientSound";
 import "./features.css";
 
 const limit = 20_000;
@@ -58,6 +59,25 @@ export function Write({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [kept, setKept] = useState<string | null>(null);
+  const [writing, setWriting] = useState(false);
+  const quietTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  useEffect(() => {
+    if (!writing) return;
+    function reveal() {
+      setWriting(false);
+    }
+    window.addEventListener("pointermove", reveal);
+    window.addEventListener("pointerdown", reveal);
+    window.addEventListener("blur", reveal);
+    return () => {
+      clearTimeout(quietTimer.current);
+      window.removeEventListener("pointermove", reveal);
+      window.removeEventListener("pointerdown", reveal);
+      window.removeEventListener("blur", reveal);
+    };
+  }, [writing]);
   const busyRef = useRef(false);
   const length = entry.body.length;
   const empty = !entry.body.trim();
@@ -67,6 +87,9 @@ export function Write({
 
   function write(body: string) {
     if (busyRef.current) return;
+    clearTimeout(quietTimer.current);
+    setWriting(Boolean(body));
+    if (body) quietTimer.current = setTimeout(() => setWriting(false), 3500);
     const next = { ...entry, body };
     setEntry(next);
     setError("");
@@ -138,6 +161,7 @@ export function Write({
         label: "free writing",
         header: (
           <>
+            <AmbientSound />
             <h1>write.</h1>
             <p className="home-date">{date}</p>
             <div className="divider" />
@@ -160,7 +184,7 @@ export function Write({
         ),
       }}
     >
-      <div className="free-write">
+      <div className={`free-write${writing ? " writing" : ""}`}>
         <label className="millio-sr-only" htmlFor="free-write-text">
           write freely
         </label>
@@ -170,7 +194,13 @@ export function Write({
           placeholder="start writing..."
           aria-invalid={length > limit}
           aria-describedby="free-write-hint"
-          onBlur={() => writer.flush()}
+          onBlur={() => {
+            setWriting(false);
+            void writer.flush();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setWriting(false);
+          }}
           onChange={(event) => write(event.currentTarget.value)}
         />
         <p id="free-write-hint" className="free-write-hint">

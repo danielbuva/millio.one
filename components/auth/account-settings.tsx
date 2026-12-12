@@ -27,11 +27,19 @@ export function AccountSettings() {
 
   async function download() {
     const entries = await journal.exportEntries();
+    const { bookmarks, letters } = await journal.exportKeepsakes();
     const exportedAt = new Date().toISOString();
     const file = new Blob(
       [
         JSON.stringify(
-          { format: "millio-one", version: 1, exportedAt, entries },
+          {
+            format: "millio-one",
+            version: 1,
+            exportedAt,
+            entries,
+            bookmarks,
+            letters,
+          },
           null,
           2,
         ),
@@ -84,9 +92,8 @@ export function AccountSettings() {
       <section>
         <h2>Take your journal with you</h2>
         <p>
-          Download your saved entries, original dates, mood ratings, and
-          reflection prompts in a JSON file. The download contains your private
-          writing.
+          Download your saved entries, bookmarks, and opened letters in a
+          private JSON file. Sealed letters include their dates only.
         </p>
         <button
           type="button"

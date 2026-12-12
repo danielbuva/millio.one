@@ -20,6 +20,7 @@ import {
   visibleDrafts,
 } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
+import { useKeepsakes } from "./keepsakes";
 import { usePrivateOverview } from "./overview";
 import { useSynchronization } from "./synchronization";
 
@@ -187,8 +188,10 @@ function PrivateSession({
     moodsVisible,
     entries,
   );
+  const keepsakes = useKeepsakes(ownerId, online, live);
   const journal: Journal = {
     ...overview,
+    ...keepsakes,
     mode: "private",
     entries,
     drafts,
