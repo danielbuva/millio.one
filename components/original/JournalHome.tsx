@@ -41,7 +41,7 @@ function ReflectionTile({
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     function update() {
-      if (!element) return;
+      if (!element?.isConnected) return;
       if (!visible || document.hidden || reduced.matches) {
         element.pause();
         if (reduced.matches && element.hasAttribute("src")) {
@@ -71,6 +71,12 @@ function ReflectionTile({
       document.removeEventListener("visibilitychange", update);
       reduced.removeEventListener("change", update);
       element.pause();
+      // Pending loads keep the detached page alive. A React effect replay
+      // can run cleanup on a mounted tile, which should retain its source.
+      if (!element.isConnected) {
+        element.removeAttribute("src");
+        element.load();
+      }
     };
   }, [morning]);
 
