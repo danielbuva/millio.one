@@ -8,6 +8,16 @@ import {
 } from "@/components/original/journey-data";
 import { demoEntries } from "@/lib/journal/demo";
 
+it("counts yesterday in the recorded zone across the viewer's DST change", () => {
+  const sunday = new Date("2026-03-08T23:30Z");
+  const saturday = Date.parse("2026-03-07T21:00Z");
+  expect(dateText(saturday, "UTC", sunday).relative).toBe("yesterday");
+  const leap = new Date("2024-03-01T01:00Z");
+  expect(dateText(Date.parse("2024-02-29T12:00Z"), "UTC", leap).relative).toBe(
+    "yesterday",
+  );
+});
+
 it("uses each entry's zone and recomputes relative dates across midnight", () => {
   const occurredAt = Date.parse("2026-02-02T02:30:00Z");
   const now = new Date("2026-02-02T13:00:00Z");

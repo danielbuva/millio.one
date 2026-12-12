@@ -199,13 +199,16 @@ export function Journey({
               </section>
             );
           })}
-          {journal.more && (
+          {(journal.more || journal.loadingMore) && (
             <button
               type="button"
               className="more-pages"
               onClick={journal.loadMore}
+              disabled={journal.loadingMore}
             >
-              load older entries
+              {journal.loadingMore
+                ? "opening older entries…"
+                : "load older entries"}
             </button>
           )}
         </div>

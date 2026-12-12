@@ -260,7 +260,8 @@ export function Archive({
   const waiting = loading || (page === "bookmarks" && journal.keepsakesLoading);
   const partial =
     status === "offline" ||
-    (more && (page !== "bookmarks" || matches.length < bookmarks.length));
+    ((more || journal.loadingMore) &&
+      (page !== "bookmarks" || matches.length < bookmarks.length));
   const empty = partial
     ? "no matches in the entries open here."
     : emptyMessages[page];
@@ -317,8 +318,11 @@ export function Archive({
                 type="button"
                 className="more-pages"
                 onClick={journal.loadMore}
+                disabled={journal.loadingMore}
               >
-                load older entries
+                {journal.loadingMore
+                  ? "opening older entries…"
+                  : "load older entries"}
               </button>
             </>
           )}

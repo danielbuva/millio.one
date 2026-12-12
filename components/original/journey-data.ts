@@ -73,8 +73,6 @@ export function groupByDay(entries: JournalEntry[]) {
 
 export function journeyDates(now: Date) {
   const zones = new Map<string, { today: string; yesterday: string }>();
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
   return (
     key: string,
     entry: Pick<JournalEntry, "occurredAt" | "timeZone">,
@@ -82,9 +80,14 @@ export function journeyDates(now: Date) {
     const { occurredAt, timeZone } = entry;
     let relativeDays = zones.get(timeZone);
     if (!relativeDays) {
+      // Subtract a calendar day in the entry's zone. The viewer's clock
+      // can change by an hour while the entry's zone stays on standard time.
+      const today = dayKey(now, timeZone);
+      const prior = new Date(today);
+      prior.setUTCDate(prior.getUTCDate() - 1);
       relativeDays = {
-        today: dayKey(now, timeZone),
-        yesterday: dayKey(yesterday, timeZone),
+        today,
+        yesterday: prior.toISOString().slice(0, 10),
       };
       zones.set(timeZone, relativeDays);
     }

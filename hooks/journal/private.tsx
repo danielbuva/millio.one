@@ -230,7 +230,13 @@ function PrivateSession({
     validId ? focusedId : null,
   );
   const points = series?.points;
-  const offlineRows = online ? undefined : recent;
+  // The live list remains available after a disconnect, even without device
+  // storage. Filtered results are not a history, so fall back to recent then.
+  const offlineRows = online
+    ? undefined
+    : filter.text || filter.kind
+      ? recent
+      : rows;
   // A cached subset must not masquerade as the full online chart while its
   // authoritative series is still on the way.
   const moods = useMemo(() => {
@@ -251,7 +257,7 @@ function PrivateSession({
     loadingMore: online && history.status === "LoadingMore",
     more: canLoadMore,
     moods,
-    moodsTruncated: series?.truncated ?? !online,
+    moodsTruncated: !online || (series?.truncated ?? false),
     moodsLoading: online && series === undefined,
     setMoodsVisible,
     pendingCount: state.queue.length,

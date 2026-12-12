@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { latestLocalLink } from "../convex/mailbox";
-import { finishMorning, forward, morningWriting, writeAnswer } from "./ritual";
+import {
+  choose,
+  finishMorning,
+  forward,
+  morningWriting,
+  writeAnswer,
+} from "./ritual";
 
 test.use({ trace: "off", screenshot: "off", video: "off" });
 test.skip(
@@ -43,6 +49,43 @@ async function eraseSyntheticAccount(page: Page, origin: string) {
     .getByRole("button", { name: "Permanently delete account" })
     .click();
   await expect(page).toHaveURL(new URL("/", origin).href);
+}
+
+// Optional local benchmark. The login flow and account are synthetic. Never
+// record a session, screen, URL, or mailbox response in performance evidence.
+if (process.env.MILLIO_PRIVATE_PERF === "1") {
+  test("timing a returning private journal", async ({ page, baseURL }) => {
+    if (baseURL !== "http://127.0.0.1:4317")
+      throw new Error("A loopback rehearsal is required.");
+    await signIn(page, baseURL, `return-${randomUUID()}@example.invalid`);
+    try {
+      const samples: number[] = [];
+      await page.addInitScript(() => {
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector(".home-date a")) return;
+          observer.disconnect();
+          requestAnimationFrame(() => {
+            performance.mark("home-ready");
+          });
+        });
+        observer.observe(document, { childList: true, subtree: true });
+      });
+      for (let i = 0; i < 7; i++) {
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForFunction(
+          () => performance.getEntriesByName("home-ready").length > 0,
+        );
+        samples.push(
+          await page.evaluate(() =>
+            Math.round(performance.getEntriesByName("home-ready")[0].startTime),
+          ),
+        );
+      }
+      console.log("Reload to signed-in home in ms", JSON.stringify(samples));
+    } finally {
+      await eraseSyntheticAccount(page, baseURL);
+    }
+  });
 }
 
 test("the private journal subscribes on demand to bookmarks, letters and mood data", async ({
@@ -388,4 +431,42 @@ test("a verified owner can end a session and erase the online account when devic
     .getByRole("button", { name: "Permanently delete account" })
     .click();
   await expect(page).toHaveURL(new URL("/", baseURL).href);
+});
+
+test("offline insights reuse in-memory mood rows without enabling device storage", async ({
+  page,
+  baseURL,
+  browserName,
+  context,
+}) => {
+  test.skip(browserName !== "chromium", "Uses Chromium offline emulation.");
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("A loopback origin is required.");
+  await signIn(page, baseURL, `memory-${randomUUID()}@example.invalid`);
+  try {
+    await page.goto("/journal#mood/check-in");
+    await page.getByRole("button", { name: /good/i }).click();
+    await forward(page);
+    await choose(page, "calm");
+    await choose(page, "nature");
+    await writeAnswer(page, "A walk beside a lake.");
+    await forward(page);
+    await writeAnswer(page, "The wind in the trees.");
+    await expect(
+      page.getByRole("heading", { name: "good job!" }),
+    ).toBeVisible();
+    // Reload while still connected to prove the row is authoritative.
+    await page.goto("/journal#journey");
+    await page.reload();
+    await expect(page.locator("a.entry")).toHaveCount(1);
+    await context.setOffline(true);
+    await expect(page.getByText(/You’re offline/)).toBeVisible();
+    await page.getByRole("link", { name: "mood", exact: true }).click();
+    await page.locator(".avg-mood").click();
+    await expect(page.locator(".insight-dot")).toHaveCount(1);
+    await expect(page.getByText(/your latest 1 check-in/)).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+    await eraseSyntheticAccount(page, baseURL);
+  }
 });

@@ -347,7 +347,9 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
               <p className="insight-lead">
                 {journal.moodsLoading
                   ? "opening your mood history…"
-                  : "no mood check-ins yet."}{" "}
+                  : offline
+                    ? "no mood check-ins available offline."
+                    : "no mood check-ins yet."}{" "}
                 <a href="#mood/check-in">check in</a>
               </p>
             )}
