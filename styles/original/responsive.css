@@ -9,6 +9,7 @@
   --serif: var(--sans);
 }
 
+html[data-theme="dim"],
 #dim {
   --paper: #15202b;
   --ink: #f7f9f9;
@@ -18,6 +19,7 @@
   color: #f7f9f9;
 }
 
+html[data-theme="light"],
 #light {
   --paper: #fff;
   --ink: #0f1419;

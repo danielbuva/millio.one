@@ -88,7 +88,7 @@ function SitTimer({
 }) {
   const journal = useJournal();
   const { muted } = useMillioPreferences();
-  const chime = useChime(muted);
+  const chime = useChime(muted, "bowl", 0.5);
   const [minutes, setMinutes] = useState(initialMinutes ?? 5);
   // Resuming moves the deadline forward by just the unspent time.
   const deadline = useRef<number | null>(null);

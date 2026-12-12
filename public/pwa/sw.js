@@ -2,11 +2,9 @@
    Private journals use their existing owner-scoped opt-in IndexedDB storage. */
 const CACHE = "millio-public-shell-v3";
 const FALLBACK = "/pwa/offline.html";
-const STARTUP_MEDIA = [
-  "Mood.png",
-  "Breathe.png",
-  "Clouds.jpg",
-  "Sparkles.jpg",
+const STARTUP_MEDIA = ["Mood.png", "Breathe.png", "Clouds.jpg", "Sparkles.jpg"];
+// Only the page knows when mute and Save-Data allow warming these clips.
+const TURN_MEDIA = [
   "PageTurn1.mp3",
   "PageTurn2.mp3",
   "PageTurn3.mp3",
@@ -22,8 +20,21 @@ const PLAYBACK_MEDIA = [
   "gong.mp3",
 ];
 const PUBLIC_MEDIA = new Set(
-  [...STARTUP_MEDIA, ...PLAYBACK_MEDIA].map((name) => `/original/${name}`),
+  [...STARTUP_MEDIA, ...TURN_MEDIA, ...PLAYBACK_MEDIA].map(
+    (name) => `/original/${name}`,
+  ),
 );
+
+async function storeMedia(cache, path, response) {
+  if (
+    response.status === 200 &&
+    !response.redirected &&
+    /^(image|audio|video)\//.test(response.headers.get("content-type") ?? "") &&
+    !/private|no-store/i.test(response.headers.get("cache-control") ?? "")
+  ) {
+    await cache.put(path, response);
+  }
+}
 
 async function warmMedia(cache, path) {
   if (await cache.match(path)) return;
@@ -32,19 +43,22 @@ async function warmMedia(cache, path) {
     redirect: "error",
     cache: "force-cache",
   });
-  if (
-    response.status === 200 &&
-    /^(image|audio|video)\//.test(response.headers.get("content-type") ?? "") &&
-    !/private|no-store/i.test(response.headers.get("cache-control") ?? "")
-  ) {
-    await cache.put(path, response);
-  }
+  await storeMedia(cache, path, response);
 }
 
 async function mediaResponse(request, path) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(path);
-  if (!cached) return fetch(request);
+  if (!cached) {
+    const response = await fetch(request);
+    if (
+      TURN_MEDIA.includes(path.slice("/original/".length)) &&
+      request.credentials === "omit"
+    ) {
+      await storeMedia(cache, path, response.clone()).catch(() => undefined);
+    }
+    return response;
+  }
   const range = request.headers.get("Range");
   if (!range) return cached;
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);

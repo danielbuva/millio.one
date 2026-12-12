@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { initialTheme } from "@/styles/initial-theme";
 import { sans } from "@/styles/sans";
 import type { ReactNode } from "react";
 
@@ -38,7 +39,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <head>
+        <script id="millio-theme">{initialTheme}</script>
+      </head>
       <body>
         <Layout>{children}</Layout>
         <RegisterWorker />
