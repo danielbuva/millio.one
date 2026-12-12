@@ -9,6 +9,12 @@ test("the eye opens alone and the revealed arrow goes directly to login", async 
   const eye = page.getByRole("img", { name: "Millio’s eye" });
   const arrow = page.getByRole("button", { name: "Continue to sign in" });
   await expect(eye).toBeVisible();
+  // Dark Reader rewrites inline colors before React hydrates the eye.
+  const layers = eye.locator("img");
+  await expect(layers).toHaveCount(3);
+  expect(
+    await layers.evaluateAll((images) => images.some((img) => img.style.color)),
+  ).toBe(false);
   await expect(page.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("link")).toHaveCount(0);
   await expect(arrow).toHaveCSS("animation-name", "opening-arrow-in");

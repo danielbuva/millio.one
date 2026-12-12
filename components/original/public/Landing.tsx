@@ -6,6 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { PageWrapper } from "@/components/original/Layout";
 import "@/styles/original/public.css";
 
+// Omit next/image's inline alt-text color so Dark Reader leaves these
+// decorative layers untouched before hydration.
+const eyeImageStyle = { color: undefined };
+
 function LandingEye() {
   const eye = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,6 +42,7 @@ function LandingEye() {
     >
       <Image
         className="eyeball"
+        style={eyeImageStyle}
         src="/original/eye/Eyeball.png"
         alt=""
         width={801}
@@ -47,6 +52,7 @@ function LandingEye() {
       />
       <Image
         className="pupil"
+        style={eyeImageStyle}
         src="/original/eye/Pupil.png"
         alt=""
         width={246}
@@ -55,6 +61,7 @@ function LandingEye() {
       />
       <Image
         className="iris"
+        style={eyeImageStyle}
         src="/original/eye/Iris.png"
         alt=""
         width={144}
