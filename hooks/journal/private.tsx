@@ -315,7 +315,7 @@ function PrivateSession({
     },
     focusEntry,
     focused,
-    async exportEntries() {
+    async exportJournal() {
       const local = device.getSnapshot().state;
       if (!online) throw new Error("Reconnect to export the complete journal.");
       if (local.queue.length || local.drafts.length)
@@ -324,8 +324,15 @@ function PrivateSession({
         );
       return readExport(
         ownerId,
-        (args) => client.query(api.journal.exportPage, args),
-        () => live.current,
+        {
+          entries: (args) => client.query(api.journal.exportPage, args),
+          bookmarks: (args) => client.query(api.journal.bookmarks, args),
+          letters: (args) => client.query(api.journal.letters, args),
+        },
+        () => {
+          const { queue, drafts } = device.getSnapshot().state;
+          return live.current && !queue.length && !drafts.length;
+        },
       );
     },
     setDurable: device.setDurable,

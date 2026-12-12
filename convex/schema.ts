@@ -43,6 +43,12 @@ export default defineSchema({
   })
     .index("by_ownerId", ["ownerId"])
     .index("by_ownerId_and_open_and_opensAt", ["ownerId", "open", "opensAt"]),
+  // One small row per owner, separate from users so a bookmark toggle
+  // doesn't invalidate every authenticated query.
+  exportRevisions: defineTable({
+    ownerId: v.id("users"),
+    version: v.number(),
+  }).index("by_ownerId", ["ownerId"]),
   writeReceipts: defineTable({
     ownerId: v.id("users"),
     operationId: v.string(),

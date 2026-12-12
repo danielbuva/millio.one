@@ -223,9 +223,6 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
         letters: current.current.letters?.filter((letter) => letter.id !== id),
       });
     },
-    async exportKeepsakes() {
-      return { bookmarks: state.bookmarks ?? [], letters };
-    },
     hasDailyToday: summary.hasDailyToday,
     hasNightlyToday: summary.hasNightlyToday,
     todayLoading: !ready,
@@ -290,8 +287,12 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     },
     focusEntry,
     focused,
-    async exportEntries() {
-      return [...current.current.entries];
+    async exportJournal() {
+      return {
+        entries: state.entries,
+        bookmarks: state.bookmarks ?? [],
+        letters,
+      };
     },
     retry() {
       try {

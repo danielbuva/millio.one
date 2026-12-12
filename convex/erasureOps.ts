@@ -38,3 +38,24 @@ export function findBookmark(
     )
     .unique();
 }
+
+export function findExportRevision(ctx: QueryCtx, ownerId: Id<"users">) {
+  return ctx.db
+    .query("exportRevisions")
+    .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
+    .unique();
+}
+
+// Call in the same transaction as any change to exported data that
+// doesn't already produce a journal write receipt.
+export async function advanceExportRevision(
+  ctx: MutationCtx,
+  ownerId: Id<"users">,
+) {
+  const prior = await findExportRevision(ctx, ownerId);
+  if (prior)
+    await ctx.db.patch("exportRevisions", prior._id, {
+      version: prior.version + 1,
+    });
+  else await ctx.db.insert("exportRevisions", { ownerId, version: 1 });
+}

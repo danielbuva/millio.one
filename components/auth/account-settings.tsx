@@ -26,8 +26,7 @@ export function AccountSettings() {
   }
 
   async function download() {
-    const entries = await journal.exportEntries();
-    const { bookmarks, letters } = await journal.exportKeepsakes();
+    const { entries, bookmarks, letters } = await journal.exportJournal();
     const exportedAt = new Date().toISOString();
     const file = new Blob(
       [

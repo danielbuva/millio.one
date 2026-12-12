@@ -8,7 +8,12 @@ import {
 import { internalQuery } from "./_generated/server";
 import { boundedPage } from "./journalRules";
 import { updateTotal } from "./moodStats";
-import { eraseAccount, findBookmark } from "./erasureOps";
+import {
+  advanceExportRevision,
+  eraseAccount,
+  findBookmark,
+  findExportRevision,
+} from "./erasureOps";
 import { requireOwner } from "./ownership";
 
 export const remove = mutation({
@@ -69,6 +74,8 @@ export const purge = internalMutation({
         .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
         .unique();
       if (totals) await ctx.db.delete("moodTotals", totals._id);
+      const revision = await findExportRevision(ctx, ownerId);
+      if (revision) await ctx.db.delete("exportRevisions", revision._id);
       await ctx.db.delete("users", ownerId);
     }
   },
@@ -144,8 +151,10 @@ export const replayEntryErasure = internalMutation({
     if (entryId.startsWith("letter:")) {
       const id = ctx.db.normalizeId("letters", entryId.slice("letter:".length));
       const letter = id && (await ctx.db.get("letters", id));
-      if (letter && letter.ownerId === ownerId)
+      if (letter && letter.ownerId === ownerId) {
         await ctx.db.delete("letters", letter._id);
+        await advanceExportRevision(ctx, ownerId);
+      }
       return;
     }
     const bookmark = await findBookmark(ctx, ownerId, entryId);
@@ -160,5 +169,6 @@ export const replayEntryErasure = internalMutation({
       await updateTotal(ctx, ownerId, entryId, entry.mood, undefined);
       await ctx.db.delete("entries", entry._id);
     }
+    if (entry || bookmark) await advanceExportRevision(ctx, ownerId);
   },
 });

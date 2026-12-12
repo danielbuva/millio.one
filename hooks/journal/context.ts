@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import type { DeviceCleanupResult } from "@/lib/journal/storage";
 import type { Letter } from "@/lib/journal/letters";
+import type { JournalExport } from "@/lib/journal/export";
 import type { MoodPoint } from "@/lib/journal/moods";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 
@@ -31,7 +32,6 @@ export interface Journal {
   loadMoreLetters(): void;
   sendLetter(body: string, opensAt: number): Promise<void>;
   removeLetter(id: string): Promise<void>;
-  exportKeepsakes(): Promise<{ bookmarks: string[]; letters: Letter[] }>;
   hasDailyToday: boolean;
   hasNightlyToday: boolean;
   todayLoading: boolean;
@@ -66,7 +66,7 @@ export interface Journal {
     discardPending?: boolean,
     allowUnclearedStorage?: boolean,
   ): Promise<DeviceCleanupResult>;
-  exportEntries(): Promise<JournalEntry[]>;
+  exportJournal(): Promise<JournalExport>;
 }
 
 export const JournalContext = createContext<Journal | null>(null);

@@ -511,6 +511,9 @@ it("seals future letters on the server, releases on schedule and removes them on
   await t.finishInProgressScheduledFunctions();
   expect(await t.run((ctx) => ctx.db.query("letters").first())).toBeNull();
   expect(await t.run((ctx) => ctx.db.query("bookmarks").first())).toBeNull();
+  expect(
+    await t.run((ctx) => ctx.db.query("exportRevisions").first()),
+  ).toBeNull();
 });
 
 it("repairs overdue letters after a restore and replays letter removals", async () => {
@@ -529,7 +532,18 @@ it("repairs overdue letters after a restore and replays letter removals", async 
     );
   const due = await insert(Date.now() - 1);
   const sealed = await insert(Date.now() + 60000);
+  const args = {
+    expectedOwnerId: ownerId,
+    paginationOpts: { numItems: 10, cursor: null },
+  };
+  const before = await client.query(api.journal.exportPage, args);
   await client.mutation(api.journal.openOverdue, { expectedOwnerId: ownerId });
+  await expect(
+    client.query(api.journal.letters, {
+      ...args,
+      expectedRevision: before.revision,
+    }),
+  ).rejects.toThrow("EXPORT_CHANGED");
   const rows = (
     await client.query(api.journal.letters, {
       expectedOwnerId: ownerId,
@@ -543,4 +557,88 @@ it("repairs overdue letters after a restore and replays letter removals", async 
   await t.mutation(internal.account.replayEntryErasure, erasure);
   expect(await t.run((ctx) => ctx.db.get("letters", due))).toBeNull();
   expect(await t.run((ctx) => ctx.db.get("letters", sealed))).not.toBeNull();
+});
+
+it("invalidates every export stream on concurrent entry, bookmark or letter changes", async () => {
+  const t = setup();
+  const { client } = await signIn(t, "portable@example.invalid");
+  const { client: other } = await signIn(t, "another@example.invalid");
+  const ownerId = (await client.query(api.users.me))?.id;
+  const neighbour = (await other.query(api.users.me))?.id;
+  if (!ownerId || !neighbour) throw new Error("Missing owner");
+  vi.useFakeTimers();
+  const args = {
+    expectedOwnerId: ownerId,
+    paginationOpts: { numItems: 1, cursor: null },
+  };
+  const snapshot = async () => ({
+    ...args,
+    expectedRevision: (await client.query(api.journal.exportPage, args))
+      .revision,
+  });
+  const checkChange = async (change: () => Promise<unknown>) => {
+    const pinned = await snapshot();
+    await change();
+    await expect(client.query(api.journal.exportPage, pinned)).rejects.toThrow(
+      "EXPORT_CHANGED",
+    );
+    await expect(client.query(api.journal.bookmarks, pinned)).rejects.toThrow(
+      "EXPORT_CHANGED",
+    );
+    await expect(client.query(api.journal.letters, pinned)).rejects.toThrow(
+      "EXPORT_CHANGED",
+    );
+  };
+  const send = {
+    expectedOwnerId: ownerId,
+    opensAt: Date.now() + 1000,
+    body: "For tomorrow.",
+  };
+  await checkChange(() => client.mutation(api.journal.sendLetter, send));
+  const sealed = await snapshot();
+  const [letter] = (await client.query(api.journal.letters, sealed)).page;
+  expect(letter).not.toHaveProperty("body");
+  await checkChange(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+    await t.finishInProgressScheduledFunctions();
+  });
+  expect(
+    (await client.query(api.journal.letters, await snapshot())).page[0].body,
+  ).toBe(send.body);
+  await checkChange(() =>
+    client.mutation(api.journal.removeLetter, {
+      expectedOwnerId: ownerId,
+      id: letter.id,
+    }),
+  );
+  const entryId = "memo";
+  const save = { expectedOwnerId: ownerId, entryId, saved: true };
+  await checkChange(() =>
+    client.mutation(api.journal.write, put(entryId, 0, note)),
+  );
+  await checkChange(() => client.mutation(api.journal.setBookmark, save));
+  const pinned = await snapshot();
+  // A no-op, an empty repair and another writer's changes must not invalidate our export.
+  await client.mutation(api.journal.setBookmark, save);
+  await client.mutation(api.journal.openOverdue, { expectedOwnerId: ownerId });
+  await other.mutation(api.journal.sendLetter, {
+    ...send,
+    expectedOwnerId: neighbour,
+    opensAt: Date.now() + 1000,
+  });
+  expect((await client.query(api.journal.bookmarks, pinned)).page).toEqual([
+    entryId,
+  ]);
+  await checkChange(() =>
+    client.mutation(api.journal.setBookmark, { ...save, saved: false }),
+  );
+  await checkChange(() =>
+    client.mutation(api.journal.write, put(entryId, 1, note)),
+  );
+  await checkChange(() =>
+    client.mutation(api.journal.write, {
+      ...put(entryId, 2, note),
+      change: { type: "delete" },
+    }),
+  );
 });

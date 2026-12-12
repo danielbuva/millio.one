@@ -27,7 +27,11 @@ import {
 } from "./journalRules";
 import { updateTotal } from "./moodStats";
 import { requireOwner } from "./ownership";
-import { findBookmark } from "./erasureOps";
+import {
+  advanceExportRevision,
+  findBookmark,
+  findExportRevision,
+} from "./erasureOps";
 import { internal } from "./_generated/api";
 import { validLetter } from "../lib/journal/letters";
 
@@ -64,14 +68,37 @@ export const list = query({
   },
 });
 
-// The newest receipt is a portable snapshot marker. Check it in the same read transaction
-// as each page so a concurrent save cannot produce a partially stale export.
+// Check both markers in the same transaction as each page, including the
+// first bookmark and letter pages. Normal collection views skip this work.
+async function exportRevision(
+  ctx: QueryCtx,
+  ownerId: Id<"users">,
+  expectedRevision?: string | null,
+) {
+  const [latest, extra] = await Promise.all([
+    ctx.db
+      .query("writeReceipts")
+      .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
+      .order("desc")
+      .first(),
+    findExportRevision(ctx, ownerId),
+  ]);
+  const revision = extra
+    ? `${latest?._id ?? ""}:${extra.version}`
+    : (latest?._id ?? null);
+  if (expectedRevision !== undefined && expectedRevision !== revision)
+    throw new ConvexError("EXPORT_CHANGED");
+  return revision;
+}
+
+const exportArgs = {
+  expectedOwnerId: v.string(),
+  expectedRevision: v.optional(v.union(v.string(), v.null())),
+  paginationOpts: paginationOptsValidator,
+};
+
 export const exportPage = query({
-  args: {
-    expectedOwnerId: v.string(),
-    expectedRevision: v.optional(v.union(v.string(), v.null())),
-    paginationOpts: paginationOptsValidator,
-  },
+  args: exportArgs,
   returns: paginationResultValidator(journalEntry).extend({
     revision: v.union(v.string(), v.null()),
   }),
@@ -80,14 +107,7 @@ export const exportPage = query({
     { expectedOwnerId, expectedRevision, paginationOpts },
   ) => {
     const ownerId = await requireOwner(ctx, expectedOwnerId);
-    const latest = await ctx.db
-      .query("writeReceipts")
-      .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
-      .order("desc")
-      .first();
-    const revision = latest?._id ?? null;
-    if (expectedRevision !== undefined && expectedRevision !== revision)
-      throw new ConvexError("EXPORT_CHANGED");
+    const revision = await exportRevision(ctx, ownerId, expectedRevision);
     const result = await ctx.db
       .query("entries")
       .withIndex("by_ownerId_and_occurredAt", (q) => q.eq("ownerId", ownerId))
@@ -323,13 +343,15 @@ export const write = mutation({
 });
 
 export const bookmarks = query({
-  args: {
-    expectedOwnerId: v.string(),
-    paginationOpts: paginationOptsValidator,
-  },
+  args: exportArgs,
   returns: paginationResultValidator(v.string()),
-  handler: async (ctx, { expectedOwnerId, paginationOpts }) => {
+  handler: async (
+    ctx,
+    { expectedOwnerId, expectedRevision, paginationOpts },
+  ) => {
     const ownerId = await requireOwner(ctx, expectedOwnerId);
+    if (expectedRevision !== undefined)
+      await exportRevision(ctx, ownerId, expectedRevision);
     const rows = await ctx.db
       .query("bookmarks")
       .withIndex("by_ownerId_and_entryId", (q) => q.eq("ownerId", ownerId))
@@ -361,21 +383,20 @@ export const setBookmark = mutation({
     const ownerId = await requireOwner(ctx, expectedOwnerId);
     checkId(entryId);
     const existing = await findBookmark(ctx, ownerId, entryId);
-    if (saved && !existing) {
+    if (saved === !!existing) return;
+    if (existing) {
+      await ctx.db.delete("bookmarks", existing._id);
+    } else {
       if (!(await findEntry(ctx, ownerId, entryId)))
         throw new ConvexError("ENTRY_MISSING");
       await ctx.db.insert("bookmarks", { ownerId, entryId });
-    } else if (!saved && existing) {
-      await ctx.db.delete("bookmarks", existing._id);
     }
+    await advanceExportRevision(ctx, ownerId);
   },
 });
 
 export const letters = query({
-  args: {
-    expectedOwnerId: v.string(),
-    paginationOpts: paginationOptsValidator,
-  },
+  args: exportArgs,
   returns: paginationResultValidator(
     v.object({
       id: v.id("letters"),
@@ -384,8 +405,13 @@ export const letters = query({
       body: v.optional(v.string()),
     }),
   ),
-  handler: async (ctx, { expectedOwnerId, paginationOpts }) => {
+  handler: async (
+    ctx,
+    { expectedOwnerId, expectedRevision, paginationOpts },
+  ) => {
     const ownerId = await requireOwner(ctx, expectedOwnerId);
+    if (expectedRevision !== undefined)
+      await exportRevision(ctx, ownerId, expectedRevision);
     const rows = await ctx.db
       .query("letters")
       .withIndex("by_ownerId", (q) => q.eq("ownerId", ownerId))
@@ -419,6 +445,7 @@ export const sendLetter = mutation({
     // Only an opaque ID enters the scheduled job. Removing the letter or
     // the account before its opening date leaves nothing for it to publish.
     await ctx.scheduler.runAt(opensAt, internal.journal.openLetter, { id });
+    await advanceExportRevision(ctx, ownerId);
   },
 });
 
@@ -429,6 +456,7 @@ export const openLetter = internalMutation({
     const letter = await ctx.db.get("letters", id);
     if (!letter || letter.open || Date.now() < letter.opensAt) return;
     await ctx.db.patch("letters", id, { open: true });
+    await advanceExportRevision(ctx, letter.ownerId);
   },
 });
 
@@ -449,6 +477,7 @@ export const openOverdue = mutation({
       .take(24);
     for (const letter of due)
       await ctx.db.patch("letters", letter._id, { open: true });
+    if (due.length) await advanceExportRevision(ctx, ownerId);
     return due.length === 24;
   },
 });
@@ -461,6 +490,7 @@ export const removeLetter = mutation({
     const letter = await ctx.db.get("letters", id);
     if (!letter || letter.ownerId !== ownerId) return;
     await ctx.db.delete("letters", id);
+    await advanceExportRevision(ctx, ownerId);
     await ctx.db.insert("entryErasures", {
       ownerId,
       entryId: `letter:${id}`,

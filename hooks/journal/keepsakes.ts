@@ -6,29 +6,6 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { KeepsakePage } from "./context";
 
-async function readPages<T>(
-  read: (paginationOpts: {
-    cursor: string | null;
-    numItems: number;
-  }) => Promise<{
-    page: T[];
-    isDone: boolean;
-    continueCursor: string;
-  }>,
-  check: () => void,
-) {
-  const result: T[] = [];
-  let cursor: string | null = null;
-  for (;;) {
-    check();
-    const batch = await read({ cursor, numItems: 50 });
-    check();
-    result.push(...batch.page);
-    if (batch.isDone) return result;
-    cursor = batch.continueCursor;
-  }
-}
-
 export function useKeepsakes(
   expectedOwnerId: string,
   online: boolean,
@@ -137,27 +114,6 @@ export function useKeepsakes(
         expectedOwnerId,
         id: id as Id<"letters">,
       });
-    },
-    async exportKeepsakes() {
-      const [bookmarks, letters] = await Promise.all([
-        readPages(
-          (paginationOpts) =>
-            client.query(api.journal.bookmarks, {
-              expectedOwnerId,
-              paginationOpts,
-            }),
-          requireConnection,
-        ),
-        readPages(
-          (paginationOpts) =>
-            client.query(api.journal.letters, {
-              expectedOwnerId,
-              paginationOpts,
-            }),
-          requireConnection,
-        ),
-      ]);
-      return { bookmarks, letters };
     },
   };
 }
