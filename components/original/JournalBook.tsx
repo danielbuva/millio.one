@@ -15,7 +15,7 @@ import type { EntryKind } from "@/convex/model";
 import { afterPaint } from "./after-paint";
 import { Archive, type ArchiveView } from "./features/Archive";
 import { Insights } from "./features/Insights";
-import { Letters, type LetterDraft } from "./features/Letters";
+import { Letters, type LetterDesk } from "./features/Letters";
 import { Retrospective, type ReviewSelection } from "./features/Retrospective";
 import { slideBetween } from "./navigation";
 import { turnJournalPage } from "./turn-journal-page";
@@ -120,7 +120,7 @@ export function JournalBook() {
   const archiveView = useRef<ArchiveView | null>(null);
   const [review, setReview] = useState<ReviewSelection>({ cursor: 0 });
   const entryOrigin = useRef("journey");
-  const [letterDraft, setLetterDraft] = useState<LetterDraft | null>(null);
+  const [letterDesk, setLetterDesk] = useState<LetterDesk>({});
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
   const reflectionOrigin = useRef<string | null>(null);
@@ -340,12 +340,8 @@ export function JournalBook() {
       return (
         <Letters
           now={now ?? new Date()}
-          draft={letterDraft}
-          onDraft={(next) =>
-            setLetterDraft((current) =>
-              next === null && current !== letterDraft ? current : next,
-            )
-          }
+          desk={letterDesk}
+          update={setLetterDesk}
           onBack={() => go("journey")}
         />
       );

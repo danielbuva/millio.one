@@ -8,9 +8,41 @@ import { JournalNav } from "../JournalHome";
 import { PageWrapper } from "../Layout";
 import "./letters.css";
 
-export interface LetterDraft {
+interface LetterDraft {
   body: string;
   date: string;
+}
+
+// Keep the pending operation in the book across page changes.
+export interface LetterDesk {
+  draft?: LetterDraft;
+  busy?: boolean;
+  message?: number | "deleted";
+  error?: string;
+}
+
+export async function sealLetter(
+  { draft, busy }: LetterDesk,
+  update: (state: LetterDesk) => void,
+  send: (body: string, opensAt: number) => Promise<void>,
+) {
+  if (busy || !draft?.body.trim()) return;
+  const opensAt = new Date(`${draft.date}T00:00:00`).getTime();
+  if (!Number.isFinite(opensAt) || opensAt <= Date.now()) {
+    update({ draft, error: "choose a day after today." });
+    return;
+  }
+  update({ draft, busy: true });
+  try {
+    await send(draft.body, opensAt);
+    update({ message: opensAt });
+  } catch {
+    update({
+      draft,
+      error:
+        "your letter couldn’t be sealed. check your connection or storage and try again.",
+    });
+  }
 }
 
 function afterDays(now: Date, days: number) {
@@ -50,61 +82,32 @@ function Envelope({ open }: { open: boolean }) {
 
 export function Letters({
   now,
-  draft,
-  onDraft,
+  desk,
+  update,
   onBack,
 }: {
   now: Date;
-  draft: LetterDraft | null;
-  onDraft: (draft: LetterDraft | null) => void;
+  desk: LetterDesk;
+  update: (state: LetterDesk) => void;
   onBack: () => void;
 }) {
   const journal = useJournal();
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<number | "deleted" | null>(null);
-  const [error, setError] = useState("");
+  const { draft, busy, message, error } = desk;
   const [deleting, setDeleting] = useState<string | null>(null);
   const offline = journal.mode === "private" && journal.status === "offline";
   const first = !journal.keepsakesLoading && journal.letters.length === 0;
-  const [writing, setWriting] = useState(Boolean(draft));
+  const [closed, setClosed] = useState(false);
   const letter = draft ?? { body: "", date: afterDays(now, 7) };
-
-  async function seal() {
-    if (busy || !letter.body.trim()) return;
-    setError("");
-    const opensAt = new Date(`${letter.date}T00:00:00`).getTime();
-    if (!Number.isFinite(opensAt) || opensAt <= Date.now()) {
-      setError("choose a day after today.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await journal.sendLetter(letter.body, opensAt);
-      onDraft(null);
-      setWriting(false);
-      setMessage(opensAt);
-    } catch {
-      setError(
-        "your letter couldn’t be sealed. check your connection or storage and try again.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function remove(id: string) {
     if (busy) return;
-    setBusy(true);
-    setError("");
-    setMessage(null);
+    update({ draft, busy: true });
     try {
       await journal.removeLetter(id);
       setDeleting(null);
-      setMessage("deleted");
+      update({ draft, message: "deleted" });
     } catch {
-      setError("couldn’t delete that letter. try again.");
-    } finally {
-      setBusy(false);
+      update({ draft, error: "couldn’t delete that letter. try again." });
     }
   }
 
@@ -136,11 +139,11 @@ export function Letters({
         {journal.keepsakesLoading && !offline && (
           <p role="status">opening letters…</p>
         )}
-        {first || writing ? (
+        {first || (draft && !closed) ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void seal();
+              if (!offline) void sealLetter(desk, update, journal.sendLetter);
             }}
           >
             <label htmlFor="letter-body">
@@ -155,8 +158,10 @@ export function Letters({
               required
               disabled={busy}
               onChange={(event) => {
-                setWriting(true);
-                onDraft({ ...letter, body: event.currentTarget.value });
+                setClosed(false);
+                update({
+                  draft: { ...letter, body: event.currentTarget.value },
+                });
               }}
             />
             <label className="letter-date">
@@ -169,8 +174,10 @@ export function Letters({
                 required
                 disabled={busy}
                 onChange={(event) => {
-                  setWriting(true);
-                  onDraft({ ...letter, date: event.currentTarget.value });
+                  setClosed(false);
+                  update({
+                    draft: { ...letter, date: event.currentTarget.value },
+                  });
                 }}
               />
             </label>
@@ -185,7 +192,7 @@ export function Letters({
                   type="button"
                   className="original-plain-button"
                   disabled={busy}
-                  onClick={() => setWriting(false)}
+                  onClick={() => setClosed(true)}
                 >
                   close
                 </button>
@@ -205,9 +212,8 @@ export function Letters({
             className="letter-action"
             disabled={busy}
             onClick={() => {
-              setMessage(null);
-              setError("");
-              setWriting(true);
+              update({ draft: letter });
+              setClosed(false);
             }}
           >
             {draft?.body ? "continue writing" : "write a letter"}
