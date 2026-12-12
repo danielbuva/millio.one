@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkContent } from "@/convex/journalRules";
 import type { EntryContent, JournalEntry } from "@/convex/model";
 import { summarize } from "@/components/original/features/insights-data";
-import {
-  shelfNeighbour,
-  slideBetween,
-} from "@/components/original/features/shelf";
+import { slideBetween } from "@/components/original/navigation";
 
 const base: EntryContent = {
   kind: "note",
@@ -16,21 +13,20 @@ const base: EntryContent = {
   answers: [],
 };
 
-describe("vertical shelf", () => {
-  it("wraps down from any journal page and back to where the reader was", () => {
-    expect(shelfNeighbour("mood", "down", "mood")).toBe("write");
-    expect(shelfNeighbour("write", "down", "mood")).toBe("sit");
-    expect(shelfNeighbour("insights", "down", "mood")).toBe("mood");
-    expect(shelfNeighbour("write", "up", "journey")).toBe("journey");
-    expect(shelfNeighbour("home", "up", "home")).toBe("insights");
+describe("vertical transitions", () => {
+  it.each([
+    ["home", "write"],
+    ["mood", "insights"],
+    ["sit", "mood"],
+  ])("slides up from %s to %s and down on return", (from, to) => {
+    expect(slideBetween(from, to)).toBe("up");
+    expect(slideBetween(to, from)).toBe("down");
   });
-  it("slides the way the reader turned", () => {
-    expect(slideBetween("home", "write")).toBe("down");
-    expect(slideBetween("insights", "home")).toBe("down");
-    expect(slideBetween("write", "journey")).toBe("up");
-    expect(slideBetween("home", "insights")).toBe("up");
+
+  it("leaves unrelated routes alone", () => {
     expect(slideBetween("home", "mood")).toBeNull();
-    expect(slideBetween("write", "entry/x")).toBeNull();
+    expect(slideBetween("write", "sit")).toBeNull();
+    expect(slideBetween("journey", "insights")).toBeNull();
   });
 });
 

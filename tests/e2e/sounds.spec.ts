@@ -3,7 +3,7 @@ import { choice, turn } from "./ritual";
 
 const audioPath = /\/original\/[^/]+\.(mp3|wav)$/;
 
-test("unmuting warms the four turns and each gesture plays one recording at the original level", async ({
+test("unmuting plays one recording per horizontal turn and keeps vertical slides silent", async ({
   page,
   context,
   browserName,
@@ -85,6 +85,15 @@ test("unmuting warms the four turns and each gesture plays one recording at the 
       .poll(() => page.evaluate(() => window.recordedPageTurns.length))
       .toBe(i + 1);
   }
+  // Vertical transitions stay silent even when page-turn audio is enabled.
+  await page.getByRole("link", { name: /write freely/ }).click();
+  await page.getByRole("button", { name: "return home" }).click();
+  await page.getByRole("link", { name: "mood", exact: true }).click();
+  await page.getByRole("link", { name: /open insights/ }).click();
+  await page.getByRole("button", { name: "return to mood" }).click();
+  await page.getByRole("button", { name: "sit.", exact: true }).click();
+  await page.getByRole("button", { name: "return to mood" }).click();
+  await page.getByRole("link", { name: "home", exact: true }).click();
   expect(await page.evaluate(() => window.recordedPageTurns)).toEqual(
     files.map((file) => ({ file, volume: 0.3 })),
   );

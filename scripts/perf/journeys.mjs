@@ -395,20 +395,27 @@ async function demoJourney(browser, profile) {
   }
 }
 
-// Exercise a full vertical loop from the journey, including the return page.
+// Measure the three contextual slides from home and mood.
 async function shelfJourney(browser, profile) {
   const { context, page } = await open(browser, profile);
   try {
-    await page.goto(`${base}/demo#journey`);
-    await page.waitForFunction(overviewIs("journey"));
+    await page.goto(`${base}/demo#home`);
+    await hydratedAt(page, ".home-date");
     const turns = {};
-    for (const name of ["write", "sit", "insights", "journey"]) {
+    for (const [name, selector, back] of [
+      ["write", 'a[href="#write"]', "down"],
+      ["insights", 'a[href="#insights"]', "down"],
+      ["sit", ".sit-button", "up"],
+    ]) {
+      if (name === "insights") await page.locator('a[href="#mood"]').click();
       turns[name] = await interaction(
         page,
-        () => page.locator('button[data-page-turn="down"]').click(),
-        overviewIs(name),
+        () => page.locator(selector).click(),
+        headingIs(`${name}.`),
       );
       if (turns[name] === null) throw new Error(`Could not measure turn to ${name}`);
+      await page.locator(`button[data-page-turn="${back}"]`).click();
+      await page.waitForFunction(overviewIs(name === "write" ? "home" : "mood"));
     }
     return turns;
   } finally {

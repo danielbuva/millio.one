@@ -54,3 +54,19 @@ export function verticalDirection(event: KeyboardEvent): PageDirection | null {
   if (event.key === "ArrowDown") return "down";
   return null;
 }
+
+// Each pair lists the page we leave and the page that slides upwards.
+// Returning through an arrow, a link or browser history reverses the motion.
+const upwardSlides = [
+  ["home", "write"],
+  ["mood", "insights"],
+  ["sit", "mood"],
+] as const;
+
+export function slideBetween(from: string, to: string): "up" | "down" | null {
+  for (const [start, end] of upwardSlides) {
+    if (from === start && to === end) return "up";
+    if (from === end && to === start) return "down";
+  }
+  return null;
+}

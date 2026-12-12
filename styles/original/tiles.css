@@ -77,3 +77,13 @@
 .check-in-tile .begin:hover {
   transform: scale(1.05);
 }
+
+.home-date a {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.home-date a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

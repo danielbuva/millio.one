@@ -158,7 +158,7 @@ interface PageWrapperProps {
   onPageDown?: () => void;
   upLabel?: string;
   downLabel?: string;
-  hideUp?: boolean;
+  hideVerticalArrows?: boolean;
   disabledVertical?: boolean;
 }
 
@@ -178,7 +178,7 @@ export function PageWrapper({
   onPageDown,
   upLabel = "turn page up",
   downLabel = "turn page down",
-  hideUp,
+  hideVerticalArrows,
   disabledVertical,
 }: PageWrapperProps) {
   const { playTurn, direction, animate } = useMillioPreferences();
@@ -207,7 +207,7 @@ export function PageWrapper({
     const action = actions[side];
     setTurnError(false);
     animate(side);
-    playTurn();
+    if (side === "left" || side === "right") playTurn();
     turning.current = true;
     Promise.resolve()
       .then(() => action?.())
@@ -231,7 +231,7 @@ export function PageWrapper({
 
   function verticalArrow(side: "up" | "down") {
     const handler = side === "up" ? onPageUp : onPageDown;
-    if (!handler || (side === "up" && hideUp)) return null;
+    if (!handler || hideVerticalArrows) return null;
     return (
       <button
         type="button"

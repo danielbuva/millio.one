@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useJournal } from "@/hooks/journal/context";
 import { PageWrapper } from "../Layout";
-import { FeatureNav } from "./FeatureNav";
+import { JournalNav } from "../JournalHome";
 import { summarize, windowDays } from "./insights-data";
 import "./features.css";
 
@@ -92,15 +92,7 @@ function MoodLine({
   );
 }
 
-export function Insights({
-  onUp,
-  onDown,
-  now,
-}: {
-  onUp: () => void;
-  onDown: () => void;
-  now: Date;
-}) {
+export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
   const journal = useJournal();
   const data = useMemo(
     () => summarize(journal.entries, journal.moods, now),
@@ -141,7 +133,7 @@ export function Insights({
     <PageWrapper
       hideLeft
       hideRight
-      onPageUp={onUp}
+      downLabel="return to mood"
       onPageDown={onDown}
       scrollLayout={{
         label: "insights",
@@ -152,7 +144,7 @@ export function Insights({
             <div className="divider" />
           </>
         ),
-        footer: <FeatureNav page="insights" />,
+        footer: <JournalNav />,
       }}
     >
       {loading ? (

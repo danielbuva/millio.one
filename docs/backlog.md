@@ -6,7 +6,7 @@ The restored preview includes the original page-turn layout and sounds, guided m
 
 ## Vertical pages
 
-The demo and private journal share free writing, a sitting timer and 30-day insights. Turning down from home, mood or journey opens the same three pages and returns to the starting point. Notes and sitting sessions appear in journey alongside the guided entries. The [performance notes](performance/techniques.md) cover startup, playback and page turns.
+The demo and private journal share free writing, a sitting timer and 30-day insights. The date on home opens write. On mood, the average score opens insights and the sit button opens the timer. Notes and sitting sessions appear in journey alongside the guided entries. The [performance notes](performance/techniques.md) cover startup, playback and page turns.
 
 ## Portfolio release
 

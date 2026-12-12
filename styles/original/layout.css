@@ -220,18 +220,18 @@ button.page-arrow-vertical:disabled {
 }
 @keyframes page-slide-down {
   from {
-    transform: translateY(14vh);
+    transform: translateY(-14vh);
     opacity: 0;
   }
 }
 @keyframes page-slide-up {
   from {
-    transform: translateY(-14vh);
+    transform: translateY(14vh);
     opacity: 0;
   }
 }
 @media (max-width: 754px) {
-  /* Keep sync notices clear of the bottom navigation and the shelf arrow. */
+  /* Keep sync notices clear of the bottom navigation and the return arrow. */
   .journal-book:has(.down-arrow) .original-sync {
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 100px);
   }

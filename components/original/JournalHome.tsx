@@ -8,7 +8,7 @@ import "@/styles/original/mood.css";
 
 export type Overview = "home" | "mood" | "journey";
 
-export function JournalNav({ page }: { page: Overview }) {
+export function JournalNav({ page }: { page?: Overview }) {
   function link(target: Overview) {
     const active = page === target;
     return (
@@ -121,11 +121,7 @@ export function JournalHome({
   hasNightly,
   go,
   now,
-  onPageUp,
-  onPageDown,
 }: {
-  onPageUp?: () => void;
-  onPageDown?: () => void;
   name?: string;
   hasDaily: boolean;
   hasNightly: boolean;
@@ -143,10 +139,8 @@ export function JournalHome({
     <PageWrapper
       onPageLeft={() => go("journey")}
       onPageRight={() => go("mood")}
-      onPageUp={onPageUp}
-      onPageDown={onPageDown}
-      hideUp
-      downLabel="turn down to write, sit and insights"
+      onPageUp={() => go("write")}
+      hideVerticalArrows
       scrollLayout={{
         label: "daily reflections",
         footer: <JournalNav page="home" />,
@@ -157,11 +151,16 @@ export function JournalHome({
               {name ? ` ${name}` : "."}
             </h1>
             <p className="home-date">
-              {now?.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
+              {now && (
+                <a href="#write">
+                  {now.toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                  <span className="millio-sr-only">write freely</span>
+                </a>
+              )}
             </p>
             <div className="divider" />
           </>
@@ -181,11 +180,7 @@ export function MoodOverview({
   average,
   loading,
   go,
-  onPageUp,
-  onPageDown,
 }: {
-  onPageUp?: () => void;
-  onPageDown?: () => void;
   average: number | null;
   loading: boolean;
   go: (page: string) => void;
@@ -200,33 +195,33 @@ export function MoodOverview({
     <PageWrapper
       onPageLeft={() => go("home")}
       onPageRight={() => go("journey")}
-      onPageUp={onPageUp}
-      onPageDown={onPageDown}
-      hideUp
-      downLabel="turn down to write, sit and insights"
+      onPageUp={() => go("insights")}
+      onPageDown={() => go("sit")}
+      hideVerticalArrows
       scrollLayout={{
         label: "mood reflections",
         footer: <JournalNav page="mood" />,
         header: (
           <>
             <h1>{mood ? `${mood} mood.` : "mood."}</h1>
-            <div className="avg-mood">
+            <a className="avg-mood" href="#insights">
               {average === null ? (
-                <p>
+                <span>
                   {loading
                     ? "opening your mood history…"
                     : "mood trends here, but no data yet."}
-                </p>
+                </span>
               ) : (
                 <>
                   <CircleArrow up={average >= 3} />
-                  <p className="avg-mood-text">
+                  <span className="avg-mood-text">
                     {average.toFixed(Number.isInteger(average) ? 1 : 2)} average
                     mood
-                  </p>
+                  </span>
                 </>
               )}
-            </div>
+              <span className="millio-sr-only">open insights</span>
+            </a>
             <div className="divider" />
           </>
         ),
@@ -255,6 +250,9 @@ export function MoodOverview({
           <img className="tile-img" alt="" src="/original/Breathe.png" />
         </a>
       </div>
+      <button type="button" className="sit-button" onClick={() => go("sit")}>
+        sit.
+      </button>
     </PageWrapper>
   );
 }

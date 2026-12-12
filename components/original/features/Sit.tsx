@@ -8,7 +8,7 @@ import { useJournal } from "@/hooks/journal/context";
 import { useChime } from "../breathe/use-chime";
 import { durationText, entryHash } from "../journey-data";
 import { PageWrapper, useMillioPreferences } from "../Layout";
-import { FeatureNav } from "./FeatureNav";
+import { JournalNav } from "../JournalHome";
 import "./features.css";
 
 export const sitMinutes = [1, 3, 5, 10, 15, 20] as const;
@@ -36,14 +36,13 @@ type WakeLock = { release(): Promise<void> };
 
 interface Props {
   onUp: () => void;
-  onDown: () => void;
   registerWriter: (
     writer: Pick<DraftWriter, "needsFlush" | "flush">,
   ) => () => void;
   initialMinutes?: number;
 }
 
-export function Sit({ onUp, onDown, initialMinutes, registerWriter }: Props) {
+export function Sit({ onUp, initialMinutes, registerWriter }: Props) {
   // Keep countdown renders below PageWrapper and its keyboard listener.
   const [phase, setPhase] = useState<Phase>("ready");
   const running = phase === "running";
@@ -53,7 +52,7 @@ export function Sit({ onUp, onDown, initialMinutes, registerWriter }: Props) {
       hideLeft
       hideRight
       onPageUp={onUp}
-      onPageDown={onDown}
+      upLabel="return to mood"
       disabledVertical={running}
       scrollLayout={{
         label: "meditation timer",
@@ -70,7 +69,7 @@ export function Sit({ onUp, onDown, initialMinutes, registerWriter }: Props) {
             <div className="divider" />
           </>
         ),
-        footer: <FeatureNav page="sit" />,
+        footer: <JournalNav />,
       }}
     >
       <SitTimer

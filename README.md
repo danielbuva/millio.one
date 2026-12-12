@@ -19,7 +19,7 @@ pnpm dev
 
 Open [the local landing page](http://localhost:3000). The eye appears first, then the right arrow fades in and opens sign-in. Choose “demo user” there or go [directly to the demo](http://localhost:3000/demo). Use the page arrows or the Left and Right keys when focus is outside an interactive control. The bottom links move between home, mood and journey.
 
-From any of those three pages, use the down arrow to open **write**, **sit**, and **insights** in order. One more turn returns to the page you left. The up arrow reverses the sequence. Up and Down also work on the keyboard, leaving the cursor and scrolling alone when you’re typing or reading a long page.
+Select the date on **home** to slide **write** up. On **mood**, select the average mood score to slide **insights** up or the **sit.** button below the tiles to slide **sit** down. Use the opposite arrow to return. These vertical transitions are silent. The Up and Down keys follow the same paths when you’re outside an interactive control or scroll pane.
 
 - **Write** saves a draft as you type. Turn right to keep the page, then open it in journey to read or edit it.
 - **Sit** offers a timer from 1 to 20 minutes. Pause to finish early or let the closing bowl sound when time runs out. The journal keeps the time you sat.

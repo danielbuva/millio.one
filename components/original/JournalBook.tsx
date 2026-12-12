@@ -13,7 +13,7 @@ import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
 import { afterPaint } from "./after-paint";
 import { Insights } from "./features/Insights";
-import { shelfLevel, shelfNeighbour, slideBetween } from "./features/shelf";
+import { slideBetween } from "./navigation";
 import { Sit } from "./features/Sit";
 import { Write } from "./features/Write";
 import UserMenu from "./icons/UserMenu";
@@ -64,25 +64,6 @@ function go(next: string) {
   if (getPage() !== next) window.location.hash = next;
 }
 
-// Remember which journal page the shelf returns to across reloads and
-// browser history within this tab.
-const originKey = "millio-shelf-origin";
-function readOrigin() {
-  try {
-    const value = sessionStorage.getItem(originKey);
-    return value && shelfLevel(value) === 0 ? value : "home";
-  } catch {
-    return "home";
-  }
-}
-function storeOrigin(page: string) {
-  try {
-    sessionStorage.setItem(originKey, page);
-  } catch {
-    /* Still remembered for this page view. */
-  }
-}
-
 function entryIdFromPage(page: string) {
   if (!page.startsWith("entry/") && !page.startsWith("edit/")) return null;
   try {
@@ -104,8 +85,6 @@ export function JournalBook() {
   const [pace, setPace] = useState<number>();
   const [page, setPage] = useState("home");
   const [slide, setSlide] = useState<"up" | "down" | null>(null);
-  // The journal page to return to when the shelf wraps around.
-  const journalPage = useRef("home");
   const book = useRef<HTMLDivElement>(null);
   const [turnFailed, setTurnFailed] = useState(false);
   useEffect(() => {
@@ -146,7 +125,6 @@ export function JournalBook() {
     let acceptedUrl = window.location.href.split("#")[0];
     let acceptedPage = getPage();
     let request = 0;
-    journalPage.current = readOrigin();
 
     async function acceptPage() {
       const navigation = ++request;
@@ -196,13 +174,6 @@ export function JournalBook() {
       ) {
         profileOrigin.current = acceptedPage;
       }
-      if (shelfLevel(nextPage) === 0) {
-        journalPage.current = nextPage;
-        storeOrigin(nextPage);
-      } else if (shelfLevel(acceptedPage) === 0) {
-        journalPage.current = acceptedPage;
-        storeOrigin(acceptedPage);
-      }
       const direction = slideBetween(acceptedPage, nextPage);
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
@@ -248,7 +219,7 @@ export function JournalBook() {
     if (previousPage.current !== page) {
       previousPage.current = page;
       window.scrollTo(0, 0);
-      // After a vertical turn, a long shelf page takes keyboard focus so the
+      // After a vertical turn, a long page takes keyboard focus so the
       // arrow keys scroll it. Short pages keep focus on the document, where
       // Up and Down continue to turn.
       if (slide) {
@@ -273,14 +244,8 @@ export function JournalBook() {
   const kind = reflectionFor(page);
   const edit = page.startsWith("edit/") ? (draft ?? historical) : undefined;
 
-  const vertical = (from: string) => ({
-    onPageUp: () => go(shelfNeighbour(from, "up", journalPage.current)),
-    onPageDown: () => go(shelfNeighbour(from, "down", journalPage.current)),
-  });
-
   function screen() {
     if (page === "write") {
-      const { onPageUp, onPageDown } = vertical("write");
       const unfinished = journal.drafts.some(
         (entry) => entry.kind === "note" && entry.version === 0,
       );
@@ -291,33 +256,23 @@ export function JournalBook() {
         <Write
           key="write"
           registerWriter={registerWriter}
-          onUp={onPageUp}
-          onDown={onPageDown}
+          onDown={() => go("home")}
         />
       );
     }
     if (page === "sit") {
-      const { onPageUp, onPageDown } = vertical("sit");
-      return (
-        <Sit
-          onUp={onPageUp}
-          onDown={onPageDown}
-          registerWriter={registerWriter}
-        />
-      );
+      return <Sit onUp={() => go("mood")} registerWriter={registerWriter} />;
     }
     if (page === "insights") {
-      const { onPageUp, onPageDown } = vertical("insights");
       return journal.loading && journal.entries.length === 0 ? (
         <LoadingPage />
       ) : (
-        <Insights onUp={onPageUp} onDown={onPageDown} now={now ?? new Date()} />
+        <Insights onDown={() => go("mood")} now={now ?? new Date()} />
       );
     }
     if (page === "home") {
       return (
         <JournalHome
-          {...vertical("home")}
           name={demo ? undefined : owner?.displayName}
           now={now}
           go={go}
@@ -329,7 +284,6 @@ export function JournalBook() {
     if (page === "mood") {
       return (
         <MoodOverview
-          {...vertical("mood")}
           average={journal.lifetimeMood?.mean ?? null}
           loading={journal.lifetimeMood === undefined}
           go={go}
@@ -337,14 +291,7 @@ export function JournalBook() {
       );
     }
     if (page === "journey")
-      return (
-        <Journey
-          {...vertical("journey")}
-          journal={journal}
-          go={go}
-          now={now ?? new Date(0)}
-        />
-      );
+      return <Journey journal={journal} go={go} now={now ?? new Date(0)} />;
     if (page === "you")
       return (
         <You
@@ -465,15 +412,12 @@ export function JournalBook() {
   return (
     <div className="journal-book" ref={book}>
       {showPerson && <UserMenu href="#you" />}
-      {shelfLevel(page) === null ? (
-        screen()
-      ) : (
-        <div
-          key={page}
-          className={`vertical-page${slide ? ` slide-${slide}` : ""}`}
-        >
+      {slide ? (
+        <div key={page} className={`vertical-page slide-${slide}`}>
           {screen()}
         </div>
+      ) : (
+        screen()
       )}
       {(turnFailed || showSync) && (
         <div className="original-sync">

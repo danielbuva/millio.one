@@ -6,7 +6,7 @@ Each entry records the technique, the measurement before and after, trade-offs a
 
 ### Vertical pages and the combined journal (2026-12-11)
 
-The three vertical pages ship with the journal. Deferring them made the first turn compete with other idle downloads. The `demo.shelf` journey turns down from journey through write, sit and insights and checks that the last turn returns to journey. It measures the first frame after the destination appears, before the slide animation finishes. The entry and mood probes also wait for the destination content, since the URL can change while the previous page is still visible.
+The three vertical pages ship with the journal. Deferring them made the first turn compete with other idle downloads. The `demo.shelf` journey opens write from the home date, then insights and sit from mood. It measures the first frame after each destination appears, before the slide animation finishes. The measurements below predate that change and follow the original vertical loop. The entry and mood probes also wait for the destination content, since the URL can change while the previous page is still visible.
 
 Five fresh Chromium contexts per profile on the same Mac, production demo, service workers blocked. Values are median / p90 in milliseconds. With five samples p90 equals the slowest run. Reproduce with `node scripts/perf/journeys.mjs --runs 5 --only demo.cold,demo.shelf` against a production server on port 4317.
 

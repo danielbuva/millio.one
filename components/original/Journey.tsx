@@ -121,11 +121,7 @@ export function Journey({
   journal,
   go,
   now,
-  onPageUp,
-  onPageDown,
 }: {
-  onPageUp?: () => void;
-  onPageDown?: () => void;
   journal: Journal;
   go: (page: string) => void;
   now: Date;
@@ -142,10 +138,6 @@ export function Journey({
     <PageWrapper
       onPageLeft={() => go("mood")}
       onPageRight={() => go("home")}
-      onPageUp={onPageUp}
-      onPageDown={onPageDown}
-      hideUp
-      downLabel="turn down to write, sit and insights"
       scrollLayout={{
         label: "journal entries",
         header: (

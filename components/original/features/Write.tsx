@@ -7,7 +7,7 @@ import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
 import { entryHash } from "../journey-data";
 import { NavBar, PageWrapper } from "../Layout";
-import { FeatureNav } from "./FeatureNav";
+import { JournalNav } from "../JournalHome";
 import "./features.css";
 
 const limit = 20_000;
@@ -31,7 +31,6 @@ interface Props {
   /** An existing page to edit. Without it, an unfinished page or a blank one opens. */
   entry?: JournalEntry;
   registerWriter: (writer: DraftWriter) => () => void;
-  onUp?: () => void;
   onDown?: () => void;
   /** Editing only: return to the entry. */
   onExit?: () => void;
@@ -41,7 +40,6 @@ interface Props {
 export function Write({
   entry: restored,
   registerWriter,
-  onUp,
   onDown,
   onExit,
   onSaved,
@@ -133,7 +131,7 @@ export function Write({
       disabledRight={busy || empty || length > limit || conflict}
       rightLabel={editing ? "save this page" : "keep this page"}
       leftLabel="go back"
-      onPageUp={editing ? undefined : () => leave(onUp)}
+      downLabel="return home"
       onPageDown={editing ? undefined : () => leave(onDown)}
       disabledVertical={busy}
       scrollLayout={{
@@ -158,7 +156,7 @@ export function Write({
             }
           />
         ) : (
-          <FeatureNav page="write" />
+          <JournalNav />
         ),
       }}
     >
