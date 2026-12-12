@@ -1,19 +1,66 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 import { dayWindow, inWindow, moodWindow } from "@/lib/journal/calendar";
 import { demoEntries } from "@/lib/journal/demo";
-import { readDemoSession, type DemoState } from "@/lib/journal/demo-session";
+import {
+  draftKey,
+  readDemoSession,
+  sessionKey,
+  writeDemoSession,
+  type DemoState,
+} from "@/lib/journal/demo-session";
 import { validLetter } from "@/lib/journal/letters";
 import { validContent } from "@/lib/journal/content";
 import { contentOf, matches, matchesSavedDraft } from "@/lib/journal/queue";
 import { type Journal, JournalContext } from "./context";
 
-const key = "millio.demo.tab.v1";
 const blank: DemoState = { entries: [], drafts: [] };
+const noBookmarks: string[] = [];
+const noConflicts: Journal["conflicts"] = [];
 
 const showDemoMoods = () => {};
+
+function replace(rows: JournalEntry[], entry: JournalEntry) {
+  return [entry, ...rows.filter((e) => e.entryId !== entry.entryId)];
+}
+
+function overview(
+  entries: JournalEntry[],
+  today: ReturnType<typeof dayWindow>,
+) {
+  const { from, to } = moodWindow(new Date(today.to - 1));
+  const moods: Journal["moods"] = [];
+  let count = 0;
+  let sum = 0;
+  let hasDailyToday = false;
+  let hasNightlyToday = false;
+  for (const entry of entries) {
+    hasDailyToday ||= inWindow(entry, "daily", today);
+    hasNightlyToday ||= inWindow(entry, "nightly", today);
+    if (entry.mood === undefined) continue;
+    count++;
+    sum += entry.mood - 1;
+    const { entryId, timeZone, occurredAt, mood } = entry;
+    if (occurredAt >= from && occurredAt < to)
+      moods.push({ entryId, timeZone, occurredAt, mood });
+  }
+  moods.sort((a, b) => a.occurredAt - b.occurredAt);
+  return {
+    hasDailyToday,
+    hasNightlyToday,
+    lifetimeMood: { count, mean: count ? sum / count : null },
+    moods,
+  };
+}
 
 export function DemoJournalProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(blank);
@@ -29,16 +76,21 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let saved: string | null = null;
+    let pending: string | null = null;
     try {
-      saved = sessionStorage.getItem(key);
-      current.current =
-        saved === null
-          ? { entries: demoEntries(new Date()), drafts: [] }
-          : readDemoSession(saved);
-      if (saved === null)
-        sessionStorage.setItem(key, JSON.stringify(current.current));
+      saved = sessionStorage.getItem(sessionKey);
+      if (saved === null) {
+        current.current = writeDemoSession(sessionStorage, {
+          entries: demoEntries(new Date()),
+          drafts: [],
+        });
+      } else {
+        pending = sessionStorage.getItem(draftKey);
+        current.current = readDemoSession(saved, pending);
+      }
     } catch {
-      if (saved !== null) setUnreadable(saved);
+      if (saved !== null)
+        setUnreadable(pending === null ? saved : [saved, pending].join("\n"));
       else current.current = { entries: demoEntries(new Date()), drafts: [] };
       setFailed(true);
     }
@@ -46,9 +98,9 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
-  function change(next: DemoState) {
+  const change = useCallback((next: DemoState, autosave = false) => {
     try {
-      sessionStorage.setItem(key, JSON.stringify(next));
+      current.current = writeDemoSession(sessionStorage, next, autosave);
       setFailed(false);
     } catch {
       setFailed(true);
@@ -56,18 +108,33 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
         "Your browser could not save this demo. Keep this page open and free some device space.",
       );
     }
-    current.current = next;
-    setState(next);
-  }
-  function replace(rows: JournalEntry[], entry: JournalEntry) {
-    return [entry, ...rows.filter((e) => e.entryId !== entry.entryId)];
-  }
+    setState(current.current);
+  }, []);
+  const saveDraft = useCallback(
+    async (entry: JournalEntry) => {
+      change(
+        {
+          ...current.current,
+          drafts: replace(current.current.drafts, entry),
+        },
+        true,
+      );
+    },
+    [change],
+  );
   function withoutDraft(id: string) {
     return current.current.drafts.filter((d) => d.entryId !== id);
   }
-  const filtered = state.entries
-    .filter((e) => matches(e, filter.text, filter.kind))
-    .sort((a, b) => b.occurredAt - a.occurredAt);
+  const filtered = useMemo(() => {
+    const text = filter.text.trim();
+    const rows = text
+      ? state.entries.filter((e) => matches(e, text, filter.kind))
+      : filter.kind
+        ? state.entries.filter((e) => e.kind === filter.kind)
+        : [...state.entries];
+    return rows.sort((a, b) => b.occurredAt - a.occurredAt);
+  }, [state.entries, filter]);
+  const entries = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
   // Keep the demo's sealed letters in this tab, and reveal them even if the
   // journal stays open across the selected date.
   const [clock, setClock] = useState(() => Date.now());
@@ -89,11 +156,14 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [state.letters, clock]);
-  const letters = (state.letters ?? []).map(
-    ({ id, createdAt, opensAt, body }) =>
-      clock < opensAt
-        ? { id, createdAt, opensAt }
-        : { id, createdAt, opensAt, body },
+  const letters = useMemo(
+    () =>
+      (state.letters ?? []).map(({ id, createdAt, opensAt, body }) =>
+        clock < opensAt
+          ? { id, createdAt, opensAt }
+          : { id, createdAt, opensAt, body },
+      ),
+    [state.letters, clock],
   );
   const [today, setToday] = useState(() => dayWindow(new Date()));
   useEffect(() => {
@@ -108,13 +178,24 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [today.to]);
-  const { from, to } = moodWindow(new Date(today.to - 1));
-  const allMoods = state.entries.flatMap((entry) =>
-    entry.mood === undefined ? [] : [entry.mood - 1],
+  const summary = useMemo(
+    () => overview(state.entries, today),
+    [state.entries, today],
+  );
+  const focused = useMemo(
+    () => ({
+      id: focusedId,
+      entry: !ready
+        ? undefined
+        : focusedId === null
+          ? null
+          : (state.entries.find((e) => e.entryId === focusedId) ?? null),
+    }),
+    [state.entries, focusedId, ready],
   );
   const journal: Journal = {
     mode: "demo",
-    bookmarks: state.bookmarks ?? [],
+    bookmarks: state.bookmarks ?? noBookmarks,
     async setBookmark(entryId, saved) {
       const before = current.current;
       if (!before.entries.some((entry) => entry.entryId === entryId))
@@ -145,37 +226,17 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
     async exportKeepsakes() {
       return { bookmarks: state.bookmarks ?? [], letters };
     },
-    hasDailyToday: state.entries.some((e) => inWindow(e, "daily", today)),
-    hasNightlyToday: state.entries.some((e) => inWindow(e, "nightly", today)),
+    hasDailyToday: summary.hasDailyToday,
+    hasNightlyToday: summary.hasNightlyToday,
     todayLoading: !ready,
-    lifetimeMood: ready
-      ? {
-          count: allMoods.length,
-          mean: allMoods.length
-            ? allMoods.reduce((sum, n) => sum + n, 0) / allMoods.length
-            : null,
-        }
-      : undefined,
-    entries: filtered.slice(0, limit),
+    lifetimeMood: ready ? summary.lifetimeMood : undefined,
+    entries,
     drafts: state.drafts,
     loading: !ready,
     more: filtered.length > limit,
     durable: true,
-    conflicts: [],
-    moods: state.entries
-      .flatMap((e) =>
-        e.mood !== undefined && e.occurredAt >= from && e.occurredAt < to
-          ? [
-              {
-                entryId: e.entryId,
-                timeZone: e.timeZone,
-                occurredAt: e.occurredAt,
-                mood: e.mood,
-              },
-            ]
-          : [],
-      )
-      .sort((a, b) => a.occurredAt - b.occurredAt),
+    conflicts: noConflicts,
+    moods: summary.moods,
     moodsTruncated: false,
     moodsLoading: !ready,
     setMoodsVisible: showDemoMoods,
@@ -223,22 +284,12 @@ export function DemoJournalProvider({ children }: { children: ReactNode }) {
         drafts: withoutDraft(entry.entryId),
       });
     },
-    async saveDraft(entry) {
-      change({
-        ...current.current,
-        drafts: replace(current.current.drafts, entry),
-      });
-    },
+    saveDraft,
     async discardDraft(id) {
       change({ ...current.current, drafts: withoutDraft(id) });
     },
     focusEntry,
-    focused: {
-      id: focusedId,
-      entry: ready
-        ? (state.entries.find((e) => e.entryId === focusedId) ?? null)
-        : undefined,
-    },
+    focused,
     async exportEntries() {
       return [...current.current.entries];
     },

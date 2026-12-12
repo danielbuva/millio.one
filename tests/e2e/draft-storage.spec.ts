@@ -8,7 +8,7 @@ test("a failed draft write blocks navigation and keeps the active question recov
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
       if (
-        key === "millio.demo.tab.v1" &&
+        (key === "millio.demo.tab.v1" || key === "millio.demo.drafts.v1") &&
         sessionStorage.getItem("test-quota-full") === "yes"
       ) {
         throw new DOMException("Storage full", "QuotaExceededError");
