@@ -4,6 +4,15 @@ import { choice } from "./ritual";
 
 test.use({ reducedMotion: "reduce" });
 
+test("an open journal updates its greeting at local noon", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-11T19:59:00Z") });
+  await page.goto("/demo");
+  await expect(page.getByRole("link", { name: /write freely/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /good morning/ })).toBeVisible();
+  await page.clock.fastForward(61_000);
+  await expect(page.getByRole("heading", { name: /good afternoon/ })).toBeVisible();
+});
+
 test("bookmarking and removing a bookmark update the collection across reloads", async ({
   page,
 }) => {
