@@ -338,6 +338,18 @@ export const bookmarks = query({
   },
 });
 
+// The entry reader only needs one bit. Avoid fetching the whole saved
+// collection when the reader opens an entry outside the bookmarks page.
+export const bookmark = query({
+  args: { expectedOwnerId: v.string(), entryId: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { expectedOwnerId, entryId }) => {
+    const ownerId = await requireOwner(ctx, expectedOwnerId);
+    checkId(entryId);
+    return !!(await findBookmark(ctx, ownerId, entryId));
+  },
+});
+
 export const setBookmark = mutation({
   args: {
     expectedOwnerId: v.string(),

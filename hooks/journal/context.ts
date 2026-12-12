@@ -15,10 +15,14 @@ export type JournalStatus =
   | "syncing"
   | "error";
 
+export type KeepsakePage = "letters" | "bookmarks" | "entry" | null;
+export type MoodPage = "mood" | "insights" | false;
+
 export interface Journal {
   mode: "private" | "demo";
   entries: JournalEntry[];
   drafts: JournalEntry[];
+  setKeepsakesVisible?(page: KeepsakePage): void;
   bookmarks: string[];
   setBookmark(entryId: string, saved: boolean): Promise<void>;
   letters: Letter[];
@@ -35,13 +39,14 @@ export interface Journal {
   moods: MoodPoint[];
   moodsTruncated: boolean;
   moodsLoading: boolean;
-  setMoodsVisible(visible: boolean): void;
+  setMoodsVisible(page: MoodPage): void;
   conflicts: {
     operationId: string;
     mine: JournalEntry;
     current: JournalEntry | null;
   }[];
   loading: boolean;
+  loadingMore?: boolean;
   more: boolean;
   durable: boolean;
   pendingCount: number;

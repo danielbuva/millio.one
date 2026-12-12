@@ -163,6 +163,15 @@ export class JournalDevice {
   cache = (entries: JournalEntry[]) =>
     this.serial(async () => {
       if (!this.snapshot.durable) return;
+      // Loading older pages keeps the recent Convex rows intact. Compare
+      // immutable rows inside the serial queue so an intervening edit, purge
+      // or cross-tab refresh can never be skipped based on an old snapshot.
+      const previous = this.snapshot.recent;
+      if (
+        previous.length === Math.min(entries.length, 24) &&
+        previous.every((row, i) => row === entries[i])
+      )
+        return;
       const recent = entries.slice(0, 24);
       await cacheRecent(this.owner, recent);
       this.set({ recent });

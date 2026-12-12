@@ -212,11 +212,23 @@ export function resolveConflict(
   return { ...state, queue };
 }
 
+function byDate(a: JournalEntry, b: JournalEntry) {
+  return b.occurredAt - a.occurredAt || a.entryId.localeCompare(b.entryId);
+}
+
 export function overlay(
   entries: JournalEntry[],
   queue: PendingWrite[],
   keep: (entry: JournalEntry) => boolean = () => true,
 ): JournalEntry[] {
+  // Journal pages come from an owner index with one row per entry. Most
+  // arrive in order and have no pending edits to reconcile.
+  if (
+    !queue.length &&
+    entries.every((entry, i) => !i || byDate(entries[i - 1], entry) < 0)
+  ) {
+    return entries;
+  }
   const result = new Map(entries.map((entry) => [entry.entryId, entry]));
   for (const { request, mine, conflict } of queue) {
     if (conflict !== undefined) continue;
@@ -228,9 +240,7 @@ export function overlay(
         version: request.baseVersion + 1,
       });
   }
-  return [...result.values()].sort(
-    (a, b) => b.occurredAt - a.occurredAt || a.entryId.localeCompare(b.entryId),
-  );
+  return [...result.values()].sort(byDate);
 }
 
 export function matches(
@@ -239,7 +249,9 @@ export function matches(
   kind?: string,
 ): boolean {
   if (kind && entry.kind !== kind) return false;
-  const words = text.trim().toLocaleLowerCase().split(/\s+/);
+  const phrase = text.trim();
+  if (!phrase) return true;
+  const words = phrase.toLocaleLowerCase().split(/\s+/);
   const fields = [
     entry.title,
     entry.body,

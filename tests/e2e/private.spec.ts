@@ -35,6 +35,101 @@ async function signIn(page: Page, origin: string, email: string) {
   ).toBeVisible();
 }
 
+async function eraseSyntheticAccount(page: Page, origin: string) {
+  await page.goto("/account");
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(page).toHaveURL(new URL("/", origin).href);
+}
+
+test("the private journal subscribes on demand to bookmarks, letters and mood data", async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "One isolated subscription rehearsal.");
+  test.setTimeout(60_000);
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("A loopback origin is required.");
+
+  // Convex sends an Add with a udfPath for each new subscription. Capture
+  // only these fixed names, never arguments, credentials or response data.
+  let sawHistory = false;
+  const additions: string[] = [];
+  page.on("websocket", (socket) => {
+    const { hostname, pathname } = new URL(socket.url());
+    if (
+      !["127.0.0.1", "localhost", "[::1]"].includes(hostname) ||
+      !pathname.endsWith("/sync")
+    )
+      return;
+    socket.on("framesent", ({ payload }) => {
+      if (
+        typeof payload !== "string" ||
+        !payload.includes('"type":"ModifyQuerySet"')
+      )
+        return;
+      const names =
+        /"udfPath":"(journal:(?:list|bookmarks?|letters|moods)|moodStats:lifetime)"/g;
+      for (const [, name] of payload.matchAll(names)) {
+        if (name === "journal:list") sawHistory = true;
+        else additions.push(name);
+      }
+    });
+  });
+
+  await signIn(page, baseURL, `subscriptions-${randomUUID()}@example.invalid`);
+  try {
+    // Confirm the observer is live before asserting the zero-query budget.
+    await expect.poll(() => sawHistory).toBe(true);
+    expect(additions).toEqual([]);
+    await page.getByRole("link", { name: /write freely/ }).click();
+    await page
+      .getByRole("textbox", { name: "write freely" })
+      .fill("A local page.");
+    await forward(page);
+    const read = page.getByRole("link", { name: "read it in your journey" });
+    await expect(read).toBeVisible();
+    expect(additions).toEqual([]);
+
+    await read.click();
+    const bookmark = page.getByRole("button", { name: "bookmark entry" });
+    await bookmark.click();
+    await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "go back" }).click();
+    const saved = page.getByRole("link", { name: "bookmarks", exact: true });
+    await expect(saved).toBeVisible();
+    expect(additions.splice(0)).toEqual(["journal:bookmark"]);
+
+    await saved.click();
+    const results = page.getByRole("region", { name: "bookmarks results" });
+    const savedPage = results.locator('a[href^="#entry/"]');
+    await savedPage.click();
+    await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "go back" }).click();
+    await expect(savedPage).toBeVisible();
+    // Reading from the collection should reuse its live bookmark data.
+    expect(additions.splice(0)).toEqual(["journal:bookmarks"]);
+    await page.getByRole("button", { name: "return to journey" }).click();
+    await page.getByRole("link", { name: "letters", exact: true }).click();
+    await expect(page.getByLabel(/letter to your future self/)).toBeVisible();
+    expect(additions.splice(0)).toEqual(["journal:letters"]);
+
+    await page.getByRole("link", { name: "mood", exact: true }).click();
+    const insights = page.getByRole("link", { name: /open insights/ });
+    await expect(insights).toContainText("no data yet.");
+    expect(additions.splice(0)).toEqual(["moodStats:lifetime"]);
+    await insights.click();
+    await expect(page.getByText(/no mood check-ins yet/)).toBeVisible();
+    expect(additions).toEqual(["journal:moods"]);
+  } finally {
+    await eraseSyntheticAccount(page, baseURL);
+  }
+});
+
 test("verified email, offline sync, concurrent edits, export, logout, recovery and deletion", async ({
   browser,
   browserName,
@@ -205,13 +300,7 @@ test("a signed-in writer can keep a page and a short sit and revisit both", asyn
   await expect(
     page.getByRole("link").filter({ hasText: "A small boat." }),
   ).toBeVisible();
-  await page.goto("/account");
-  await page.getByRole("button", { name: /Delete my account/ }).click();
-  await page.getByLabel(/Type DELETE/).fill("DELETE");
-  await page
-    .getByRole("button", { name: "Permanently delete account" })
-    .click();
-  await expect(page).toHaveURL(new URL("/", baseURL).href);
+  await eraseSyntheticAccount(page, baseURL);
 });
 
 test("a verified owner can end a session and erase the online account when device cleanup is denied", async ({

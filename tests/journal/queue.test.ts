@@ -128,3 +128,28 @@ it("removes a renamed item that no longer matches the active search", () => {
     ),
   ).toEqual([]);
 });
+
+it("reuses date-ordered history without pending edits and still sorts ties and searches", () => {
+  const ordered = [
+    { ...entry, occurredAt: 3, entryId: "a" },
+    { ...entry, occurredAt: 3, entryId: "b" },
+    { ...other, occurredAt: 1, entryId: "c" },
+  ];
+  expect(overlay(ordered, [])).toBe(ordered);
+  expect(overlay([...ordered].reverse(), [])).toEqual(ordered);
+  const removed = overlay(ordered, [pendingWrite(ordered[0], "delete")]);
+  expect(removed).toEqual(ordered.slice(1));
+  expect(ordered).toHaveLength(3);
+});
+
+it("does not scan the body or answers for an empty search", () => {
+  const row = {
+    ...entry,
+    get body(): string {
+      throw new Error("unexpected search");
+    },
+  };
+  expect(matches(row, "", "daily")).toBe(true);
+  expect(matches(row, "   ")).toBe(true);
+  expect(matches(row, "", "mood")).toBe(false);
+});

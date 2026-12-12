@@ -4,6 +4,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -148,6 +149,7 @@ export function JournalBook() {
           if (request !== navigation || window.location.href !== targetUrl)
             return;
           window.history.replaceState(window.history.state, "", acceptedUrl);
+          setNow(new Date());
           setTurnFailed(true);
           return;
         }
@@ -199,6 +201,7 @@ export function JournalBook() {
       acceptedPage = nextPage;
       // React.lazy can still suspend on its first render of a warm module.
       function turn() {
+        setNow(new Date());
         setSlide(direction);
         setPage(nextPage);
       }
@@ -213,26 +216,72 @@ export function JournalBook() {
     };
   }, []);
   const entryId = entryIdFromPage(page);
-  const { focusEntry, setMoodsVisible } = journal;
+  const { focusEntry, setMoodsVisible, setKeepsakesVisible } = journal;
   const previousPage = useRef(page);
+  const lastEntryAt =
+    page === "home" ? journal.entries[0]?.occurredAt : undefined;
   useEffect(() => {
+    // The reader and journey compare dates across time zones. Refresh at
+    // quarter-hour boundaries for offset zones. Only the live graph needs
+    // a continuously advancing time axis.
+    if (!now) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     function update() {
-      setNow(new Date());
+      clearTimeout(timer);
+      if (!document.hidden) setNow(new Date());
     }
-    update();
-    const timer = setInterval(update, 30_000);
+    function visible() {
+      if (document.hidden) clearTimeout(timer);
+      else update();
+    }
+    if (!document.hidden) {
+      const time = now.getTime();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      let wake = next.getTime();
+      if (page === "insights") wake = time + 30_000;
+      if (page === "journey" || page.startsWith("entry/"))
+        wake = time + 900_000 - (time % 900_000);
+      if (page === "home") {
+        for (const hour of [12, 17]) {
+          const boundary = new Date(now).setHours(hour, 0, 0, 0);
+          if (boundary > time) wake = Math.min(wake, boundary);
+        }
+        if (lastEntryAt) {
+          for (const age of [3_600_000, 86_400_000, 7 * 86_400_000]) {
+            const boundary = lastEntryAt + age;
+            if (boundary > time) wake = Math.min(wake, boundary);
+          }
+        }
+      }
+      timer = setTimeout(update, Math.max(1, wake - Date.now()));
+    }
     window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", visible);
     return () => {
-      clearInterval(timer);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("focus", update);
     };
-  }, []);
-  useEffect(() => {
+  }, [now, page, lastEntryAt]);
+  useLayoutEffect(() => {
     focusEntry(entryId);
     return () => focusEntry(null);
   }, [focusEntry, entryId]);
-  useEffect(() => {
-    setMoodsVisible(page === "mood" || page === "insights");
+  useLayoutEffect(() => {
+    setKeepsakesVisible?.(
+      page === "letters" || page === "bookmarks"
+        ? page
+        : page.startsWith("entry/") && entryId
+          ? entryOrigin.current === "bookmarks"
+            ? "bookmarks"
+            : "entry"
+          : null,
+    );
+    return () => setKeepsakesVisible?.(null);
+  }, [page, entryId, setKeepsakesVisible]);
+  useLayoutEffect(() => {
+    setMoodsVisible(page === "mood" || page === "insights" ? page : false);
     return () => setMoodsVisible(false);
   }, [setMoodsVisible, page]);
   useEffect(() => {

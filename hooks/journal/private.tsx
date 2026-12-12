@@ -4,7 +4,13 @@ import { moodHistory } from "@/lib/journal/moods";
 import { readExport } from "@/lib/journal/export";
 import { checkContent } from "@/convex/journalRules";
 import { useConvex, usePaginatedQuery, useQuery } from "convex/react";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { api } from "@/convex/_generated/api";
 import type { EntryKind, JournalEntry } from "@/convex/model";
 import { useDeviceSession } from "./device-session";
@@ -19,7 +25,12 @@ import {
   updateDraft,
   visibleDrafts,
 } from "@/lib/journal/queue";
-import { type Journal, JournalContext } from "./context";
+import {
+  type Journal,
+  JournalContext,
+  type KeepsakePage,
+  type MoodPage,
+} from "./context";
 import { useKeepsakes } from "./keepsakes";
 import { usePrivateOverview } from "./overview";
 import { useSynchronization } from "./synchronization";
@@ -68,10 +79,24 @@ function PrivateSession({
     OPTIONS,
   );
   const history = filter.text ? searching : listing;
-  const [moodsVisible, setMoodsVisible] = useState(false);
+  const next = history.loadMore;
+  const canLoadMore = online && history.status === "CanLoadMore";
+  const loadMore = useCallback(() => {
+    if (canLoadMore) next(PAGE);
+  }, [canLoadMore, next]);
+  const saveDraft = useCallback<Journal["saveDraft"]>(
+    (entry, restored) =>
+      device.update((current) =>
+        updateDraft(current, device.writer, entry, restored),
+      ),
+    [device],
+  );
+  const [moodPage, setMoodsVisible] = useState<MoodPage>(false);
+  const [keepsakePage, setKeepsakesVisible] = useState<KeepsakePage>(null);
+  const showHistory = moodPage === "insights";
   const series = useQuery(
     api.journal.moods,
-    moodsVisible ? { ...range, expectedOwnerId: ownerId } : "skip",
+    showHistory ? { ...range, expectedOwnerId: ownerId } : "skip",
   );
   const sync = useSynchronization(
     ownerId,
@@ -101,23 +126,29 @@ function PrivateSession({
 
   const cached =
     !online &&
-    (filter.text || filter.kind || history.status === "LoadingFirstPage");
-  const rows = cached
-    ? recent.filter((e) => matches(e, filter.text, filter.kind))
-    : history.results;
-  // Convex full-text search may stem words, so only apply the local text filter
-  // to optimistic writes. The server's matching rows stay authoritative.
-  const entries = overlay(rows, state.queue, (entry) =>
-    matches(entry, filter.text, filter.kind),
-  );
+    Boolean(
+      filter.text || filter.kind || history.status === "LoadingFirstPage",
+    );
+  const rows = cached ? recent : history.results;
+  // Keep entry identity stable through unrelated bookmark, draft and clock
+  // updates. Server full-text matches can stem words, so only filter local data.
+  const entries = useMemo(() => {
+    const keep = (entry: JournalEntry) =>
+      matches(entry, filter.text, filter.kind);
+    return overlay(cached ? rows.filter(keep) : rows, state.queue, keep);
+  }, [cached, rows, filter, state.queue]);
   const [focusedId, focusEntry] = useState<string | null>(null);
-  const visible = entries.find((entry) => entry.entryId === focusedId);
-  const pendingDelete = state.queue.some(
-    (op) =>
-      op.conflict === undefined &&
-      op.request.entryId === focusedId &&
-      op.request.change.type === "delete",
-  );
+  const visible = focusedId
+    ? entries.find((entry) => entry.entryId === focusedId)
+    : undefined;
+  const pendingDelete =
+    focusedId &&
+    state.queue.some(
+      (op) =>
+        op.conflict === undefined &&
+        op.request.entryId === focusedId &&
+        op.request.change.type === "delete",
+    );
   const validId = focusedId && /^[a-zA-Z0-9_-]{1,128}$/.test(focusedId);
   const detail = useQuery(
     api.journal.get,
@@ -135,7 +166,10 @@ function PrivateSession({
             ? detail
             : (recent.find((entry) => entry.entryId === focusedId) ?? null))),
   };
-  const drafts = visibleDrafts(state, device.writer);
+  const drafts = useMemo(
+    () => visibleDrafts(state, device.writer),
+    [state, device.writer],
+  );
   const conflicts = state.queue.flatMap((op) =>
     op.conflict === undefined
       ? []
@@ -185,13 +219,28 @@ function PrivateSession({
     ownerId,
     range.to,
     online,
-    moodsVisible,
+    moodPage === "mood",
     entries,
   );
-  const keepsakes = useKeepsakes(ownerId, online, live);
+  const keepsakes = useKeepsakes(
+    ownerId,
+    online,
+    live,
+    keepsakePage,
+    validId ? focusedId : null,
+  );
+  const points = series?.points;
+  const offlineRows = online ? undefined : recent;
+  // A cached subset must not masquerade as the full online chart while its
+  // authoritative series is still on the way.
+  const moods = useMemo(() => {
+    if (!showHistory || (!points && !offlineRows)) return [];
+    return moodHistory(points, offlineRows ?? [], state.queue, range);
+  }, [showHistory, points, offlineRows, state.queue, range]);
   const journal: Journal = {
     ...overview,
     ...keepsakes,
+    setKeepsakesVisible,
     mode: "private",
     entries,
     drafts,
@@ -199,8 +248,9 @@ function PrivateSession({
     durable,
     loading:
       !snapshot.ready || (online && history.status === "LoadingFirstPage"),
-    more: online && history.status === "CanLoadMore",
-    moods: moodHistory(series?.points, recent, state.queue, range),
+    loadingMore: online && history.status === "LoadingMore",
+    more: canLoadMore,
+    moods,
     moodsTruncated: series?.truncated ?? !online,
     moodsLoading: online && series === undefined,
     setMoodsVisible,
@@ -216,9 +266,7 @@ function PrivateSession({
             : state.queue.length
               ? "pending"
               : "synced",
-    loadMore() {
-      if (history.status === "CanLoadMore") history.loadMore(PAGE);
-    },
+    loadMore,
     setFilter(text, selected) {
       const trimmed = text
         .trim()
@@ -244,11 +292,7 @@ function PrivateSession({
     remove(entry) {
       return submit(entry, "delete");
     },
-    saveDraft(entry, restored) {
-      return device.update((current) =>
-        updateDraft(current, device.writer, entry, restored),
-      );
-    },
+    saveDraft,
     discardDraft(id, restored) {
       return device.update((current) => {
         const entry = visibleDrafts(current, device.writer).find(

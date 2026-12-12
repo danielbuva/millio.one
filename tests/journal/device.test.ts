@@ -143,3 +143,38 @@ describe("private device storage", () => {
     expect((await readOwner(id)).state).toBeUndefined();
   });
 });
+
+it("caches only changes to the most recent page, and writes again after a purge", async () => {
+  const id = newOwner();
+  const device = new JournalDevice(id, "cache");
+  await device.refresh();
+  await device.setDurable(true);
+  const changed = vi.fn();
+  const unsubscribe = device.subscribe(changed);
+  const rows = Array.from({ length: 144 }, (_, i) => ({
+    ...entry,
+    entryId: String(i),
+  }));
+  // Loading five older pages must not trigger five more writes or renders.
+  for (let size = 24; size <= 144; size += 24) {
+    await device.cache(rows.slice(0, size));
+  }
+  expect(changed).toHaveBeenCalledTimes(1);
+  const edit = { ...rows[0], body: "new text" };
+  const revised = [edit, ...rows.slice(1)];
+  await device.cache(revised);
+  expect((await readOwner(id)).recent[0].body).toBe("new text");
+  await Promise.all([device.cache(rows), device.cache(revised)]);
+  expect((await readOwner(id)).recent[0].body).toBe("new text");
+  await device.cache([]);
+  expect((await readOwner(id)).recent).toEqual([]);
+  await device.cache(revised);
+  await device.prepareLogout();
+  await device.cache(revised);
+  expect(await readOwner(id)).toEqual({ state: undefined, recent: [] });
+  await device.refresh();
+  await device.setDurable(true);
+  await device.cache(revised);
+  expect((await readOwner(id)).recent).toEqual(revised.slice(0, 24));
+  unsubscribe();
+});

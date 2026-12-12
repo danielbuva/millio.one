@@ -391,7 +391,9 @@ it("keeps bookmarks private, idempotent, and tied to living entries", async () =
   if (!owner || !neighbour) throw new Error("Missing owner");
   const entryId = "a-page";
   await alice.mutation(api.journal.write, put(entryId, 0, note));
-  const add = { expectedOwnerId: owner, entryId, saved: true };
+  const lookup = { expectedOwnerId: owner, entryId };
+  const add = { ...lookup, saved: true };
+  expect(await alice.query(api.journal.bookmark, lookup)).toBe(false);
   const list = {
     expectedOwnerId: owner,
     paginationOpts: { numItems: 10, cursor: null },
@@ -407,6 +409,16 @@ it("keeps bookmarks private, idempotent, and tied to living entries", async () =
   ).rejects.toThrow("ENTRY_MISSING");
   await alice.mutation(api.journal.setBookmark, add);
   await alice.mutation(api.journal.setBookmark, add);
+  expect(await alice.query(api.journal.bookmark, lookup)).toBe(true);
+  await expect(bob.query(api.journal.bookmark, lookup)).rejects.toThrow(
+    "OWNER_CHANGED",
+  );
+  expect(
+    await bob.query(api.journal.bookmark, {
+      ...lookup,
+      expectedOwnerId: neighbour,
+    }),
+  ).toBe(false);
   expect((await alice.query(api.journal.bookmarks, list)).page).toEqual([
     entryId,
   ]);
@@ -419,6 +431,7 @@ it("keeps bookmarks private, idempotent, and tied to living entries", async () =
     ).page,
   ).toEqual([]);
   await alice.mutation(api.journal.setBookmark, { ...add, saved: false });
+  expect(await alice.query(api.journal.bookmark, lookup)).toBe(false);
   expect((await alice.query(api.journal.bookmarks, list)).page).toEqual([]);
   await alice.mutation(api.journal.setBookmark, add);
   await alice.mutation(api.journal.write, {

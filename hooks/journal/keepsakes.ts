@@ -1,9 +1,10 @@
 "use client";
 
-import { useConvex, usePaginatedQuery } from "convex/react";
-import { useEffect, type RefObject } from "react";
+import { useConvex, usePaginatedQuery, useQuery } from "convex/react";
+import { useEffect, useMemo, type RefObject } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { KeepsakePage } from "./context";
 
 async function readPages<T>(
   read: (paginationOpts: {
@@ -32,34 +33,46 @@ export function useKeepsakes(
   expectedOwnerId: string,
   online: boolean,
   live: RefObject<boolean>,
+  page: KeepsakePage,
+  entryId: string | null,
 ) {
   const client = useConvex();
+  const focused = page === "entry" && entryId !== null;
+  const bookmarked = useQuery(
+    api.journal.bookmark,
+    focused ? { expectedOwnerId, entryId } : "skip",
+  );
   const saved = usePaginatedQuery(
     api.journal.bookmarks,
-    { expectedOwnerId },
+    page === "bookmarks" ? { expectedOwnerId } : "skip",
     { initialNumItems: 50 },
   );
   const letters = usePaginatedQuery(
     api.journal.letters,
-    { expectedOwnerId },
+    page === "letters" ? { expectedOwnerId } : "skip",
     { initialNumItems: 24 },
   );
   const { status, loadMore } = saved;
-  // Only IDs are needed to mark saved entries in any journal view.
+  // Only the collection needs all IDs for its total and its older-entry
+  // prompt. While reading from the collection, reuse its live subscription.
   useEffect(() => {
-    if (online && status === "CanLoadMore") loadMore(50);
-  }, [online, status, loadMore]);
+    if (page === "bookmarks" && online && status === "CanLoadMore")
+      loadMore(50);
+  }, [online, page, status, loadMore]);
 
   // The server normally opens each letter on schedule. If its scheduled
   // job was lost in a restore, ask for repair once it appears overdue.
-  const sealed = letters.results.filter((letter) => letter.body === undefined);
-  const nextOpening = sealed.reduce(
-    (next, letter) => Math.min(next, letter.opensAt),
-    Infinity,
+  const nextOpening = useMemo(
+    () =>
+      letters.results.reduce(
+        (next, letter) =>
+          letter.body === undefined ? Math.min(next, letter.opensAt) : next,
+        Infinity,
+      ),
+    [letters.results],
   );
-  const sealedCount = sealed.length;
   useEffect(() => {
-    if (!online || !sealedCount) return;
+    if (!online || nextOpening === Infinity) return;
     let timer: ReturnType<typeof setTimeout>;
     let active = true;
     function repair() {
@@ -80,7 +93,7 @@ export function useKeepsakes(
       active = false;
       clearTimeout(timer);
     };
-  }, [client, online, expectedOwnerId, nextOpening, sealedCount]);
+  }, [client, online, expectedOwnerId, nextOpening]);
 
   function requireConnection() {
     if (!online || !live.current)
@@ -88,13 +101,20 @@ export function useKeepsakes(
   }
 
   return {
-    bookmarks: saved.results,
+    bookmarks: focused && bookmarked ? [entryId] : saved.results,
     letters: letters.results,
     moreLetters: online && letters.status === "CanLoadMore",
     loadMoreLetters() {
       if (online && letters.status === "CanLoadMore") letters.loadMore(24);
     },
-    keepsakesLoading: online && (status !== "Exhausted" || letters.isLoading),
+    // Keep the button and empty state pending until this view is known.
+    // A skipped paginated query also reports LoadingFirstPage.
+    keepsakesLoading:
+      page === "letters"
+        ? online && letters.isLoading
+        : page === "bookmarks"
+          ? (online || entryId !== null) && status !== "Exhausted"
+          : bookmarked === undefined,
     async setBookmark(entryId: string, saved: boolean) {
       requireConnection();
       await client.mutation(api.journal.setBookmark, {

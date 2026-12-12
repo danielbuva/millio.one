@@ -139,6 +139,9 @@ export function EntryReader({
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [bookmarkError, setBookmarkError] = useState("");
   const bookmarked = journal.bookmarks.includes(entry.entryId);
+  const bookmarkPending =
+    journal.mode === "private" &&
+    (journal.focused.id !== entry.entryId || journal.keepsakesLoading);
   const [error, setError] = useState("");
   const deleteButton = useRef<HTMLButtonElement>(null);
   const confirmDialog = useRef<HTMLElement>(null);
@@ -184,7 +187,7 @@ export function EntryReader({
   }
 
   async function toggleBookmark() {
-    if (savingBookmark) return;
+    if (savingBookmark || bookmarkPending) return;
     setSavingBookmark(true);
     setBookmarkError("");
     try {
@@ -223,13 +226,15 @@ export function EntryReader({
                 type="button"
                 className="entry-bookmark"
                 onClick={toggleBookmark}
-                disabled={savingBookmark || journal.keepsakesLoading}
-                aria-pressed={bookmarked}
+                disabled={savingBookmark || bookmarkPending}
+                aria-busy={savingBookmark || bookmarkPending}
+                aria-pressed={bookmarkPending ? undefined : bookmarked}
                 aria-label="bookmark entry"
                 title={bookmarked ? "remove bookmark" : "bookmark entry"}
               >
                 <svg
                   aria-hidden="true"
+                  visibility={bookmarkPending ? "hidden" : undefined}
                   width="18"
                   height="24"
                   viewBox="0 0 18 24"
