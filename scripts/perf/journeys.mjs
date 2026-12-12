@@ -9,6 +9,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium, devices } from "@playwright/test";
+import { archiveJourney } from "./archive.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -17,6 +18,7 @@ const { values } = parseArgs({
     profile: { type: "string", default: "desktop,mobile" },
     only: { type: "string", default: "" },
     out: { type: "string" },
+    trace: { type: "string" },
   },
 });
 const base = values.base;
@@ -531,6 +533,12 @@ try {
     await repeat("demo.shelf", () => shelfJourney(browser, profile));
     await repeat("demo.typing", () => typingJourney(browser, profile));
     await repeat("landing.signin", () => landingToSignIn(browser, profile));
+    let trace = values.trace && `${values.trace}-${name}.zip`;
+    await repeat("demo.archive", async () => {
+      const result = await archiveJourney(await open(browser, profile), base, trace);
+      trace = undefined;
+      return result;
+    });
     report.results[name] = r;
   }
 } finally {

@@ -28,6 +28,7 @@ jobs:
           TZ: America/Los_Angeles
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm build
+      - run: node scripts/perf/budget.mjs
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e --output=test-results/demo
       - name: Verify signed-in journals on an isolated local backend
