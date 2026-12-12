@@ -2,10 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test("home videos follow visibility and motion preferences", async ({
   page,
+  browserName,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/demo");
   await expect(page.locator(".home-date")).not.toBeEmpty();
+  // Exercise the native video player's range requests through the worker.
+  if (browserName === "chromium")
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   const [morning, evening] = await page.locator(".tile-video").all();
   for (const video of [morning, evening]) {
     await expect(video).toHaveAttribute("poster", /\.jpg$/);
@@ -23,6 +27,10 @@ test("home videos follow visibility and motion preferences", async ({
   await expect(evening).not.toHaveAttribute("src");
   await hidden.evaluate((style) => style.parentNode?.removeChild(style));
   await expect(evening).toHaveJSProperty("paused", false);
+  await expect
+    .poll(() => evening.evaluate((video: HTMLVideoElement) => video.currentTime))
+    .toBeGreaterThan(0.1);
+  await expect(evening).toHaveJSProperty("error", null);
 
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {

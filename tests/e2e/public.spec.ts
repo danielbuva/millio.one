@@ -43,6 +43,25 @@ test("with reduced motion, the keyboard opens login and the sample journal", asy
   await checkWidth(page);
 });
 
+test("partial public video and ambient audio responses can be reused for an hour", async ({
+  request,
+}) => {
+  for (const path of [
+    "/original/Clouds.mp4",
+    "/original/Sparkles.mp4",
+    "/ambient/rain.mp3",
+    "/ambient/ocean.mp3",
+    "/ambient/forest.mp3",
+    "/ambient/fireplace.mp3",
+  ]) {
+    const response = await request.get(path, { headers: { Range: "bytes=0-8" } });
+    expect(response.status()).toBe(206);
+    expect(response.headers()["cache-control"]).toBe(
+      "public, max-age=3600, must-revalidate",
+    );
+  }
+});
+
 test("private routes require a session and prohibit shared response caching", async ({
   request,
 }) => {

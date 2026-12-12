@@ -19,6 +19,13 @@ const config: NextConfig = {
       },
       ...["/journal/:path*", "/account/:path*", "/sign-in/:path*", "/auth/:path*", "/api/auth/:path*", "/validate-email/:path*", "/reset-password/:path*"]
         .map((source) => ({ source, headers: privateHeaders })),
+      // Reuse these exact public recordings on repeat visits, even before
+      // the offline worker has taken control. Their URLs are not hashed.
+      ...["/original/Clouds.mp4", "/original/Sparkles.mp4", "/ambient/:track(rain|ocean|forest|fireplace).mp3"]
+        .map((source) => ({
+          source,
+          headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }],
+        })),
       {
         source: "/pwa/sw.js",
         headers: [

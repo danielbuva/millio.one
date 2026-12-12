@@ -38,10 +38,16 @@ test("the public demo shell restores offline, completes a ritual and keeps priva
   ).toBeVisible();
   await page.goto("/demo#breathe");
   await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
-  for (const screen of ["write", "sit", "insights"]) {
+  for (const screen of [
+    "write", "sit", "insights", "calendar", "letters", "search", "memories",
+    "year", "bookmarks",
+  ]) {
     await page.goto(`/demo#${screen}`);
     await expect(
-      page.getByRole("heading", { name: `${screen}.` }),
+      page.getByRole("heading", {
+        name: screen === "year" ? "year in reflection." : `${screen}.`,
+        exact: true,
+      }),
     ).toBeVisible();
   }
   await page.goto("/journal");
@@ -112,10 +118,24 @@ test("the offline installer skips legacy JS and reuses a full media range", asyn
           status: response.status,
           length: buffer.length,
           first: [...buffer.slice(0, 9)],
+          range: response.headers.get("Content-Range"),
+          etag: response.headers.get("ETag"),
+          modified: response.headers.get("Last-Modified"),
         };
       },
       { path, range },
     );
+  const probe = await play("bytes=4096-4104");
+  expect(probe.status).toBe(206);
+  expect(probe.length).toBe(9);
+  expect(probe.range).toMatch(/^bytes 4096-4104\/\d+$/);
+  expect(probe.etag).toBeTruthy();
+  expect(probe.modified).toBeTruthy();
+  expect(
+    await page.evaluate(async (name) => !!(await caches.match(name)), path),
+  ).toBe(false);
+  expect(workerRequests).toEqual([path]);
+  workerRequests.length = 0;
   const original = await play("bytes=0-");
   expect(original.status).toBe(206);
   await expect
@@ -125,10 +145,14 @@ test("the offline installer skips legacy JS and reuses a full media range", asyn
     .toBe(200);
   expect(workerRequests).toEqual([path]);
   await context.setOffline(true);
+  expect(await play("bytes=4096-4104")).toEqual(probe);
   expect(await play("bytes=0-8")).toEqual({
     status: 206,
     length: 9,
     first: original.first,
+    range: `bytes 0-8/${original.length}`,
+    etag: original.etag,
+    modified: original.modified,
   });
   expect((await play("bytes=-12")).length).toBe(12);
   expect((await play(`bytes=${original.length}-`)).status).toBe(416);

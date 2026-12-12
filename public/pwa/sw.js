@@ -68,13 +68,19 @@ async function mediaResponse(event, path) {
   const { request } = event;
   const cache = await caches.open(CACHE);
   const cached = await cache.match(path);
+  const range = request.headers.get("Range");
   if (!cached) {
     const playback = PLAYBACK_MEDIA.includes(path.slice("/original/".length));
-    // These public recordings have no account-specific variants. Leave
-    // arbitrary partial ranges to the player, including Safari's 0-1 probe.
-    const response = await fetch(
-      playback ? new Request(request, { credentials: "omit" }) : request,
-    );
+    // Reconstructing a no-cors video request can strip its Range header.
+    // Forward the player's exact byte range on this allowlisted local path.
+    const response = playback
+      ? await fetch(path, {
+          mode: "same-origin",
+          credentials: "omit",
+          redirect: "error",
+          headers: range ? { Range: range } : undefined,
+        })
+      : await fetch(request);
     if (
       playback ||
       (request.credentials === "omit" &&
@@ -86,9 +92,16 @@ async function mediaResponse(event, path) {
         event.waitUntil(storeMedia(cache, path, copy).catch(() => undefined));
       }
     }
+    // Keep the same response provenance across a sequence of seeks.
+    // Chromium can reject a switch from a network response to a synthetic
+    // cached slice mid-stream, even when the range and validators match.
+    if (playback && response.status === 206)
+      return new Response(response.body, {
+        status: 206,
+        headers: response.headers,
+      });
     return response;
   }
-  const range = request.headers.get("Range");
   if (!range) return cached;
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
   if (!match || (!match[1] && !match[2])) return fetch(request);
@@ -105,16 +118,14 @@ async function mediaResponse(event, path) {
       status: 416,
       headers: { "Content-Range": `bytes */${body.size}` },
     });
-  return new Response(body.slice(start, end + 1), {
-    status: 206,
-    headers: {
-      "Content-Type":
-        cached.headers.get("content-type") ?? "application/octet-stream",
-      "Content-Range": `bytes ${start}-${end}/${body.size}`,
-      "Content-Length": String(end - start + 1),
-      "Accept-Ranges": "bytes",
-    },
-  });
+  // A player's first range may come from the network and the next from
+  // storage. Keep Last-Modified and ETag consistent across the two.
+  const headers = new Headers(cached.headers);
+  headers.delete("Content-Encoding");
+  headers.set("Content-Range", `bytes ${start}-${end}/${body.size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  headers.set("Accept-Ranges", "bytes");
+  return new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
 self.addEventListener("install", (event) => {
