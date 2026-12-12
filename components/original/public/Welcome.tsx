@@ -3,7 +3,7 @@
 import { useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useOwnerProfile } from "@/components/auth/private-session";
+import { useOwnerProfile } from "@/components/auth/owner-profile";
 import { PageWrapper } from "@/components/original/Layout";
 import { api } from "@/convex/_generated/api";
 import "@/styles/original/public.css";

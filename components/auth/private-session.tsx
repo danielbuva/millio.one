@@ -1,25 +1,14 @@
 "use client";
 
 import { useConvexAuth, useQuery } from "convex/react";
-import type { FunctionReturnType } from "convex/server";
 import Link from "next/link";
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-} from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useMillioPreferences } from "@/components/original/Layout";
 import { api } from "@/convex/_generated/api";
-import { PrivateJournalProvider } from "@/hooks/journal/provider";
+import { PrivateJournalProvider } from "@/hooks/journal/private";
+import { type Profile, ProfileContext } from "./owner-profile";
+import { PrivateLogout, PrivateMute } from "./private-controls";
 import "@/styles/auth.css";
-
-type Profile = NonNullable<FunctionReturnType<typeof api.users.me>>;
-const ProfileContext = createContext<Profile | null>(null);
-export function useOwnerProfile() {
-  return useContext(ProfileContext);
-}
 
 function SoundPreference({ owner }: { owner: Profile }) {
   const { setMuted } = useMillioPreferences();
@@ -56,7 +45,13 @@ export function PrivateSession({ children }: { children: ReactNode }) {
       </section>
     );
   return (
-    <ProfileContext.Provider value={owner}>
+    <ProfileContext.Provider
+      value={{
+        owner,
+        mute: <PrivateMute id={owner.id} />,
+        Logout: PrivateLogout,
+      }}
+    >
       <PrivateJournalProvider key={owner.id} ownerId={owner.id}>
         <SoundPreference owner={owner} />
         {children}

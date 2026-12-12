@@ -77,3 +77,60 @@ test("each physical page arrow retains its sound, direction and circular destina
   await expect(page).toHaveURL(/#mood$/);
   expect(await page.evaluate(() => window.recordedPageTurns)).toEqual([]);
 });
+
+test.describe("cold journal screens", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("a slow screen leaves the current page usable and the last turn wins", async ({
+    page,
+    request,
+  }) => {
+    const html = await (await request.get("/demo")).text();
+    const chunks = new Set<string>();
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/_next/static/chunks/*.js", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (!html.includes(path)) {
+        chunks.add(path);
+        await pending;
+      }
+      await route.continue();
+    });
+    await page.goto("/demo", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".home-date")).not.toBeEmpty();
+    const home = page.getByRole("region", { name: "daily reflections" });
+    try {
+      await home.getByRole("link", { name: /morning preparation/ }).click();
+      await expect(page).toHaveURL(/#morning\/check-in$/);
+      await expect.poll(() => chunks.size).toBeGreaterThan(0);
+      await expect(home).toBeVisible();
+      await page.getByRole("link", { name: "you", exact: true }).click();
+      await expect(page).toHaveURL(/#you$/);
+      await expect(home).toBeVisible();
+      await expect(page.locator(".original-wait")).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(page.getByRole("heading", { name: "you." })).toBeVisible();
+    await turn(page, "left").click();
+    await expect(home).toBeVisible();
+  });
+});
+
+test("public pages return to the same demo controls", async ({ page }) => {
+  await page.goto("/demo#you");
+  await page.getByRole("link", { name: "about" }).click();
+  await expect(page.getByRole("heading", { name: "about." })).toBeVisible();
+  await turn(page, "left").click();
+  await expect(page.getByRole("heading", { name: "you." })).toBeVisible();
+  await page.getByRole("link", { name: "preferences" }).click();
+  await page.getByRole("link", { name: "privacy" }).click();
+  await expect(page.getByRole("heading", { name: "privacy." })).toBeVisible();
+  await turn(page, "left").click();
+  await expect(
+    page.getByRole("heading", { name: "preferences." }),
+  ).toBeVisible();
+});

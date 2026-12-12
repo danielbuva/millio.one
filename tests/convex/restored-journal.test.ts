@@ -92,6 +92,69 @@ function put(
   };
 }
 
+const note: EntryContent = {
+  kind: "note",
+  title: "",
+  body: "A quiet afternoon.\n\nThe rain finally stopped.",
+  occurredAt: 1_700_000_000_000,
+  timeZone: "UTC",
+  answers: [],
+};
+const sit: EntryContent = {
+  ...note,
+  kind: "meditation",
+  body: "",
+  occurredAt: note.occurredAt + 75_000,
+  durationSeconds: 75,
+};
+
+it("keeps free writing and partial sits in the writer's own journey", async () => {
+  const t = setup();
+  const { client: alice } = await signIn(t, "writer@example.invalid");
+  const { client: bob } = await signIn(t, "reader@example.invalid");
+  for (const entry of [note, sit]) {
+    const entryId = entry.kind;
+    const write = put(entryId, 0, entry);
+    expect(await alice.mutation(api.journal.write, write)).toEqual({
+      status: "saved",
+      version: 1,
+    });
+    expect(await alice.query(api.journal.get, { entryId })).toMatchObject({
+      ...entry,
+      entryId,
+      version: 1,
+    });
+    expect(await bob.query(api.journal.get, { entryId })).toBeNull();
+  }
+  const paginationOpts = { numItems: 10, cursor: null };
+  const journey = await alice.query(api.journal.list, { paginationOpts });
+  expect(journey.page.map(contentOf)).toEqual([sit, note]);
+  expect((await bob.query(api.journal.list, { paginationOpts })).page).toEqual(
+    [],
+  );
+});
+
+it("rejects malformed notes and sits before recording them", async () => {
+  const { client } = await signIn(setup(), "shelf@example.invalid");
+  for (const entry of [
+    { ...note, body: " \n " },
+    { ...note, answers: daily.answers },
+    { ...note, durationSeconds: 60 },
+    { ...sit, durationSeconds: 0 },
+    { ...sit, durationSeconds: 1.5 },
+    { ...sit, durationSeconds: 86_401 },
+    { ...sit, paceSeconds: 4 },
+  ]) {
+    await expect(
+      client.mutation(api.journal.write, put(entry.kind, 0, entry)),
+    ).rejects.toThrow("INVALID_ENTRY");
+  }
+  const journey = await client.query(api.journal.list, {
+    paginationOpts: { numItems: 10, cursor: null },
+  });
+  expect(journey.page).toEqual([]);
+});
+
 it("reuses the 2023 catalogs and round-trips every ritual's native controls through the queue, without changing the old wire payload", () => {
   expect(originOptions).toHaveLength(20);
   expect(gratitudePrompts).toHaveLength(22);

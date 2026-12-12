@@ -1,57 +1,16 @@
 "use client";
 
-import { useMutation } from "convex/react";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
-import { AccountExitControls } from "@/components/auth/account-exit-controls";
-import { useOwnerProfile } from "@/components/auth/private-session";
+import { type ReactNode, useContext } from "react";
+import { ProfileContext } from "@/components/auth/owner-profile";
 import {
   PageWrapper,
   useMillioPreferences,
 } from "@/components/original/Layout";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { LogoutChoices } from "./LogoutChoices";
 import "@/styles/original/public.css";
 
 type Go = () => void;
-function PrivateMute({ id }: { id: Id<"users"> }) {
-  const { muted, setMuted } = useMillioPreferences();
-  const saveMute = useMutation(api.users.setMuted);
-  const [issue, setIssue] = useState("");
-  const [pending, setPending] = useState(false);
-  const toggling = useRef(false);
-  async function toggle() {
-    if (toggling.current) return;
-    toggling.current = true;
-    setPending(true);
-    setIssue("");
-    setMuted(!muted);
-    try {
-      await saveMute({ expectedOwnerId: id, muted: !muted });
-    } catch {
-      setMuted(muted);
-      setIssue("Sound preference couldn’t sync. Try again.");
-    } finally {
-      toggling.current = false;
-      setPending(false);
-    }
-  }
-  return (
-    <>
-      <button
-        type="button"
-        className="plain-link"
-        disabled={pending}
-        onClick={toggle}
-      >
-        {muted ? "unmute" : "mute"}
-      </button>
-      {issue && <p role="alert">{issue}</p>}
-    </>
-  );
-}
-
 export function You({
   demo,
   onBack,
@@ -61,7 +20,7 @@ export function You({
   onBack: Go;
   onLogout: Go;
 }) {
-  const owner = useOwnerProfile();
+  const profile = useContext(ProfileContext);
   const { muted, setMuted } = useMillioPreferences();
   const base = demo ? "/demo" : "/journal";
   return (
@@ -73,9 +32,7 @@ export function You({
         <button type="button" className="plain-link" onClick={onLogout}>
           logout
         </button>
-        {owner ? (
-          <PrivateMute id={owner.id} />
-        ) : (
+        {profile?.mute ?? (
           <button
             type="button"
             className="plain-link"
@@ -98,31 +55,6 @@ export function You({
   );
 }
 
-function PrivateLogout({ onHome }: { onHome: Go }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const working = useRef(false);
-  return (
-    <AccountExitControls
-      busy={busy}
-      compact={{ onHome, error }}
-      run={async (work, failure) => {
-        if (working.current) return;
-        working.current = true;
-        setBusy(true);
-        setError("");
-        try {
-          await work();
-        } catch {
-          setError(failure);
-        } finally {
-          working.current = false;
-          setBusy(false);
-        }
-      }}
-    />
-  );
-}
 export function ConfirmLogout({
   onHome,
   onLogout,
@@ -132,9 +64,9 @@ export function ConfirmLogout({
   onLogout: Go;
   name?: string;
 }) {
-  const owner = useOwnerProfile();
-  return owner ? (
-    <PrivateLogout onHome={onHome} />
+  const profile = useContext(ProfileContext);
+  return profile ? (
+    <profile.Logout onHome={onHome} />
   ) : (
     <LogoutChoices name={name} onHome={onHome} onLogout={onLogout} />
   );

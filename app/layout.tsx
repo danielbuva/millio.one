@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { sans } from "@/styles/sans";
 import type { ReactNode } from "react";
 
 import { RegisterWorker } from "@/components/auth/register-worker";
 import { Layout } from "@/components/original/Layout";
 import "@/styles/original/millio.css";
 import "@/styles/original/responsive.css";
-
-const sans = localFont({
-  src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
-  weight: "100 900",
-  display: "swap",
-  variable: "--millio-sans",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://millio.one"),

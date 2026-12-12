@@ -14,7 +14,7 @@ The original desktop book occupied the center of a fixed-width canvas. A phone c
 
 | Concern | Original implementation | Restored implementation |
 | --- | --- | --- |
-| Navigation and rendering | CRA and React Router | Next.js App Router and one page-turn model for both journals |
+| Navigation and rendering | CRA and React Router | Next.js App Router with a static Pages Router demo and one page-turn model for both journals |
 | Journal state | Redux and HTTP requests | Typed local interaction state and an owner-scoped Convex subscription |
 | Identity | Express, bcrypt and JWT cookies | Convex Auth and verified email links |
 | Content | PostgreSQL records and related prompt catalogs | Structured Convex documents with prompt snapshots and preserved source fields |

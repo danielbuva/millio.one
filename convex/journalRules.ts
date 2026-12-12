@@ -1,17 +1,9 @@
-import {
-  archivedDetails,
-  completeReflection,
-  phaseSeconds,
-} from "../lib/journal/reflection-data";
+import { validContent } from "../lib/journal/content";
+import { archivedDetails } from "../lib/journal/reflection-data";
 import { ConvexError } from "convex/values";
 import type { PaginationOptions } from "convex/server";
 import type { Doc } from "./_generated/dataModel";
-import {
-  buildSearchText,
-  type EntryContent,
-  type JournalEntry,
-  type JournalWrite,
-} from "./model";
+import type { EntryContent, JournalEntry, JournalWrite } from "./model";
 
 function invalid(): never {
   throw new ConvexError("INVALID_ENTRY");
@@ -22,71 +14,7 @@ export function checkId(id: string) {
 }
 
 export function checkContent(entry: EntryContent) {
-  if (
-    !Number.isSafeInteger(entry.occurredAt) ||
-    Math.abs(entry.occurredAt) > 8_640_000_000_000_000 ||
-    entry.timeZone.length > 100 ||
-    !entry.timeZone ||
-    entry.title.length > 160 ||
-    entry.body.length > 20_000 ||
-    entry.answers.length > 20 ||
-    entry.answers.some(
-      (a) => a.prompt.length > 400 || a.response.length > 6_000,
-    ) ||
-    buildSearchText(entry).length > 64_000
-  )
-    invalid();
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: entry.timeZone });
-  } catch {
-    invalid();
-  }
-  if (
-    (entry.kind === "mood") !== (entry.mood !== undefined) ||
-    (entry.mood !== undefined &&
-      (!Number.isInteger(entry.mood) || entry.mood < 1 || entry.mood > 5))
-  )
-    invalid();
-  if (entry.reflection && !completeReflection(entry, entry.reflection))
-    invalid();
-  if (
-    entry.breathsPerMinute !== undefined &&
-    (entry.kind !== "breathing" ||
-      ![3, 4, 5].includes(entry.breathsPerMinute) ||
-      entry.paceSeconds !== phaseSeconds(entry.breathsPerMinute))
-  )
-    invalid();
-  if (
-    entry.kind === "note" &&
-    (!entry.body.trim() || entry.answers.length > 0 || entry.reflection)
-  )
-    invalid();
-  if (entry.kind === "meditation") {
-    if (
-      !Number.isSafeInteger(entry.durationSeconds) ||
-      !entry.durationSeconds ||
-      entry.durationSeconds < 1 ||
-      entry.durationSeconds > 24 * 60 * 60 ||
-      entry.paceSeconds !== undefined ||
-      entry.answers.length > 0
-    )
-      invalid();
-  } else if (entry.kind === "breathing") {
-    if (
-      !Number.isSafeInteger(entry.durationSeconds) ||
-      !entry.durationSeconds ||
-      entry.durationSeconds < 1 ||
-      !entry.paceSeconds ||
-      !Number.isFinite(entry.paceSeconds) ||
-      entry.paceSeconds <= 0 ||
-      entry.paceSeconds > 1800
-    )
-      invalid();
-  } else if (
-    entry.durationSeconds !== undefined ||
-    entry.paceSeconds !== undefined
-  )
-    invalid();
+  if (!validContent(entry)) invalid();
 }
 
 // Paginated subscriptions can request larger pages through client-managed endCursor. Apply

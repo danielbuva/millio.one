@@ -230,6 +230,7 @@ export function EntryReader({
                 <button
                   type="button"
                   className="nav-link original-plain-button"
+                  data-preload="breathe"
                   onClick={() => onBreatheAgain(entry.breathsPerMinute)}
                 >
                   breathe again
@@ -238,6 +239,7 @@ export function EntryReader({
                 <button
                   type="button"
                   className="nav-link original-plain-button"
+                  data-preload="sit"
                   onClick={onSitAgain}
                 >
                   sit again

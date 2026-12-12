@@ -66,14 +66,4 @@ export type JournalEntry = Infer<typeof journalEntry>;
 export type JournalWrite = Infer<typeof journalWrite>;
 export type WriteResult = Infer<typeof writeResult>;
 
-export function buildSearchText(entry: EntryContent) {
-  return [
-    entry.title,
-    entry.body,
-    ...(entry.reflection?.origin ?? []),
-    ...(entry.reflection?.description ?? []),
-    ...entry.answers.flatMap(({ prompt, response }) => [prompt, response]),
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
+export { buildSearchText } from "../lib/journal/content";

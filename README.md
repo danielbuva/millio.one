@@ -25,8 +25,8 @@ For local private accounts, run `pnpm backend:local` in one terminal and `pnpm d
 
 ```mermaid
 flowchart LR
-  ui["Next.js App Router and original page-turn UI"] --> demo["Synthetic demo in session storage"]
-  ui --> adapter["Private journal adapter"]
+  ui["Next.js and original page-turn UI"] --> demo["Pages Router demo in session storage"]
+  ui --> adapter["App Router private journal adapter"]
   adapter --> auth["Convex Auth"]
   adapter <--> data["Owner-checked Convex functions"]
   adapter <--> drafts["Opt-in IndexedDB drafts and write queue"]

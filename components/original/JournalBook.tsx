@@ -1,23 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useOwnerProfile } from "@/components/auth/private-session";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useOwnerProfile } from "@/components/auth/owner-profile";
 import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
-import { Breathe } from "./breathe/Breathe";
-import { Insights } from "./features/Insights";
+import { afterPaint } from "./after-paint";
 import { shelfLevel, shelfNeighbour, slideBetween } from "./features/shelf";
-import { Sit } from "./features/Sit";
-import { Write } from "./features/Write";
-import { EntryReader } from "./EntryReader";
 import UserMenu from "./icons/UserMenu";
 import { JournalHome, MoodOverview } from "./JournalHome";
 import { Journey } from "./Journey";
 import { entryHash } from "./journey-data";
 import { NavBar, PageWrapper } from "./Layout";
-import { ConfirmLogout, Preferences, You } from "./public/You";
-import { Reflection } from "./reflections/Reflection";
+import {
+  Breathe,
+  EntryReader,
+  ConfirmLogout,
+  Insights,
+  Preferences,
+  Reflection,
+  Sit,
+  Write,
+  You,
+  preloadScreen,
+  preloadScreens,
+  watchIntent,
+} from "./screens";
+import { prepareDemo } from "@/components/auth/prepare-demo";
 import { SyncNotice } from "@/components/journal/SyncNotice";
 import "@/styles/original/book.css";
 
@@ -91,6 +106,22 @@ export function JournalBook() {
   const [slide, setSlide] = useState<"up" | "down" | null>(null);
   // The journal page to return to when the shelf wraps around.
   const journalPage = useRef("home");
+  const book = useRef<HTMLDivElement>(null);
+  const [turnFailed, setTurnFailed] = useState(false);
+  useEffect(() => {
+    if (book.current) return watchIntent(book.current);
+  }, []);
+  useEffect(() => {
+    return afterPaint(() => {
+      preloadScreens()
+        .then(([reflection]) => {
+          if (demo) return prepareDemo(reflection.preloadDetails);
+        })
+        .catch(() => {
+          // Speculative requests may fail offline. Navigation handles real failures.
+        });
+    });
+  }, [demo]);
   const activeDraft = useRef<DraftWriter | null>(null);
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
@@ -102,17 +133,32 @@ export function JournalBook() {
     };
   }, []);
   useEffect(() => {
-    let acceptedUrl = window.location.href;
+    let acceptedUrl = window.location.href.split("#")[0];
     let acceptedPage = getPage();
     let request = 0;
     journalPage.current = readOrigin();
-    if (shelfLevel(acceptedPage) === 0) journalPage.current = acceptedPage;
-    setPage(acceptedPage);
 
     async function acceptPage() {
       const navigation = ++request;
       const targetUrl = window.location.href;
       const nextPage = getPage();
+      const loading = preloadScreen(nextPage);
+      if (loading) {
+        // The URL may have changed again while the old screen was interactive.
+        // Flush only after the download so edits during the wait are included.
+        try {
+          await loading;
+        } catch {
+          if (request !== navigation || window.location.href !== targetUrl)
+            return;
+          window.history.replaceState(window.history.state, "", acceptedUrl);
+          setTurnFailed(true);
+          return;
+        }
+        if (request !== navigation || window.location.href !== targetUrl)
+          return;
+      }
+      setTurnFailed(false);
       const writer = activeDraft.current;
       // Keep the editor mounted even when browser history changes the URL
       // before an asynchronous IndexedDB write has completed.
@@ -147,11 +193,18 @@ export function JournalBook() {
         journalPage.current = acceptedPage;
         storeOrigin(acceptedPage);
       }
-      setSlide(slideBetween(acceptedPage, nextPage));
+      const direction = slideBetween(acceptedPage, nextPage);
       acceptedUrl = targetUrl;
       acceptedPage = nextPage;
-      setPage(nextPage);
+      // React.lazy can still suspend on its first render of a warm module.
+      function turn() {
+        setSlide(direction);
+        setPage(nextPage);
+      }
+      if (loading) startTransition(turn);
+      else turn();
     }
+    void acceptPage();
     window.addEventListener("hashchange", acceptPage);
     return () => {
       request++;
@@ -393,7 +446,7 @@ export function JournalBook() {
     page !== "logout" &&
     page !== "preferences";
   return (
-    <div className="journal-book">
+    <div className="journal-book" ref={book}>
       {showPerson && <UserMenu href="#you" />}
       {shelfLevel(page) === null ? (
         screen()
@@ -405,9 +458,14 @@ export function JournalBook() {
           {screen()}
         </div>
       )}
-      {page !== "breathe/now" && (
+      {(turnFailed || page !== "breathe/now") && (
         <div className="original-sync">
-          <SyncNotice journal={journal} />
+          {turnFailed && (
+            <p className="j-notice" role="alert">
+              that page couldn’t turn. try again.
+            </p>
+          )}
+          {page !== "breathe/now" && <SyncNotice journal={journal} />}
         </div>
       )}
     </div>

@@ -431,8 +431,13 @@ function summarize(samples) {
 const executablePath =
   process.env.CHROMIUM_PATH ||
   (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
+// Without an explicit binary, use Playwright's full Chromium ("new headless")
+// rather than chromium-headless-shell: on macOS the shell closes the page
+// mid-run in the throttled mobile typing journey, and full Chromium matches
+// the Chrome for Testing build used for the recorded baseline.
 const browser = await chromium.launch({
   executablePath,
+  channel: executablePath ? undefined : "chromium",
   args: ["--autoplay-policy=no-user-gesture-required"],
 });
 const report = { date: new Date().toISOString(), browser: browser.version(), runs, base, results: {} };
