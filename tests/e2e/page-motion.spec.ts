@@ -81,6 +81,11 @@ test("native page turns animate both snapshots and release them afterwards", asy
       const transition = start(options);
       void transition.ready.then(() => {
         const root = document.documentElement;
+        const incoming = getComputedStyle(
+          root,
+          "::view-transition-new(millio-content)",
+        );
+        root.dataset.offset = incoming.getPropertyValue("--paper-y").trim();
         root.dataset.snapshots = ["old", "new"]
           .map(
             (side) =>
@@ -101,5 +106,6 @@ test("native page turns animate both snapshots and release them afterwards", asy
     "paper-exit paper-enter",
   );
   await expect(html).not.toHaveAttribute("data-paper-motion");
+  await expect(html).toHaveAttribute("data-offset", "-100%");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("write.");
 });

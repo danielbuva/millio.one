@@ -6,7 +6,9 @@ let active: ViewTransition | undefined;
 // Only the browser keeps a picture of the outgoing page. A second live copy
 // would keep editors, recordings, timers and keyboard listeners running.
 export function turnJournalPage(from: string, to: string, turn: () => void) {
-  active?.skipTransition();
+  const previous = active;
+  active = undefined;
+  previous?.skipTransition();
   const motion = paperMotion(from, to);
   if (
     !motion ||
@@ -14,6 +16,9 @@ export function turnJournalPage(from: string, to: string, turn: () => void) {
     document.hidden ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
+    // A skipped transition still calls its update. Retire it immediately
+    // even if this turn has no replacement snapshot (e.g. reduced motion).
+    if (previous) delete document.documentElement.dataset.paperMotion;
     turn();
     return;
   }

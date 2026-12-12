@@ -18,11 +18,11 @@ export function useBookScroll(active: boolean) {
 
     function wheel(event: WheelEvent) {
       if (
-        !outsidePane(event.target) ||
         event.defaultPrevented ||
         event.ctrlKey ||
         event.shiftKey ||
-        event.deltaY === 0
+        event.deltaY === 0 ||
+        !outsidePane(event.target)
       )
         return;
       const scale =
@@ -31,7 +31,6 @@ export function useBookScroll(active: boolean) {
           : event.deltaMode === 2
             ? pane.clientHeight
             : 1;
-      event.preventDefault();
       pane.scrollTop += event.deltaY * scale;
     }
 
@@ -44,7 +43,8 @@ export function useBookScroll(active: boolean) {
     }
 
     function moveTouch(event: TouchEvent) {
-      if (!touch || event.touches.length !== 1 || !event.cancelable) return;
+      if (!touch || event.touches.length !== 1 || event.defaultPrevented)
+        return;
       const point = event.touches[0];
       const delta = touch.y - point.clientY;
       if (
@@ -54,13 +54,14 @@ export function useBookScroll(active: boolean) {
         return;
       touch.scrolling = true;
       touch.y = point.clientY;
-      event.preventDefault();
       pane.scrollTop += delta;
     }
 
-    window.addEventListener("wheel", wheel, { passive: false });
+    // The contained layout locks the viewport and disables overscroll.
+    // Forward margin gestures without blocking native scrolling in the pane.
+    window.addEventListener("wheel", wheel, { passive: true });
     window.addEventListener("touchstart", startTouch, { passive: true });
-    window.addEventListener("touchmove", moveTouch, { passive: false });
+    window.addEventListener("touchmove", moveTouch, { passive: true });
     return () => {
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", startTouch);

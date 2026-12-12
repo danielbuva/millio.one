@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PageWrapper } from "@/components/original/Layout";
+import { savingData } from "../use-page-turn";
+import { hasPrivateAccounts } from "@/lib/release";
 import "@/styles/original/public.css";
 
 // Omit next/image's inline alt-text color so Dark Reader leaves these
@@ -16,11 +18,21 @@ function LandingEye() {
     const element = eye.current;
     if (!element) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let x = 0;
+    let y = 0;
     function follow(event: PointerEvent) {
       if (!element || reduced.matches || event.pointerType === "touch") return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function draw() {
+      frame = 0;
+      if (!element || reduced.matches) return;
       const bounds = element.getBoundingClientRect();
-      const dx = event.clientX - bounds.left - bounds.width / 2;
-      const dy = event.clientY - bounds.top - bounds.height / 2;
+      const dx = x - bounds.left - bounds.width / 2;
+      const dy = y - bounds.top - bounds.height / 2;
       const limit = bounds.width / 7;
       function offset(value: number, divisor: number) {
         return `${Math.max(-limit, Math.min(limit, value / divisor))}px`;
@@ -31,7 +43,10 @@ function LandingEye() {
       element.style.setProperty("--iris-y", offset(dy, 4.5));
     }
     document.addEventListener("pointermove", follow);
-    return () => document.removeEventListener("pointermove", follow);
+    return () => {
+      document.removeEventListener("pointermove", follow);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return (
     <div
@@ -75,6 +90,12 @@ function LandingEye() {
 export function Landing() {
   const router = useRouter();
   const [revealed, setRevealed] = useState(false);
+  // The public opening has one destination. Warm it during the arrow fade,
+  // without requesting private pages or ignoring the Save-Data preference.
+  useEffect(() => {
+    if (revealed && !hasPrivateAccounts && !document.hidden && !savingData())
+      router.prefetch("/sign-in");
+  }, [revealed, router]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setRevealed(true);

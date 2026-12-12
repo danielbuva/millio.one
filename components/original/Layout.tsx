@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -31,7 +32,6 @@ interface Preferences {
   accent: number;
   setAccent: (accent: number) => void;
   playTurn: () => void;
-  direction: PageDirection | null;
   animate: (direction: PageDirection) => void;
 }
 
@@ -43,7 +43,6 @@ const PreferencesContext = createContext<Preferences>({
   accent: 0,
   setAccent() {},
   playTurn() {},
-  direction: null,
   animate() {},
 });
 const colors = ["red", "orange", "yellow", "green", "blue", "purple", "pink"];
@@ -73,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [accent, setAccent] = useState(0);
   // Keep all speculative audio off until we have read this device’s preference.
   const [muted, setMuted] = useState(true);
-  const [direction, setDirection] = useState<PageDirection | null>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   const { playTurn, stopTurn } = usePageTurn(muted);
   const movement = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -93,9 +92,16 @@ export function Layout({ children }: { children: ReactNode }) {
   }, []);
 
   function animate(next: PageDirection) {
+    // The canvas survives a page change. Pulse just its arrow, without
+    // broadcasting two preference updates to the entire book on every turn.
+    const element = canvas.current;
+    if (!element) return;
     if (movement.current !== null) clearTimeout(movement.current);
-    setDirection(next);
-    movement.current = setTimeout(() => setDirection(null), 110);
+    element.dataset.turnFeedback = next;
+    movement.current = setTimeout(() => {
+      delete element.dataset.turnFeedback;
+      movement.current = null;
+    }, 110);
   }
 
   return (
@@ -105,7 +111,6 @@ export function Layout({ children }: { children: ReactNode }) {
         theme,
         accent,
         playTurn,
-        direction,
         animate,
         setMuted(value) {
           if (value) stopTurn();
@@ -129,7 +134,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <div id={theme} className="millio-theme">
         <div id={colors[accent]}>
           <div id="base">
-            <div id="base-container">{children}</div>
+            <div id="base-container" ref={canvas}>
+              {children}
+            </div>
           </div>
         </div>
       </div>
@@ -182,7 +189,7 @@ export function PageWrapper({
   hideVerticalArrows,
   disabledVertical,
 }: PageWrapperProps) {
-  const { playTurn, direction, animate } = useMillioPreferences();
+  const { playTurn, animate } = useMillioPreferences();
   const turning = useRef(false);
   const [turnError, setTurnError] = useState(false);
   const scrollRef = useBookScroll(
@@ -206,7 +213,7 @@ export function PageWrapper({
   function turn(side: PageDirection) {
     if (turning.current || blocked[side]) return;
     const action = actions[side];
-    setTurnError(false);
+    if (turnError) setTurnError(false);
     animate(side);
     if (side === "left" || side === "right") playTurn();
     turning.current = true;
@@ -218,17 +225,23 @@ export function PageWrapper({
       });
   }
 
-  useEffect(() => {
-    function fromKeyboard(event: KeyboardEvent) {
-      const side = pageDirection(event) ?? verticalDirection(event);
-      if (side && !blocked[side]) {
-        event.preventDefault();
-        turn(side);
-      }
+  // Keep one subscription while typing, but use the current actions and
+  // validation state when a navigation key actually arrives.
+  const fromKeyboard = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== "Enter" && !event.key.startsWith("Arrow")) return;
+    const side =
+      event.key === "ArrowUp" || event.key === "ArrowDown"
+        ? verticalDirection(event)
+        : pageDirection(event);
+    if (side && !blocked[side]) {
+      event.preventDefault();
+      turn(side);
     }
+  });
+  useEffect(() => {
     document.addEventListener("keydown", fromKeyboard);
     return () => document.removeEventListener("keydown", fromKeyboard);
-  });
+  }, []);
 
   function verticalArrow(side: "up" | "down") {
     const handler = side === "up" ? onPageUp : onPageDown;
@@ -236,7 +249,7 @@ export function PageWrapper({
     return (
       <button
         type="button"
-        className={`page-arrow-vertical ${side}-arrow${direction === side ? ` page-turn-${side}` : ""}`}
+        className={`page-arrow-vertical ${side}-arrow`}
         data-page-turn={side}
         aria-label={side === "up" ? upLabel : downLabel}
         disabled={blocked[side]}
@@ -263,7 +276,7 @@ export function PageWrapper({
     >
       <button
         type="button"
-        className={`left-arrow page-arrow ${direction === "left" ? "page-turn-left" : ""}`}
+        className="left-arrow page-arrow"
         data-page-turn="left"
         aria-label={leftLabel}
         hidden={hideLeft}
@@ -313,7 +326,7 @@ export function PageWrapper({
       </div>
       <button
         type="button"
-        className={`right-arrow page-arrow ${direction === "right" ? "page-turn-right" : ""}`}
+        className="right-arrow page-arrow"
         data-page-turn="right"
         aria-label={rightLabel}
         hidden={hideRight}

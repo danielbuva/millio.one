@@ -101,11 +101,11 @@ body:has(.book-page-contained) {
   cursor: none;
 }
 
-.page-turn-right {
+:where([data-turn-feedback="right"]) .right-arrow {
   transform: translateX(8px);
 }
 
-.page-turn-left {
+:where([data-turn-feedback="left"]) .left-arrow {
   transform: translateX(-8px);
 }
 
@@ -199,10 +199,10 @@ button.page-arrow-vertical:disabled {
   color: var(--line);
   cursor: not-allowed;
 }
-.page-turn-up {
+:where([data-turn-feedback="up"]) .up-arrow {
   transform: translateY(-8px);
 }
-.page-turn-down {
+:where([data-turn-feedback="down"]) .down-arrow {
   transform: translateY(8px);
 }
 .book-header > button.up-arrow {
@@ -233,16 +233,16 @@ button.page-arrow-vertical:disabled {
 
 /* Keep horizontal navigation in place, and slide both leaves of the book
    on the same curve. Vertical turns include their contextual return arrow. */
-html[data-paper-motion="left"] {
+html[data-paper-motion="left"]::view-transition {
   --paper-x: -100%;
 }
-html[data-paper-motion="right"] {
+html[data-paper-motion="right"]::view-transition {
   --paper-x: 100%;
 }
-html[data-paper-motion="up"] {
+html[data-paper-motion="up"]::view-transition {
   --paper-y: -100%;
 }
-html[data-paper-motion="down"] {
+html[data-paper-motion="down"]::view-transition {
   --paper-y: 100%;
 }
 html:is([data-paper-motion="left"], [data-paper-motion="right"])
