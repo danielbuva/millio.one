@@ -1,6 +1,6 @@
 import type { EntryKind, JournalEntry } from "@/convex/model";
 import { buildSearchText } from "@/lib/journal/content";
-import { entryTags, ritualName } from "../journey-data";
+import { calendarKey, dayOf, entryTags, ritualName } from "../journey-data";
 
 export const activities = {
   daily: "morning preparation",
@@ -25,36 +25,16 @@ export const emptyFilters: SearchFilters = {
   date: "",
 };
 
-// Keep day keys identical to HTML date values even when a browser chooses
-// a different ordering or punctuation for its localized dates.
-export function calendarKey(date: Date) {
-  return [
-    String(date.getFullYear()).padStart(4, "0"),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
+export { calendarKey, dayOf };
 
-let formatter: Intl.DateTimeFormat | undefined;
-let lastZone: string | undefined;
-export function dayOf(entry: JournalEntry) {
-  if (!formatter || lastZone !== entry.timeZone) {
-    lastZone = entry.timeZone;
-    formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: lastZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-  }
-  const parts = formatter.formatToParts(entry.occurredAt);
-  return ["year", "month", "day"]
-    .map((type) => parts.find((part) => part.type === type)?.value)
-    .join("-");
-}
-
-export function searchEntries(entries: JournalEntry[], filters: SearchFilters) {
+export function searchEntries(
+  entries: JournalEntry[],
+  filters: SearchFilters,
+  index?: WeakMap<JournalEntry, string>,
+) {
   const terms = filters.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length && !filters.activity && !filters.date && !filters.feeling)
+    return entries;
   return entries.filter((entry) => {
     if (filters.activity && entry.kind !== filters.activity) return false;
     if (filters.date && dayOf(entry) !== filters.date) return false;
@@ -65,14 +45,18 @@ export function searchEntries(entries: JournalEntry[], filters: SearchFilters) {
       return false;
     if (!terms.length) return true;
 
-    const searchable = [
-      activities[entry.kind],
-      ritualName(entry),
-      ...entryTags(entry),
-      buildSearchText(entry),
-    ]
-      .join("\n")
-      .toLowerCase();
+    let searchable = index?.get(entry);
+    if (searchable === undefined) {
+      searchable = [
+        activities[entry.kind],
+        ritualName(entry),
+        ...entryTags(entry),
+        buildSearchText(entry),
+      ]
+        .join("\n")
+        .toLowerCase();
+      index?.set(entry, searchable);
+    }
     return terms.every((term) => searchable.includes(term));
   });
 }

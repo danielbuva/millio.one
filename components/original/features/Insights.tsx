@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useJournal } from "@/hooks/journal/context";
 import { PageWrapper } from "../Layout";
 import { JournalNav } from "../JournalHome";
@@ -11,16 +11,6 @@ import "./retrospective.css";
 const moodNames = ["terrible", "bad", "neutral", "good", "excellent"];
 const weekdays = ["m", "t", "w", "t", "f", "s", "s"];
 const maxPages = 6;
-
-function dayLabel(date: Date) {
-  return date
-    .toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    })
-    .toLowerCase();
-}
 
 function Pips({ value }: { value: number }) {
   return (
@@ -37,12 +27,14 @@ function Pips({ value }: { value: number }) {
   );
 }
 
-function MoodLine({
+const MoodLine = memo(function MoodLine({
   points,
+  labels,
   from,
   to,
 }: {
   points: { entryId: string; occurredAt: number; mood: number }[];
+  labels: string[];
   from: number;
   to: number;
 }) {
@@ -76,7 +68,7 @@ function MoodLine({
         />
       ))}
       {points.length > 1 && <path className="insight-line" d={path} />}
-      {points.map((p) => (
+      {points.map((p, i) => (
         <circle
           key={p.entryId}
           className="insight-dot"
@@ -84,14 +76,12 @@ function MoodLine({
           cy={y(p.mood)}
           r={4}
         >
-          <title>
-            {dayLabel(new Date(p.occurredAt))}: {moodNames[p.mood - 1]}
-          </title>
+          <title>{labels[i]}</title>
         </circle>
       ))}
     </svg>
   );
-}
+});
 
 function MoodContext({
   comparisons,
@@ -160,26 +150,61 @@ function MoodContext({
 
 export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
   const journal = useJournal();
+  const today = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  ).getTime();
   const data = useMemo(
-    () => summarize(journal.entries, journal.moods, now),
-    [journal.entries, journal.moods, now],
+    () => summarize(journal.entries, journal.moods, new Date(today)),
+    [journal.entries, journal.moods, today],
   );
+  // The clock advances the chart endpoint without changing the calendar or
+  // its accessible labels. Reuse one formatter for all displayed dates.
+  const labels = useMemo(() => {
+    const dates = new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+    return {
+      days: data.days.map((day) => dates.format(day.date).toLowerCase()),
+      moods: data.moods.map(
+        (point) =>
+          `${dates.format(point.occurredAt).toLowerCase()}: ${moodNames[point.mood - 1]}`,
+      ),
+    };
+  }, [data]);
   // The journey loads entries a page at a time. Open enough pages to cover
   // the window, with a ceiling so a very busy month stays light.
-  const pages = useRef(0);
+  const pages = useRef({ count: 0, requestedThrough: "" });
   const oldest = journal.entries.at(-1)?.occurredAt;
   useEffect(() => {
+    // A subscription refresh or Strict Mode replay may run this effect
+    // again before the reader's previous page request has landed.
+    const boundary = `${journal.entries.length}/${oldest}`;
     if (
       journal.more &&
+      !journal.loadingMore &&
       !journal.loading &&
       oldest !== undefined &&
       oldest >= data.from &&
-      pages.current < maxPages
+      pages.current.count < maxPages &&
+      pages.current.requestedThrough !== boundary
     ) {
-      pages.current++;
+      pages.current.count++;
+      pages.current.requestedThrough = boundary;
       journal.loadMore();
     }
-  }, [journal.more, journal.loading, journal.loadMore, oldest, data.from]);
+  }, [
+    journal.entries.length,
+    journal.more,
+    journal.loadingMore,
+    journal.loading,
+    journal.loadMore,
+    oldest,
+    data.from,
+  ]);
 
   // Totals are complete once the oldest open entry predates the window, or
   // there is nothing older. Otherwise say plainly what they cover.
@@ -187,7 +212,9 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
   // further page can be fetched, so treat that cache the same way.
   const offline = journal.mode === "private" && journal.status === "offline";
   const partial =
-    (journal.more || offline) && oldest !== undefined && oldest >= data.from;
+    (journal.more || journal.loadingMore || offline) &&
+    oldest !== undefined &&
+    oldest >= data.from;
   const lead = (data.days[0].date.getDay() + 6) % 7;
   const loading = journal.loading && journal.entries.length === 0;
   const moodLabel =
@@ -220,13 +247,16 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
           {partial && (
             <p className="insight-lead" role="note">
               from your latest {journal.entries.length} entries.{" "}
-              {journal.more && (
+              {(journal.more || journal.loadingMore) && (
                 <button
                   type="button"
                   className="original-plain-button insight-more"
                   onClick={journal.loadMore}
+                  disabled={journal.loadingMore}
                 >
-                  open older entries
+                  {journal.loadingMore
+                    ? "opening older entries…"
+                    : "open older entries"}
                 </button>
               )}
             </p>
@@ -264,8 +294,8 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
                 // biome-ignore lint/suspicious/noArrayIndexKey: fixed spacers
                 <span key={`lead-${i}`} aria-hidden="true" />
               ))}
-              {data.days.map((day) => {
-                const label = `${dayLabel(day.date)}: ${
+              {data.days.map((day, i) => {
+                const label = `${labels.days[i]}: ${
                   day.count
                     ? `${day.count} ${day.count === 1 ? "entry" : "entries"}`
                     : "no entries"
@@ -301,17 +331,15 @@ export function Insights({ onDown, now }: { onDown: () => void; now: Date }) {
                   </span>
                   <MoodLine
                     points={data.moods}
+                    labels={labels.moods}
                     from={data.from}
                     to={now.getTime()}
                   />
                   <span className="insight-axis">terrible</span>
                 </div>
                 <ul className="millio-sr-only">
-                  {data.moods.map((p) => (
-                    <li key={p.entryId}>
-                      {dayLabel(new Date(p.occurredAt))}:{" "}
-                      {moodNames[p.mood - 1]}
-                    </li>
+                  {data.moods.map((p, i) => (
+                    <li key={p.entryId}>{labels.moods[i]}</li>
                   ))}
                 </ul>
               </>

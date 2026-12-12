@@ -59,3 +59,29 @@ describe("journey archive", () => {
     expect(searchEntries([entry], emptyFilters)).toEqual([entry]);
   });
 });
+
+it("indexes each matching entry once and rechecks replacement content", () => {
+  let reads = 0;
+  const old = {
+    ...entry,
+    get body() {
+      reads++;
+      return "moonlight";
+    },
+  };
+  const index = new WeakMap<JournalEntry, string>();
+  const find = (text: string, entries = [old]) =>
+    searchEntries(entries, { ...emptyFilters, text }, index);
+  expect(find("")).toHaveLength(1);
+  expect(index.has(old)).toBe(false);
+  for (const text of ["m", "mo", "moon", "moonlight"]) {
+    expect(find(text)).toHaveLength(1);
+  }
+  expect(reads).toBe(1);
+  const replacement = { ...entry, body: "sunrise" };
+  expect(find("moonlight", [replacement])).toHaveLength(0);
+  expect(find("sunrise", [replacement])).toHaveLength(1);
+  const extra = { ...entry, entryId: "second", body: "sunflowers" };
+  expect(find("sun", [replacement, extra])).toEqual([replacement, extra]);
+  expect(find("sunflowers", [replacement])).toHaveLength(0);
+});

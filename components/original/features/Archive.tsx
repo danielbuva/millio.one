@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
 import { JournalNav } from "../JournalHome";
 import { Entry } from "../Journey";
+import { groupByDay } from "../journey-data";
 import { PageWrapper } from "../Layout";
 import {
   activities,
   adjacentMonth,
   calendarKey,
-  dayOf,
   emptyFilters,
   monthDays,
   searchEntries,
@@ -25,7 +25,21 @@ export interface ArchiveView {
 
 type ArchivePage = "calendar" | "search" | "bookmarks";
 
-const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
+// Keep the long-date formatter off the startup path until an archive opens.
+let fullDate: Intl.DateTimeFormat | undefined;
+function dateLabel(date: Date) {
+  fullDate ??= new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
+  return fullDate.format(date);
+}
+
+const DateHeading = memo(function DateHeading({ day }: { day: string }) {
+  return (
+    <h2 className="entry-date">
+      {dateLabel(new Date(`${day}T12:00:00`)).toLowerCase()}
+    </h2>
+  );
+});
+
 const week = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 function countLabel(count: number) {
@@ -33,25 +47,42 @@ function countLabel(count: number) {
 }
 
 function Calendar({
-  entries,
+  days,
   selected,
   today,
   select,
 }: {
-  entries: JournalEntry[];
+  days: Map<string, JournalEntry[]>;
   selected: string;
   today: string;
   select: (day: string) => void;
 }) {
-  const { first, offset, dates } = monthDays(selected);
-  const counts = new Map<string, number>();
-  for (const entry of entries) {
-    const key = dayOf(entry);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const next = adjacentMonth(first, 1);
+  const month = selected.slice(0, 7);
+  const { first, offset, dates, next, heading } = useMemo(() => {
+    const { first, offset, dates } = monthDays(`${month}-01`);
+    return {
+      first,
+      offset,
+      dates: dates.map((date) => ({
+        key: calendarKey(date),
+        number: date.getDate(),
+        label: dateLabel(date),
+      })),
+      next: adjacentMonth(first, 1),
+      heading: first
+        .toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        })
+        .toLowerCase(),
+    };
+  }, [month]);
   // An entry made while travelling can already be in the next month.
-  const laterEntries = Array.from(counts.keys()).some((key) => key >= next);
+  const laterEntries = useMemo(() => {
+    if (next <= today) return true;
+    for (const key of days.keys()) if (key >= next) return true;
+    return false;
+  }, [days, next, today]);
   return (
     <div className="archive-calendar">
       <div className="archive-month">
@@ -62,18 +93,11 @@ function Calendar({
         >
           ‹
         </button>
-        <h2 aria-live="polite">
-          {first
-            .toLocaleDateString("en-US", {
-              month: "long",
-              year: "numeric",
-            })
-            .toLowerCase()}
-        </h2>
+        <h2 aria-live="polite">{heading}</h2>
         <button
           type="button"
           aria-label="next month"
-          disabled={next > today && !laterEntries}
+          disabled={!laterEntries}
           onClick={() => select(next)}
         >
           ›
@@ -85,9 +109,8 @@ function Calendar({
             {name[0]}
           </span>
         ))}
-        {dates.map((date, index) => {
-          const key = calendarKey(date);
-          const count = counts.get(key) ?? 0;
+        {dates.map(({ key, number, label }, index) => {
+          const count = days.get(key)?.length ?? 0;
           return (
             <button
               key={key}
@@ -95,12 +118,12 @@ function Calendar({
               style={index === 0 ? { gridColumnStart: offset + 1 } : undefined}
               data-date={key}
               data-filled={count > 0 || undefined}
-              aria-label={`${fullDate.format(date)}, ${countLabel(count)}`}
+              aria-label={`${label}, ${countLabel(count)}`}
               aria-current={key === today ? "date" : undefined}
               aria-pressed={key === selected}
               onClick={() => select(key)}
             >
-              {date.getDate()}
+              {number}
             </button>
           );
         })}
@@ -124,10 +147,13 @@ function Search({
   filters: SearchFilters;
   change: (filters: SearchFilters) => void;
 }) {
-  const feelings = new Set(
-    entries.flatMap((entry) => entry.reflection?.description ?? []),
-  );
-  if (filters.feeling) feelings.add(filters.feeling);
+  const feelings = useMemo(() => {
+    const options = new Set(
+      entries.flatMap((entry) => entry.reflection?.description ?? []),
+    );
+    if (filters.feeling) options.add(filters.feeling);
+    return [...options].sort();
+  }, [entries, filters.feeling]);
   return (
     <search className="archive-search">
       <input
@@ -164,7 +190,7 @@ function Search({
           }
         >
           <option value="">all</option>
-          {[...feelings].sort().map((name) => (
+          {feelings.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>
@@ -217,24 +243,24 @@ export function Archive({
   }
 
   const { entries, more, loading, status, bookmarks } = journal;
-  const saved = new Set(bookmarks);
-  const matches =
-    page === "search"
-      ? searchEntries(entries, view.filters)
-      : page === "calendar"
-        ? entries.filter((entry) => dayOf(entry) === view.selected)
-        : entries.filter((entry) => saved.has(entry.entryId));
-  const grouped = new Map<string, JournalEntry[]>();
-  for (const entry of matches) {
-    const key = dayOf(entry);
-    const group = grouped.get(key) ?? [];
-    group.push(entry);
-    grouped.set(key, group);
-  }
+  // Only index matching candidates as text is entered. The cache belongs to
+  // this view, and replacing a saved entry naturally invalidates its text.
+  const [index] = useState(() => new WeakMap<JournalEntry, string>());
+  const calendar = useMemo(
+    () => (page === "calendar" ? groupByDay(entries) : null),
+    [page, entries],
+  );
+  const matches = useMemo(() => {
+    if (calendar) return calendar.get(view.selected) ?? [];
+    if (page === "search") return searchEntries(entries, view.filters, index);
+    const saved = new Set(bookmarks);
+    return entries.filter((entry) => saved.has(entry.entryId));
+  }, [page, calendar, entries, view, index, bookmarks]);
+  const grouped = useMemo(() => groupByDay(matches), [matches]);
   const waiting = loading || (page === "bookmarks" && journal.keepsakesLoading);
   const partial =
     status === "offline" ||
-    (more && (page !== "bookmarks" || matches.length < saved.size));
+    (more && (page !== "bookmarks" || matches.length < bookmarks.length));
   const empty = partial
     ? "no matches in the entries open here."
     : emptyMessages[page];
@@ -256,9 +282,9 @@ export function Archive({
         footer: <JournalNav />,
       }}
     >
-      {page === "calendar" && (
+      {calendar && (
         <Calendar
-          entries={entries}
+          days={calendar}
           today={today}
           selected={view.selected}
           select={(selected) => update({ ...view, selected })}
@@ -285,7 +311,7 @@ export function Archive({
           ) : (
             <>
               {page === "bookmarks"
-                ? `showing ${matches.length} of ${saved.size} bookmarks.`
+                ? `showing ${matches.length} of ${bookmarks.length} bookmarks.`
                 : `looking through the latest ${countLabel(entries.length)}.`}{" "}
               <button
                 type="button"
@@ -301,9 +327,7 @@ export function Archive({
       <div className="days">
         {[...grouped].map(([day, rows]) => (
           <section className="date-group" key={day}>
-            <h2 className="entry-date">
-              {fullDate.format(new Date(`${day}T12:00:00`)).toLowerCase()}
-            </h2>
+            <DateHeading day={day} />
             <div className="entries">
               {rows.map((entry) => (
                 <Entry key={entry.entryId} entry={entry} />

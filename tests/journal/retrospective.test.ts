@@ -111,3 +111,45 @@ describe("mood comparisons", () => {
     expect(summarize(rows.slice(2), [], now).comparisons).toEqual([]);
   });
 });
+
+it("handles local midnight on both sides of the date line when filtering UTC candidates", () => {
+  const rows = [
+    entry("2025-01-01T03:00Z", { timeZone: "Pacific/Honolulu" }),
+    entry("2024-12-31T17:00Z", { timeZone: "Pacific/Kiritimati" }),
+    entry("2024-12-25T03:00Z", { timeZone: "Pacific/Honolulu" }),
+    entry("2024-12-23T17:00Z", { timeZone: "Pacific/Kiritimati" }),
+  ];
+  const data = memories(rows, new Date(2024, 11, 31, 12));
+  expect(data.matches.map((item) => item.label)).toEqual([
+    "a week ago",
+    "a week ago",
+  ]);
+  expect(data.others).toEqual([]);
+  const annual = yearInReflection(rows, 2025);
+  expect(annual.count).toBe(1);
+  expect(annual.months[0].first).toEqual(rows[1]);
+  expect(annual.years).toEqual(new Set([2024, 2025]));
+});
+
+it("counts overlapping tags once apiece and excludes untagged moods from comparisons", () => {
+  const rows = [
+    ["work", "friends"],
+    ["work", "work"],
+    ["friends"],
+    ["family"],
+    [],
+  ].map((origin, i) =>
+    entry(`2026-05-1${i}`, {
+      kind: "mood",
+      mood: i + 1,
+      reflection: { description: [], origin },
+    }),
+  );
+  const { comparisons } = summarize(rows, [], new Date(2026, 4, 21));
+  expect(
+    comparisons.map((c) => [c.name, ...c.groups.map((g) => g.average)]),
+  ).toEqual([
+    ["friends", 2, 3],
+    ["work", 1.5, 3.5],
+  ]);
+});

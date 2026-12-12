@@ -1,6 +1,6 @@
 import type { JournalEntry } from "@/convex/model";
-import { dayOf, calendarKey } from "./archive-data";
-import { countWords, top } from "./insights-data";
+import { dayOf, calendarKey } from "../journey-data";
+import { entryWords, top } from "./insights-data";
 
 // A March 31 memory lands on the last day of February. The same rule
 // preserves an anniversary across a leap year.
@@ -19,42 +19,69 @@ export function passage(entry: JournalEntry) {
   );
 }
 
+const dayMs = 86_400_000;
+
+function ordinal(date: Date) {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / dayMs;
+}
+
 export function memories(entries: JournalEntry[], now: Date) {
   const week = new Date(now);
   week.setDate(week.getDate() - 7);
-  const dates = new Map([
-    [calendarKey(week), "a week ago"],
-    [calendarKey(monthsAgo(now, 1)), "a month ago"],
-    [calendarKey(monthsAgo(now, 12)), "a year ago"],
-  ]);
+  const dates = new Map<string, string>();
+  const candidates = new Set<number>();
+  // UTC and the written date can differ by one calendar day. Only those
+  // three-day windows and the current date need a full time-zone conversion.
+  function add(date: Date, label: string) {
+    dates.set(calendarKey(date), label);
+    const day = ordinal(date);
+    candidates
+      .add(day - 1)
+      .add(day)
+      .add(day + 1);
+  }
+  add(week, "a week ago");
+  add(monthsAgo(now, 1), "a month ago");
+  add(monthsAgo(now, 12), "a year ago");
   const today = calendarKey(now);
+  const current = ordinal(now);
   const matches: { entry: JournalEntry; label: string }[] = [];
   const others: JournalEntry[] = [];
   for (const entry of entries) {
-    const day = dayOf(entry);
-    if (day >= today || !passage(entry)) continue;
-    const label = dates.get(day);
+    if (!passage(entry)) continue;
+    const utcDay = Math.floor(entry.occurredAt / dayMs);
+    if (utcDay >= current - 1 && dayOf(entry) >= today) continue;
+    const label = candidates.has(utcDay) ? dates.get(dayOf(entry)) : undefined;
     if (label) matches.push({ entry, label });
     else others.push(entry);
   }
-  // Rotate the extra page once a day, without randomizing on every render.
-  const ordinal =
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
-  const start = others.length ? ordinal % others.length : 0;
-  return {
-    matches,
-    others: [...others.slice(start), ...others.slice(0, start)],
-  };
+  // Offset the cursor once a day instead of copying the entire list to rotate it.
+  return { matches, others, offset: current };
 }
 
+const monthNames = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
 export function yearInReflection(entries: JournalEntry[], year: number) {
-  const months = Array.from({ length: 12 }, (_, index) => ({
-    name: new Date(year, index, 1)
-      .toLocaleString("en-US", { month: "long" })
-      .toLowerCase(),
+  const months = monthNames.map((name) => ({
+    name,
     count: 0,
     first: undefined as JournalEntry | undefined,
   }));
+  const years = new Set<number>();
+  const utc = new Date(0);
   const days = new Set<string>();
   const feelings = new Map<string, number>();
   let words = 0;
@@ -63,8 +90,22 @@ export function yearInReflection(entries: JournalEntry[], year: number) {
   let mornings = 0;
   let evenings = 0;
   for (const entry of entries) {
+    // Collect options during the same pass. Away from the New Year
+    // boundary, dates outside this year need no formatter or day string.
+    utc.setTime(entry.occurredAt);
+    const utcYear = utc.getUTCFullYear();
+    if (
+      utcYear !== year &&
+      !(utc.getUTCMonth() === 0 && utc.getUTCDate() === 1) &&
+      !(utc.getUTCMonth() === 11 && utc.getUTCDate() === 31)
+    ) {
+      years.add(utcYear);
+      continue;
+    }
     const date = dayOf(entry);
-    if (Number(date.slice(0, 4)) !== year) continue;
+    const writtenYear = Number(date.slice(0, 4));
+    years.add(writtenYear);
+    if (writtenYear !== year) continue;
     const month = months[Number(date.slice(5, 7)) - 1];
     month.count++;
     if (
@@ -80,12 +121,12 @@ export function yearInReflection(entries: JournalEntry[], year: number) {
     if (entry.kind === "nightly") evenings++;
     if (entry.kind === "breathing" || entry.kind === "meditation")
       seconds += entry.durationSeconds ?? 0;
-    words += countWords(entry.body);
-    for (const answer of entry.answers) words += countWords(answer.response);
+    words += entryWords(entry);
     for (const feeling of entry.reflection?.description ?? [])
       feelings.set(feeling, (feelings.get(feeling) ?? 0) + 1);
   }
   return {
+    years,
     months,
     days: days.size,
     words,

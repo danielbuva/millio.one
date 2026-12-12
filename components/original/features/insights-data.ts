@@ -1,6 +1,6 @@
 import type { JournalEntry } from "@/convex/model";
 import type { MoodPoint } from "@/lib/journal/moods";
-import { dayKey } from "../journey-data";
+import { calendarKey, dayOf } from "../journey-data";
 
 export const windowDays = 30;
 
@@ -31,9 +31,18 @@ function startOfDay(date: Date) {
   return copy;
 }
 
-export function countWords(text: string) {
-  const trimmed = text.trim();
-  return trimmed ? trimmed.split(/\s+/).length : 0;
+function countWords(text: string) {
+  // Count runs directly instead of allocating an array of words.
+  const word = /\S+/g;
+  let count = 0;
+  while (word.test(text)) count++;
+  return count;
+}
+
+export function entryWords(entry: JournalEntry) {
+  let words = countWords(entry.body);
+  for (const answer of entry.answers) words += countWords(answer.response);
+  return words;
 }
 
 export function top(counts: Map<string, number>, n: number) {
@@ -56,8 +65,11 @@ interface MoodComparison {
   groups: { label: string; count: number; average: number }[];
 }
 
-function mean(values: number[]) {
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
+type Total = { sum: number; count: number };
+
+function add(total: Total, value: number) {
+  total.sum += value;
+  total.count++;
 }
 
 function compareMoods(entries: JournalEntry[]): MoodComparison[] {
@@ -65,63 +77,78 @@ function compareMoods(entries: JournalEntry[]): MoodComparison[] {
   function compare(
     name: string,
     kind: MoodComparison["kind"],
-    groups: [string, number[]][],
+    groups: [string, Total][],
   ) {
-    if (groups.some(([, scores]) => scores.length < 2)) return;
+    if (groups.some(([, total]) => total.count < 2)) return;
     comparisons.push({
       name,
       kind,
-      groups: groups.map(([label, scores]) => ({
+      groups: groups.map(([label, { sum, count }]) => ({
         label,
-        count: scores.length,
-        average: mean(scores),
+        count,
+        average: sum / count,
       })),
     });
   }
 
-  // Each day contributes once to a rating comparison, even if the writer
-  // checked in several times. Never substitute an unpaired day or a zero.
-  const days = new Map<string, number[]>();
-  const tagged: { topics: string[]; score: number }[] = [];
-  const topics = new Set<string>();
+  // Each day contributes once to a rating comparison. Match on the dates
+  // recorded by the writer, even when they differ from the viewer's date.
+  const days = new Map<string, Total>();
+  const tagged = { sum: 0, count: 0 };
+  const topics = new Map<string, Total>();
   for (const entry of entries) {
     if (entry.kind !== "mood" || entry.mood === undefined) continue;
-    const key = dayKey(entry.occurredAt, entry.timeZone);
-    const scores = days.get(key) ?? [];
-    scores.push(entry.mood);
-    days.set(key, scores);
-    if (entry.reflection?.origin.length) {
-      tagged.push({ topics: entry.reflection.origin, score: entry.mood });
-      for (const topic of entry.reflection.origin) topics.add(topic);
+    const key = dayOf(entry);
+    const day = days.get(key) ?? { sum: 0, count: 0 };
+    add(day, entry.mood);
+    days.set(key, day);
+    const names = entry.reflection?.origin;
+    if (!names?.length) continue;
+    add(tagged, entry.mood);
+    for (const name of new Set(names)) {
+      const total = topics.get(name) ?? { sum: 0, count: 0 };
+      add(total, entry.mood);
+      topics.set(name, total);
     }
   }
-  for (const [kind, field, name] of ratingFields) {
-    const high: number[] = [];
-    const low: number[] = [];
-    const seen = new Set<string>();
+  if (days.size >= 4) {
+    const pairs = ratingFields.map(() => ({
+      seen: new Set<string>(),
+      high: { sum: 0, count: 0 },
+      low: { sum: 0, count: 0 },
+    }));
     for (const entry of entries) {
-      const value = entry.reflection?.[field];
-      if (entry.kind !== kind || value === undefined) continue;
-      const key = dayKey(entry.occurredAt, entry.timeZone);
-      const scores = days.get(key);
-      if (!scores || seen.has(key)) continue;
-      seen.add(key);
-      (value >= 3 ? high : low).push(mean(scores));
+      if (entry.kind !== "daily" && entry.kind !== "nightly") continue;
+      const key = dayOf(entry);
+      const day = days.get(key);
+      if (!day) continue;
+      ratingFields.forEach(([kind, field], i) => {
+        const value = entry.reflection?.[field];
+        if (entry.kind !== kind || value === undefined) return;
+        const { seen, high, low } = pairs[i];
+        if (seen.has(key)) return;
+        seen.add(key);
+        add(value >= 3 ? high : low, day.sum / day.count);
+      });
     }
-    compare(name, "rating", [
-      ["rated 4–5", high],
-      ["rated 1–3", low],
-    ]);
+    ratingFields.forEach(([, , name], i) => {
+      compare(name, "rating", [
+        ["rated 4–5", pairs[i].high],
+        ["rated 1–3", pairs[i].low],
+      ]);
+    });
   }
-  for (const name of [...topics].sort()) {
-    const withTopic: number[] = [];
-    const without: number[] = [];
-    for (const entry of tagged) {
-      (entry.topics.includes(name) ? withTopic : without).push(entry.score);
-    }
+  // A multi-topic check-in contributes once to each selected group. The
+  // complement follows from the total, without rescanning for every topic.
+  for (const name of [...topics.keys()].sort()) {
+    const total = topics.get(name);
+    if (!total) continue;
     compare(name, "topic", [
-      ["selected", withTopic],
-      ["other topics", without],
+      ["selected", total],
+      [
+        "other topics",
+        { count: tagged.count - total.count, sum: tagged.sum - total.sum },
+      ],
     ]);
   }
   return comparisons;
@@ -142,7 +169,7 @@ export function summarize(
   for (let i = 0; i < windowDays; i++) {
     const date = new Date(first);
     date.setDate(first.getDate() + i);
-    days.push({ key: dayKey(date), date, count: 0 });
+    days.push({ key: calendarKey(date), date, count: 0 });
   }
   const byKey = new Map(days.map((day) => [day.key, day]));
   const recent = entries.filter((e) => e.occurredAt >= from);
@@ -153,12 +180,11 @@ export function summarize(
   const sums = ratingFields.map(() => ({ sum: 0, count: 0 }));
 
   for (const entry of recent) {
-    const day = byKey.get(dayKey(entry.occurredAt));
+    const day = byKey.get(calendarKey(new Date(entry.occurredAt)));
     if (day) day.count++;
     if (entry.kind === "breathing" || entry.kind === "meditation")
       still += entry.durationSeconds ?? 0;
-    words += countWords(entry.body);
-    for (const answer of entry.answers) words += countWords(answer.response);
+    words += entryWords(entry);
     const detail = entry.reflection;
     for (const name of detail?.description ?? [])
       feelings.set(name, (feelings.get(name) ?? 0) + 1);

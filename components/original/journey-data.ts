@@ -7,18 +7,17 @@ export function editHash(entryId: string) {
   return `edit/${encodeURIComponent(entryId)}`;
 }
 
-// A journey page can format the same zone dozens of times. Reuse only
-// the most recent formatter of each kind, never the dates or entry text.
+// Reuse formatters across pages and trips. The pool is bounded even for
+// imported journals with hundreds of different zones.
 function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
-  let zone: string | undefined;
-  let last: Intl.DateTimeFormat | undefined;
-  return (timeZone?: string) => {
-    if (timeZone === undefined) return new Intl.DateTimeFormat(locale, options);
-    if (!last || zone !== timeZone) {
-      last = new Intl.DateTimeFormat(locale, { ...options, timeZone });
-      zone = timeZone;
-    }
-    return last;
+  const zones = new Map<string, Intl.DateTimeFormat>();
+  return (timeZone: string) => {
+    const known = zones.get(timeZone);
+    if (known) return known;
+    const next = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    if (zones.size === 4) zones.clear();
+    zones.set(timeZone, next);
+    return next;
   };
 }
 
@@ -35,19 +34,75 @@ const time = formatter("en-US", {
   hour12: true,
 });
 
+export function calendarKey(date: Date) {
+  return [
+    String(date.getFullYear()).padStart(4, "0"),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 export function dayKey(date: number | Date, timeZone?: string) {
-  return day(timeZone).format(date);
+  if (!timeZone)
+    return calendarKey(typeof date === "number" ? new Date(date) : date);
+  const format = day(timeZone);
+  const iso = format.format(date);
+  if (iso.length === 10 && iso[4] === "-" && iso[7] === "-") return iso;
+  // Some browsers use a different ordering for en-CA. Keep date queries,
+  // groupings and HTML date inputs on the same YYYY-MM-DD keys.
+  const parts = format.formatToParts(date);
+  return ["year", "month", "day"]
+    .map((type) => parts.find((part) => part.type === type)?.value)
+    .join("-");
+}
+
+export function dayOf(entry: JournalEntry) {
+  return dayKey(entry.occurredAt, entry.timeZone);
+}
+
+export function groupByDay(entries: JournalEntry[]) {
+  const days = new Map<string, JournalEntry[]>();
+  for (const entry of entries) {
+    const key = dayOf(entry);
+    const group = days.get(key);
+    if (group) group.push(entry);
+    else days.set(key, [entry]);
+  }
+  return days;
+}
+
+export function journeyDates(now: Date) {
+  const zones = new Map<string, { today: string; yesterday: string }>();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return (
+    key: string,
+    entry: Pick<JournalEntry, "occurredAt" | "timeZone">,
+  ) => {
+    const { occurredAt, timeZone } = entry;
+    let relativeDays = zones.get(timeZone);
+    if (!relativeDays) {
+      relativeDays = {
+        today: dayKey(now, timeZone),
+        yesterday: dayKey(yesterday, timeZone),
+      };
+      zones.set(timeZone, relativeDays);
+    }
+    const relative =
+      key === relativeDays.today
+        ? "today"
+        : key === relativeDays.yesterday
+          ? "yesterday"
+          : weekday(timeZone).format(occurredAt).toLowerCase();
+    return { relative, date: monthDay(timeZone).format(occurredAt) };
+  };
 }
 
 export function dateText(occurredAt: number, timeZone: string, now: Date) {
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const key = dayKey(occurredAt, timeZone);
-  let relative: string;
-  if (key === dayKey(now, timeZone)) relative = "today";
-  else if (key === dayKey(yesterday, timeZone)) relative = "yesterday";
-  else relative = weekday(timeZone).format(occurredAt).toLowerCase();
-  return { relative, date: monthDay(timeZone).format(occurredAt) };
+  return journeyDates(now)(dayKey(occurredAt, timeZone), {
+    occurredAt,
+    timeZone,
+  });
 }
 
 export function timeText(entry: JournalEntry) {

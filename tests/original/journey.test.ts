@@ -1,5 +1,11 @@
-import { expect, it } from "vitest";
-import { dateText, dayKey, timeText } from "@/components/original/journey-data";
+import { expect, it, vi } from "vitest";
+import {
+  dateText,
+  dayKey,
+  timeText,
+  groupByDay,
+  journeyDates,
+} from "@/components/original/journey-data";
 import { demoEntries } from "@/lib/journal/demo";
 
 it("uses each entry's zone and recomputes relative dates across midnight", () => {
@@ -27,4 +33,45 @@ it("uses each entry's zone and recomputes relative dates across midnight", () =>
       dateText(occurredAt, timeZone, new Date("2026-02-05T12:00Z")).relative,
     ).toBe(local ? "monday" : "sunday");
   }
+});
+
+it("groups by original calendar day, preserving entry order across time zones", () => {
+  const now = new Date("2024-03-01T03:00Z");
+  const at = now.getTime() - 60_000;
+  const entries = demoEntries(now)
+    .slice(0, 3)
+    .map((entry, i) => ({
+      ...entry,
+      timeZone: i === 1 ? "Asia/Tokyo" : "America/Los_Angeles",
+      occurredAt: at - i * 60_000,
+    }));
+  const days = groupByDay(entries);
+  expect([...days.keys()]).toEqual(["2024-02-29", "2024-03-01"]);
+  expect(days.get("2024-02-29")).toEqual([entries[0], entries[2]]);
+  const dateFor = journeyDates(now);
+  for (const [key, group] of days) {
+    expect(dateFor(key, group[0]).relative).toBe("today");
+  }
+  const tomorrow = journeyDates(new Date("2024-03-02T03:00Z"));
+  for (const [key, group] of days) {
+    expect(tomorrow(key, group[0]).relative).toBe("yesterday");
+  }
+});
+
+it("reuses at most four formatter types per zone, even across interleaved trips", () => {
+  const entries = demoEntries(new Date("2026-02-03T12:00Z"));
+  const zones = ["Asia/Tokyo", "Europe/London", "America/Los_Angeles"];
+  const format = vi.spyOn(Intl, "DateTimeFormat");
+  const dateFor = journeyDates(new Date("2026-03-01T12:00Z"));
+  for (let i = 0; i < 240; i++) {
+    const entry = {
+      ...entries[i % entries.length],
+      timeZone: zones[i % zones.length],
+    };
+    const key = dayKey(entry.occurredAt, entry.timeZone);
+    dateFor(key, entry);
+    timeText(entry);
+    dayKey(entry.occurredAt);
+  }
+  expect(format.mock.calls.length).toBeLessThanOrEqual(zones.length * 4);
 });

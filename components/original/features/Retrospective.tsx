@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
 import { JournalNav } from "../JournalHome";
@@ -8,11 +8,10 @@ import { PageWrapper } from "../Layout";
 import Sun from "../icons/Entry/Sun";
 import Moon from "../icons/Entry/Moon";
 import { durationText, entryHash, ritualName } from "../journey-data";
-import { dayOf } from "./archive-data";
 import { memories, passage, yearInReflection } from "./retrospective-data";
 import "./retrospective.css";
 
-function Excerpt({ entry }: { entry: JournalEntry }) {
+const Excerpt = memo(function Excerpt({ entry }: { entry: JournalEntry }) {
   const date = new Date(entry.occurredAt).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
@@ -35,7 +34,7 @@ function Excerpt({ entry }: { entry: JournalEntry }) {
       <span className="review-link">open entry</span>
     </a>
   );
-}
+});
 
 export interface ReviewSelection {
   cursor: number;
@@ -51,12 +50,20 @@ interface ReviewProps {
 
 function Memories({ now, selection, onSelect }: ReviewProps) {
   const journal = useJournal();
-  const { matches, others } = useMemo(
-    () => memories(journal.entries, now),
-    [journal.entries, now],
+  const today = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    12,
+  ).getTime();
+  const { matches, others, offset } = useMemo(
+    () => memories(journal.entries, new Date(today)),
+    [journal.entries, today],
   );
   const { cursor } = selection;
-  const extra = others.length ? others[cursor % others.length] : undefined;
+  const extra = others.length
+    ? others[(offset + cursor) % others.length]
+    : undefined;
 
   return (
     <>
@@ -142,18 +149,13 @@ function Year({ now, selection, onSelect }: ReviewProps) {
   const journal = useJournal();
   const year = selection.year ?? now.getFullYear();
   const selectedMonth = selection.month;
-  const years = useMemo(() => {
-    const available = new Set(
-      journal.entries.map((entry) => Number(dayOf(entry).slice(0, 4))),
-    );
-    available.add(now.getFullYear());
-    available.add(year);
-    return [...available].sort((a, b) => b - a);
-  }, [journal.entries, now, year]);
   const data = useMemo(
     () => yearInReflection(journal.entries, year),
     [journal.entries, year],
   );
+  const years = new Set(data.years);
+  years.add(now.getFullYear());
+  years.add(year);
   const month =
     selectedMonth !== undefined && data.months[selectedMonth].count
       ? data.months[selectedMonth]
@@ -165,14 +167,19 @@ function Year({ now, selection, onSelect }: ReviewProps) {
         <select
           value={year}
           onChange={(event) => {
-            onSelect({ cursor: selection.cursor, year: Number(event.target.value) });
+            onSelect({
+              cursor: selection.cursor,
+              year: Number(event.target.value),
+            });
           }}
         >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
+          {[...years]
+            .sort((a, b) => b - a)
+            .map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
         </select>
       </label>
       <YearIllustration year={year} />
@@ -260,19 +267,22 @@ export function Retrospective({
       }}
     >
       <div className="retrospective">
-        {journal.loading ? (
+        {journal.loading && !journal.entries.length ? (
           <p role="status">opening your journal…</p>
         ) : (
           <>
-            {journal.more ? (
+            {journal.more || journal.loadingMore ? (
               <p className="review-scope">
                 from your latest {journal.entries.length} entries.{" "}
                 <button
                   type="button"
                   className="review-link"
                   onClick={journal.loadMore}
+                  disabled={journal.loadingMore}
                 >
-                  load older entries
+                  {journal.loadingMore
+                    ? "opening older entries…"
+                    : "load older entries"}
                 </button>
               </p>
             ) : (

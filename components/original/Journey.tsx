@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import type { JournalEntry } from "@/convex/model";
 import type { Journal } from "@/hooks/journal/context";
 import Moon from "./icons/Entry/Moon";
@@ -16,8 +17,8 @@ import { JournalNav } from "./JournalHome";
 import { PageWrapper } from "./Layout";
 import {
   breathCount,
-  dateText,
-  dayKey,
+  groupByDay,
+  journeyDates,
   durationText,
   entryHash,
   entryTags,
@@ -49,7 +50,7 @@ function EntryIcon({ entry }: { entry: JournalEntry }) {
   }
 }
 
-export function Entry({ entry }: { entry: JournalEntry }) {
+export const Entry = memo(function Entry({ entry }: { entry: JournalEntry }) {
   const isBreathing = entry.kind === "breathing";
   const isMood = entry.kind === "mood";
   const isStill = entry.kind === "meditation";
@@ -116,7 +117,7 @@ export function Entry({ entry }: { entry: JournalEntry }) {
       </div>
     </a>
   );
-}
+});
 
 export function Journey({
   journal,
@@ -127,13 +128,8 @@ export function Journey({
   go: (page: string) => void;
   now: Date;
 }) {
-  const days = new Map<string, JournalEntry[]>();
-  for (const entry of journal.entries) {
-    const key = dayKey(entry.occurredAt, entry.timeZone);
-    const day = days.get(key);
-    if (day) day.push(entry);
-    else days.set(key, [entry]);
-  }
+  const days = useMemo(() => groupByDay(journal.entries), [journal.entries]);
+  const dateFor = journeyDates(now);
 
   return (
     <PageWrapper
@@ -189,11 +185,7 @@ export function Journey({
       {days.size > 0 ? (
         <div className="days">
           {[...days].map(([key, entries]) => {
-            const date = dateText(
-              entries[0].occurredAt,
-              entries[0].timeZone,
-              now,
-            );
+            const date = dateFor(key, entries[0]);
             return (
               <section className="date-group" key={key}>
                 <h2 className="entry-date">
