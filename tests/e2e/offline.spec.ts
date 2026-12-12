@@ -40,7 +40,9 @@ test("the public demo shell restores offline, completes a ritual and keeps priva
   await expect(page.getByRole("heading", { name: "breathe." })).toBeVisible();
   for (const screen of ["write", "sit", "insights"]) {
     await page.goto(`/demo#${screen}`);
-    await expect(page.getByRole("heading", { name: `${screen}.` })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: `${screen}.` }),
+    ).toBeVisible();
   }
   await page.goto("/journal");
   await expect(page.getByRole("heading", { name: /offline/i })).toBeVisible();

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { DraftWriter } from "@/components/journal/draft-writer";
+import { SyncNotice } from "@/components/journal/SyncNotice";
 import type { JournalEntry } from "@/convex/model";
 import { useJournal } from "@/hooks/journal/context";
 import { useChime } from "../breathe/use-chime";
@@ -35,10 +37,13 @@ type WakeLock = { release(): Promise<void> };
 interface Props {
   onUp: () => void;
   onDown: () => void;
+  registerWriter: (
+    writer: Pick<DraftWriter, "needsFlush" | "flush">,
+  ) => () => void;
   initialMinutes?: number;
 }
 
-export function Sit({ onUp, onDown, initialMinutes }: Props) {
+export function Sit({ onUp, onDown, initialMinutes, registerWriter }: Props) {
   // Keep countdown renders below PageWrapper and its keyboard listener.
   const [phase, setPhase] = useState<Phase>("ready");
   const running = phase === "running";
@@ -71,6 +76,7 @@ export function Sit({ onUp, onDown, initialMinutes }: Props) {
       <SitTimer
         phase={phase}
         setPhase={setPhase}
+        registerWriter={registerWriter}
         initialMinutes={initialMinutes}
       />
     </PageWrapper>
@@ -80,10 +86,12 @@ export function Sit({ onUp, onDown, initialMinutes }: Props) {
 function SitTimer({
   phase,
   setPhase,
+  registerWriter,
   initialMinutes,
 }: {
   phase: Phase;
   setPhase: (phase: Phase) => void;
+  registerWriter: Props["registerWriter"];
   initialMinutes?: number;
 }) {
   const journal = useJournal();
@@ -98,6 +106,7 @@ function SitTimer({
     "saving",
   );
   const result = useRef<JournalEntry | null>(null);
+  const pending = useRef<Promise<boolean> | null>(null);
   const total = minutes * 60_000;
   const finishing = useRef(finish);
   useEffect(() => {
@@ -109,6 +118,26 @@ function SitTimer({
   }, [initialMinutes]);
 
   useEffect(() => () => finishing.current(true), []);
+
+  // The bottom links and browser history can leave even a running sit.
+  // Share a single save across turns and keep a failed result available to retry.
+  useEffect(
+    () =>
+      registerWriter({
+        get needsFlush() {
+          return (
+            deadline.current !== null ||
+            banked.current > 0 ||
+            pending.current !== null
+          );
+        },
+        async flush() {
+          if (!pending.current) finishing.current();
+          return pending.current ?? true;
+        },
+      }),
+    [registerWriter],
+  );
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -191,9 +220,16 @@ function SitTimer({
 
   function save(entry: JournalEntry) {
     setOutcome("saving");
-    journal.save(entry).then(
-      () => setOutcome("saved"),
-      () => setOutcome("error"),
+    pending.current = journal.save(entry).then(
+      () => {
+        pending.current = null;
+        setOutcome("saved");
+        return true;
+      },
+      () => {
+        setOutcome("error");
+        return false;
+      },
     );
   }
 
@@ -212,7 +248,7 @@ function SitTimer({
     const durationSeconds = Math.floor(spent / 1000);
     if (!leaving) {
       setPhase("done");
-      setElapsed(spent);
+      setElapsed(durationSeconds * 1000);
       if (spent >= total && !document.hidden) chime.play("bowl", 0.5);
       if (durationSeconds < 1) setOutcome("saved");
     }
@@ -239,6 +275,7 @@ function SitTimer({
 
   function reset() {
     banked.current = 0;
+    pending.current = null;
     result.current = null;
     setElapsed(0);
     setPhase("ready");
@@ -252,6 +289,13 @@ function SitTimer({
 
   return (
     <div className={`sit sit-${phase}`}>
+      {/* Keep notices in the scrolling pane so a storage failure cannot
+          cover the timer's retry and discard controls on small screens. */}
+      {(outcome !== "error" || journal.conflicts.length > 0) && (
+        <div className="original-sync">
+          <SyncNotice journal={journal} />
+        </div>
+      )}
       {phase === "ready" && (
         <fieldset className="sit-minutes">
           <legend className="reflections">MINUTES</legend>
@@ -336,13 +380,21 @@ function SitTimer({
             {outcome === "saving" && <p>keeping it in your journey…</p>}
             {outcome === "error" && result.current && (
               <p>
-                this session couldn’t be saved.{" "}
+                this session couldn’t be saved. check your connection or
+                storage.{" "}
                 <button
                   type="button"
                   className="original-plain-button"
                   onClick={() => result.current && save(result.current)}
                 >
                   try again
+                </button>{" "}
+                <button
+                  type="button"
+                  className="original-plain-button"
+                  onClick={reset}
+                >
+                  discard session
                 </button>
               </p>
             )}

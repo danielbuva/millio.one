@@ -67,7 +67,7 @@ test("turning right keeps a page and journey edits survive a reload", async ({
   await expectPage(page, "write");
   const writing = page.getByRole("textbox", { name: "write freely" });
   const original = "A wren landed on the fence.";
-  const edited = "Two wrens landed on the fence.";
+  const edited = "Two wrens landed on the fence.\n\nOne began to sing.";
   await writing.fill(original);
   await forward(page);
   await expect(page.getByText(/page kept\./)).toBeVisible();
@@ -84,6 +84,28 @@ test("turning right keeps a page and journey edits survive a reload", async ({
   await expect(page.getByText(edited, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(edited, { exact: true })).toBeVisible();
+  await expect(page.locator(".entry-detail-body > p")).toHaveJSProperty(
+    "innerText",
+    edited,
+  );
+});
+
+test("the sitting ring and controls fit above the navigation on short phones", async ({
+  page,
+}) => {
+  await page.goto("/demo#sit");
+  const ring = page.getByRole("button", { name: /begin sitting/ });
+  await expect(ring).toBeVisible();
+  for (const [width, height] of [
+    [390, 664],
+    [360, 640],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(ring).toBeInViewport({ ratio: 1 });
+    await expect(choice(page, "20")).toBeInViewport({ ratio: 1 });
+    await expect(vertical(page, "down")).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("a one-minute sit finishes automatically and appears in the journey", async ({
@@ -139,6 +161,39 @@ test("leaving a running sit through insights keeps the partial session in journe
   await page.goto("/demo#journey");
   await expectPage(page, "journey");
   await expect(
-    page.getByRole("link", { name: /meditation.*you sat for 1 minute, 1[5-9] seconds$/ }),
+    page.getByRole("link", {
+      name: /meditation.*you sat for 1 minute, 1[5-9] seconds$/,
+    }),
+  ).toHaveCount(1);
+});
+
+test("a failed turn keeps the same sit available for a single retry", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/demo#sit");
+  await choice(page, "3").click();
+  await choice(page, "begin sitting for 3 minutes").click();
+  await page.clock.fastForward(75_000);
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "millio.demo.tab.v1") {
+        Storage.prototype.setItem = write;
+        throw new DOMException("Storage full", "QuotaExceededError");
+      }
+      write.call(this, key, value);
+    };
+  });
+  await page.getByRole("link", { name: "insights" }).click();
+  await expect(choice(page, "try again")).toBeVisible();
+  await expectPage(page, "sit");
+  await choice(page, "try again").click();
+  await expect(page.getByRole("link", { name: "see entry" })).toBeVisible();
+  await page.goto("/demo#journey");
+  await expect(
+    page.getByRole("link", {
+      name: /meditation.*you sat for 1 minute, 1[5-9] seconds$/,
+    }),
   ).toHaveCount(1);
 });

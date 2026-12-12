@@ -1,5 +1,4 @@
 import { lazy } from "react";
-import { shelfNeighbour } from "./features/shelf";
 
 // Share a single request across idle work, intent, and the actual turn.
 // A failed speculative request must not prevent a later navigation attempt.
@@ -16,15 +15,6 @@ const reflection = screen(() => import("./reflections/Reflection"));
 const breathing = screen(() => import("./breathe/Breathe"));
 const reader = screen(() => import("./EntryReader"));
 const profile = screen(() => import("./public/You"));
-const writing = screen(() => import("./features/Write"));
-const sitting = screen(() => import("./features/Sit"));
-const insights = screen(() => import("./features/Insights"));
-
-export const Write = lazy(async () => ({ default: (await writing()).Write }));
-export const Sit = lazy(async () => ({ default: (await sitting()).Sit }));
-export const Insights = lazy(async () => ({
-  default: (await insights()).Insights,
-}));
 
 export const Reflection = lazy(async () => ({
   default: (await reflection()).Reflection,
@@ -44,12 +34,8 @@ export const ConfirmLogout = lazy(async () => ({
 }));
 
 export function preloadScreen(page: string) {
-  if (page === "write") return writing();
-  if (page === "sit") return sitting();
-  if (page === "insights") return insights();
-  // On a direct link the journal may still be resolving the entry kind.
-  if (page.startsWith("edit/")) return Promise.all([reflection(), writing()]);
-  if (page.endsWith("/check-in")) return reflection();
+  if (page.endsWith("/check-in") || page.startsWith("edit/"))
+    return reflection();
   if (page === "breathe" || page === "breathe/now") return breathing();
   if (page.startsWith("entry/")) return reader();
   if (page === "you" || page === "preferences" || page === "logout")
@@ -57,9 +43,7 @@ export function preloadScreen(page: string) {
 }
 
 export function preloadScreens() {
-  return Promise.all([
-    reflection(), breathing(), reader(), profile(), writing(), sitting(), insights(),
-  ] as const);
+  return Promise.all([reflection(), breathing(), reader(), profile()] as const);
 }
 
 // Capture pointerenter (which doesn't bubble) on the book, including SVG links.
@@ -75,8 +59,8 @@ export function watchIntent(book: HTMLElement) {
       // A restored edit can also return directly to the reader.
       const current = location.hash.slice(1) || "home";
       const direction = link.getAttribute("data-page-turn");
-      if (direction === "up" || direction === "down")
-        return preloadScreen(shelfNeighbour(current, direction, "home"));
+      // Vertical destinations ship with the book so the first turn works offline.
+      if (direction === "up" || direction === "down") return;
       const right = direction === "right";
       if (current === "home") return right ? breathing() : reader();
       if ((current === "mood" && right) || current.startsWith("edit/"))

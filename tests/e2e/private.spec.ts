@@ -153,6 +153,49 @@ test("verified email, offline sync, concurrent edits, export, logout, recovery a
   }
 });
 
+test("a signed-in writer can keep a page and a short sit and revisit both", async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL || new URL(baseURL).hostname !== "127.0.0.1")
+    throw new Error("Local test app required.");
+  await signIn(page, baseURL, `shelf-${randomUUID()}@example.invalid`);
+  const down = page.locator('button[data-page-turn="down"]');
+  await down.click();
+  const text = "A small boat.\n\nA second boat.";
+  await page.getByRole("textbox", { name: "write freely" }).fill(text);
+  await forward(page);
+  await expect(page.getByText(/page kept\./)).toBeVisible();
+  await down.click();
+  await page.getByRole("button", { name: "1", exact: true }).click();
+  await page.getByRole("button", { name: /begin sitting/ }).click();
+  await expect(page.locator(".sit-time")).toHaveText(/^0:5\d$/);
+  await page.getByRole("button", { name: /pause,/ }).click();
+  await page.getByRole("button", { name: "end session" }).click();
+  await expect(page.getByRole("link", { name: "see entry" })).toBeVisible();
+  await down.click();
+  await expect(page.locator(".insight-stats dd").nth(1)).toHaveText("2");
+  await page.reload();
+  await expect(page.locator(".insight-stats dd").nth(1)).toHaveText("2");
+  await down.click();
+  await page.getByRole("link", { name: "journey", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: /meditation.*you sat/ }),
+  ).toBeVisible();
+  await page.getByRole("link").filter({ hasText: "A small boat." }).click();
+  await expect(page.locator(".entry-detail-body > p")).toHaveJSProperty(
+    "innerText",
+    text,
+  );
+  await page.goto("/account");
+  await page.getByRole("button", { name: /Delete my account/ }).click();
+  await page.getByLabel(/Type DELETE/).fill("DELETE");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(page).toHaveURL(new URL("/", baseURL).href);
+});
+
 test("a verified owner can end a session and erase the online account when device cleanup is denied", async ({
   page,
   baseURL,

@@ -12,7 +12,10 @@ import type { DraftWriter } from "@/components/journal/draft-writer";
 import { useJournal } from "@/hooks/journal/context";
 import type { EntryKind } from "@/convex/model";
 import { afterPaint } from "./after-paint";
+import { Insights } from "./features/Insights";
 import { shelfLevel, shelfNeighbour, slideBetween } from "./features/shelf";
+import { Sit } from "./features/Sit";
+import { Write } from "./features/Write";
 import UserMenu from "./icons/UserMenu";
 import { JournalHome, MoodOverview } from "./JournalHome";
 import { Journey } from "./Journey";
@@ -22,11 +25,8 @@ import {
   Breathe,
   EntryReader,
   ConfirmLogout,
-  Insights,
   Preferences,
   Reflection,
-  Sit,
-  Write,
   You,
   preloadScreen,
   preloadScreens,
@@ -112,24 +112,34 @@ export function JournalBook() {
     if (book.current) return watchIntent(book.current);
   }, []);
   useEffect(() => {
-    return afterPaint(() => {
+    const controller = new AbortController();
+    const cancel = afterPaint(() => {
       preloadScreens()
-        .then(([reflection]) => {
-          if (demo) return prepareDemo(reflection.preloadDetails);
+        .then(async ([reflection]) => {
+          if (demo)
+            return prepareDemo(reflection.preloadDetails, controller.signal);
+          // An open private journal must still finish a reflection if the
+          // connection drops. Keep its code in memory, outside the demo cache.
+          await reflection.preloadDetails();
         })
         .catch(() => {
           // Speculative requests may fail offline. Navigation handles real failures.
         });
     });
+    return () => {
+      cancel();
+      controller.abort();
+    };
   }, [demo]);
-  const activeDraft = useRef<DraftWriter | null>(null);
+  type PageWriter = Pick<DraftWriter, "needsFlush" | "flush">;
+  const activeWriter = useRef<PageWriter | null>(null);
   const breathingOrigin = useRef("mood");
   const profileOrigin = useRef("home");
   const reflectionOrigin = useRef<string | null>(null);
-  const registerWriter = useCallback((writer: DraftWriter) => {
-    activeDraft.current = writer;
+  const registerWriter = useCallback((writer: PageWriter) => {
+    activeWriter.current = writer;
     return () => {
-      if (activeDraft.current === writer) activeDraft.current = null;
+      if (activeWriter.current === writer) activeWriter.current = null;
     };
   }, []);
   useEffect(() => {
@@ -159,9 +169,9 @@ export function JournalBook() {
           return;
       }
       setTurnFailed(false);
-      const writer = activeDraft.current;
-      // Keep the editor mounted even when browser history changes the URL
-      // before an asynchronous IndexedDB write has completed.
+      const writer = activeWriter.current;
+      // Keep the editor or timer mounted until the pending write succeeds,
+      // even if browser history already changed the URL.
       while (writer?.needsFlush) {
         const saved = await writer.flush();
         if (request !== navigation || window.location.href !== targetUrl)
@@ -288,7 +298,13 @@ export function JournalBook() {
     }
     if (page === "sit") {
       const { onPageUp, onPageDown } = vertical("sit");
-      return <Sit onUp={onPageUp} onDown={onPageDown} />;
+      return (
+        <Sit
+          onUp={onPageUp}
+          onDown={onPageDown}
+          registerWriter={registerWriter}
+        />
+      );
     }
     if (page === "insights") {
       const { onPageUp, onPageDown } = vertical("insights");
@@ -440,6 +456,7 @@ export function JournalBook() {
       </PageWrapper>
     );
   }
+  const showSync = page !== "breathe/now" && page !== "sit";
   const showPerson =
     page !== "breathe/now" &&
     page !== "you" &&
@@ -458,14 +475,14 @@ export function JournalBook() {
           {screen()}
         </div>
       )}
-      {(turnFailed || page !== "breathe/now") && (
+      {(turnFailed || showSync) && (
         <div className="original-sync">
           {turnFailed && (
             <p className="j-notice" role="alert">
               that page couldn’t turn. try again.
             </p>
           )}
-          {page !== "breathe/now" && <SyncNotice journal={journal} />}
+          {showSync && <SyncNotice journal={journal} />}
         </div>
       )}
     </div>

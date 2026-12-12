@@ -239,7 +239,6 @@ export function EntryReader({
                 <button
                   type="button"
                   className="nav-link original-plain-button"
-                  data-preload="sit"
                   onClick={onSitAgain}
                 >
                   sit again

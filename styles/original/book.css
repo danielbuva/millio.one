@@ -30,7 +30,7 @@
   color: var(--muted);
 }
 .journal-book .entry-prompt-one-ans,
-.journal-book .entry-detail-body > p > span {
+.journal-book .entry-detail-body > p {
   white-space: pre-wrap;
 }
 .journal-book .tag {
